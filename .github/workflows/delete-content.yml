@@ -1,0 +1,27 @@
+name: Delete selected content
+
+on:
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: Selection — paste the reviewed JSON from Manage site to confirm deletion.
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and stage selected content
+        env:
+          CONTENT_SELECTION: ${{ inputs.selection }}
+        run: ruby scripts/delete_content.rb
+      - name: Commit and publish the selected deletions
+        run: |
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Delete selected published content"
+          git push origin HEAD:refs/heads/main

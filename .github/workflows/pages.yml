@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # A push made with GITHUB_TOKEN does not itself start a push workflow.
+  workflow_run:
+    workflows: [Delete selected content]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -11,11 +16,12 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && 'skipped-pages-builds' || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the site
@@ -24,6 +30,8 @@ jobs:
           fetch-depth: 0
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Record published content revision
+        run: git rev-parse HEAD | jq -R . > _data/content_revision.json
       - name: Build blog posts
         run: ruby scripts/build_posts.rb
       - name: Build resource catalogue

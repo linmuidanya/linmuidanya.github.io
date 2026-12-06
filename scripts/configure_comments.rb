@@ -16,7 +16,7 @@ response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 8, r
   http.get(uri.request_uri)
 end
 if response.code == "403" && JSON.parse(response.body)["error"].to_s.include?("not installed")
-  puts "Comments pending: enable GitHub Discussions, install Giscus, and rerun Deploy site."
+  puts "Posts link to GitHub Discussions. Install Giscus and rerun Deploy site to embed replies."
   exit
 end
 # On service errors, leave the most recent successful deployment online.

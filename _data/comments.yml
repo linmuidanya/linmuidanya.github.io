@@ -1,6 +1,7 @@
 # The Pages build fills in missing IDs after Giscus is installed.
-enabled: auto
+enabled: true
 repo: "linmuidanya/linmuidanya.github.io"
 category: "Announcements"
+fallback_category: "general"
 repo_id: ""
 category_id: ""

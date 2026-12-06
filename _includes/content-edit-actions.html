@@ -1,0 +1,26 @@
+{% assign document = include.item %}
+{% assign encoded_source = document.source_path | url_encode %}
+{% assign editor_url = '/write/' | relative_url | append: '?path=' | append: encoded_source %}
+{% if include.compact %}
+  {% if document.file_path and document.kind != "markdown" %}
+    {% assign target = document.preview_path | relative_url | append: '#edit-file' %}
+  {% else %}
+    {% assign target = editor_url | append: '&source=github' %}
+  {% endif %}
+  <a class="content-edit-button" href="{{ target | escape }}" aria-label="Edit {{ document.title | escape }}">Edit</a>
+{% else %}
+  {% if document.editor_content %}
+    <a class="content-edit-button" href="{{ editor_url | escape }}" data-editor-content="{{ document.editor_content | escape }}">
+      {% if document.kind == "markdown" %}Edit note{% elsif document.file_path %}Edit details{% else %}Edit post{% endif %}
+    </a>
+  {% endif %}
+  {% if document.file_path and document.kind != "markdown" %}
+    {% if document.kind == "source" %}
+      <a class="content-edit-button" href="https://github.com/{{ site.repository }}/edit/main{{ document.file_path | escape }}">Edit source</a>
+    {% else %}
+      <a class="content-edit-button" aria-describedby="replace-file-help" href="https://github.com/{{ site.repository }}/upload/main/resources/{{ document.category | escape }}">
+        Replace {% if document.kind == "pdf" %}PDF{% elsif document.kind == "image" %}image{% else %}file{% endif %}
+      </a>
+    {% endif %}
+  {% endif %}
+{% endif %}

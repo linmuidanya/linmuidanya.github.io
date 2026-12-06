@@ -75,10 +75,9 @@ def attachment_for(directory, stem, extensions)
   exact = directory.join(stem)
   return exact if exact.file?
 
-  candidates = Dir[directory.join("#{stem}.*").to_s].select { |path| File.file?(path) }
+  candidates = directory.children.select { |path| path.basename.to_s.start_with?("#{stem}.") && path.file? }
   candidates.select! { |path| extensions.include?(File.extname(path).downcase) } if extensions
-  match = candidates.reject { |path| File.extname(path).downcase == ".md" }.sort.first
-  match && Pathname.new(match)
+  candidates.reject { |path| File.extname(path).downcase == ".md" }.sort.first
 end
 
 def preview_kind(path, category)

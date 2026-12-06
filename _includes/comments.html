@@ -1,11 +1,15 @@
 {%- assign config = site.data.comments -%}
-{%- if config.enabled and config.repo_id.size > 0 and config.category_id.size > 0 and include.post.comments != false -%}
+{%- if config.enabled and include.post.comments != false -%}
   {%- if include.link -%}
     <a href="{{ include.post.url | relative_url }}#comments">Comments</a>
   {%- else -%}
+    {%- assign post_url = include.post.url | absolute_url -%}
+    {%- capture search_query -%}in:body "{{ post_url }}"{%- endcapture -%}
+    {%- capture discussions -%}https://github.com/{{ config.repo | escape }}/discussions{%- endcapture -%}
     <section id="comments" class="math-blog-comments" aria-labelledby="comments-heading">
       <h2 id="comments-heading">Comments</h2>
-      <p>Sign in with GitHub to comment. <a href="https://github.com/{{ config.repo | escape }}/discussions">View discussions on GitHub</a></p>
+      <p><a href="{{ discussions }}?discussions_q={{ search_query | url_encode }}">Read discussions about this post on GitHub</a></p>
+      {% if config.repo_id.size > 0 and config.category_id.size > 0 %}
       <div class="giscus"></div>
       <script src="https://giscus.app/client.js"
         data-repo="{{ config.repo | escape }}"
@@ -22,6 +26,9 @@
         data-loading="lazy"
         crossorigin="anonymous"
         async></script>
+      {% else %}
+      <p><a href="{{ discussions }}/new?category={{ config.fallback_category | url_encode }}&amp;title={{ include.post.title | url_encode }}&amp;body={{ post_url | url_encode }}">Start a discussion about this post</a></p>
+      {% endif %}
     </section>
   {%- endif -%}
 {%- endif -%}

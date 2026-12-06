@@ -21,7 +21,7 @@ Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workfl
 
 - **Homepage:** use the form to preview changes to your name, affiliation, and bio, then submit through GitHub, or edit `_data/homepage.yml` directly. Edit `_data/scholar.yml` for research, citations, and teaching.
 - **Writing:** draft in `/write/` or edit `resources/posts/any-clear-name.md` in GitHub. The filename does not need a date.
-- **Delete published content:** choose the item at `/manage/#delete-content`, or open a post and select **Delete post on GitHub**. Commit the deletion to `main`. For library items with a separate metadata file, the management page lists both paths to delete together in GitHub’s web editor.
+- **Manage published content:** use the gray Edit control beside a post or library item. To delete in bulk, select the items at `/manage/#delete-content`, review the source files, and choose **Copy & continue to GitHub**. In **Delete selected content → Run workflow**, keep `main` selected, paste into **Selection**, and run it to confirm one deletion commit. Paired metadata files are included automatically. If the site has changed since your selection, reopen Manage after the latest deployment and select again.
 - **Upload:** use GitHub's upload screen or drop a PDF/document into `resources/documents/` or an image into `resources/images/`. Supported files appear in the catalogue without a metadata file. Upload only files intended for public access.
 - **Optional metadata:** put a same-named Markdown file beside a document, figure, or source file. Set `title`, `description`, `type`, and optional `tags`. Use `pinned: true` and optional `pin_weight` to pin items.
 - **Other formats:** put standalone Markdown documents in `resources/markdown/`. Add a Markdown sidecar to include source code in the catalogue.
@@ -66,11 +66,8 @@ loads MathJax for rendering.
 
 Edit `papers` and `presentations` in `_data/scholar.yml`. A talk or lecture entry accepts `title`, `venue`, `date`, `url`, and `summary`. Talks and lectures share one chronological list at `/talks/` and the older `/lectures/` address. Teaching appointments appear in their own section. To list a blog post on an academic page, choose its academic category in the browser writer or add `category: talks` or `category: publications` to its front matter. Older posts tagged with the `lectures` category still appear with talks.
 
-### Optional public comments
+### Post comments
 
-1. Enable Discussions in this repository’s GitHub settings and install the Giscus GitHub app for this repository.
-2. Confirm that the Announcements category exists, or set the desired category name in `_data/comments.yml`.
-3. Open **Actions → Deploy site → Run workflow** on `main`. During the build, `scripts/configure_comments.rb` reads the public repository and category IDs from Giscus. The Manage page shows the resulting status.
-4. Open a published post. Readers can sign in with GitHub to comment. Threads use strict pathname matching, so keep published post URLs stable.
+Discussions is enabled. Each post links to discussions about its permalink and lets readers start one on GitHub. To embed the reply form on the post, install the Giscus GitHub app for this repository and run **Actions → Deploy site → Run workflow** on `main`. The build resolves the IDs for the category in `_data/comments.yml`. Giscus threads use strict pathname matching, so keep published post URLs stable.
 
 Use `comments: false` in a post’s front matter to close comments on that post, or `enabled: false` in `_data/comments.yml` to disable comments sitewide. IDs can also be supplied explicitly from the Giscus configurator.

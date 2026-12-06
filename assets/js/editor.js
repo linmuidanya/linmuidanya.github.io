@@ -300,7 +300,7 @@
     if (restored) render();
     try {
       if (!supported) throw new Error("Unsupported document path.");
-      const imported = readStorage(importKey);
+      const imported = params.get("source") === "github" ? null : readStorage(importKey);
       let source;
       if (imported) {
         source = decodeBase64(imported);
