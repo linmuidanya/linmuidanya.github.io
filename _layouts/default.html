@@ -34,6 +34,7 @@
         <span>{{ site.data.homepage.title | escape }}</span>
       </button>
       <p class="nav-affiliation">{{ site.data.homepage.eyebrow | escape }}</p>
+      <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% endif %}>Manage site</a>
       <aside class="profile-card" id="profile-card" data-profile-card hidden>
         <strong>{{ site.data.homepage.title | escape }}</strong>
         <p>{{ site.data.homepage.introduction | escape }}</p>
