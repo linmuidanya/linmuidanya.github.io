@@ -4,6 +4,10 @@ layout: default
 <div class="shell math-blog-page">
   <header class="math-blog-header"><h1>{{ page.title | escape }}</h1></header>
   {% assign entries = site.data.scholar[page.list_key] %}
+  {% if page.list_key == 'talks' %}
+    {% assign shared_lectures = site.data.scholar.lectures | where: 'list_in_talks', true %}
+    {% assign entries = entries | concat: shared_lectures %}
+  {% endif %}
   {% if entries.size > 0 %}
   <ul class="academic-entries">
     {% for entry in entries %}

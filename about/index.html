@@ -13,6 +13,7 @@ is_academic_home: true
     <h1 id="academic-name">{{ home.title | escape }}</h1>
     <p class="academic-bio">{{ home.introduction | escape }}</p>
     <nav class="academic-nav" aria-label="On this page">
+      <a href="{{ '/cv/' | relative_url }}">Curriculum vitae</a>
       <a href="#research">Research</a>
       <a href="#papers">Papers &amp; Preprints</a>
       <a href="#teaching">Teaching</a>

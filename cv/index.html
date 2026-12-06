@@ -1,0 +1,71 @@
+---
+layout: default
+title: Curriculum vitae
+description: Duo-Lei Wang’s academic CV, including research, publications, Lean lectures, and seminar participation.
+permalink: /cv/
+academic_styles: true
+---
+{% assign profile = site.data.homepage %}
+{% assign scholar = site.data.scholar %}
+<article class="academic-page cv-page">
+  <header class="academic-header">
+    <p class="academic-affiliation">Curriculum vitae</p>
+    <h1>{{ profile.title | escape }}</h1>
+    <p>{{ profile.eyebrow | escape }}</p>
+    <p class="academic-bio">{{ profile.introduction | escape }}</p>
+  </header>
+
+  {% if scholar.papers.size > 0 %}
+  <section>
+    <h2>Publications and preprints</h2>
+    <ol class="academic-papers">
+      {% for paper in scholar.papers %}
+      <li>
+        <h3><a href="{{ paper.url | escape }}">{{ paper.title | escape }}</a></h3>
+        <p>{{ paper.authors | escape }}. {{ paper.reference | escape }}.</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% assign presentations = scholar.talks | concat: scholar.lectures %}
+  {% if presentations.size > 0 %}
+  <section>
+    <h2>Talks and lectures</h2>
+    <ol class="academic-papers">
+      {% for entry in presentations %}
+      <li>
+        <h3>{% if entry.url %}<a href="{{ entry.url | escape }}">{{ entry.title | escape }}</a>{% else %}{{ entry.title | escape }}{% endif %}</h3>
+        <p>{{ entry.venue | escape }}{% if entry.date %} · <time datetime="{{ entry.date | date: '%F' }}">{{ entry.date | date: "%-d %B %Y" }}</time>{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if scholar.participation.size > 0 %}
+  <section>
+    <h2>Seminar participation</h2>
+    <ul class="academic-papers">
+      {% for event in scholar.participation %}
+      <li>
+        <h3>{{ event.title | escape }}</h3>
+        <p>{{ event.role | escape }} · {{ event.venue | escape }} · {{ event.years | join: ' and ' | escape }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if scholar.teaching.size > 0 %}
+  <section>
+    <h2>Teaching</h2>
+    <ul class="academic-teaching">
+      {% for course in scholar.teaching %}
+      <li><strong>{{ course.title | escape }}</strong> <span>{{ course.role | escape }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>

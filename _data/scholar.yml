@@ -15,4 +15,21 @@ teaching:
     role: "Teaching assistant"
 # Add a title, venue, date, and optional url and summary for each entry.
 talks: []
-lectures: []
+lectures:
+  - title: "Formalizing and verifying algorithms in Lean"
+    venue: "AI4Math Summer School, Zhejiang University"
+    date: "2026-07-20"
+    url: "https://ai4mathematics.github.io/2026zju/summer-school/basic/#d6"
+    summary: "Using merge sort as an example, we worked through program correctness and running time in Lean."
+    list_in_talks: true
+  - title: "Functional programming in Lean"
+    venue: "AI4Math Summer School, Zhejiang University"
+    date: "2026-07-19"
+    url: "https://ai4mathematics.github.io/2026zju/summer-school/basic/#d5"
+    summary: "We used inductive types and monads to build an evaluator for a small expression language."
+    list_in_talks: true
+participation:
+  - title: "AI4Math seminars"
+    venue: "Peking University"
+    role: "Attendee"
+    years: [2023, 2024]
