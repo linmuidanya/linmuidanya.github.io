@@ -178,6 +178,7 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .prose pre code { padding: 0; background: transparent; color: inherit; }
 .prose img { max-width: 100%; height: auto; border: 1px solid var(--line); }
 .article-aside { color: var(--ink-soft); font-size: 0.8rem; }
+.post-source-actions { display: grid; justify-items: start; gap: .45rem; }
 .back-link { display: inline-flex; gap: 8px; color: var(--link); font-weight: 650; }
 .aside-label { margin: 48px 0 5px; color: var(--ink-muted); font: 0.68rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .article-aside a:not(.back-link) { border-bottom: 1px solid var(--line-strong); }

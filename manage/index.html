@@ -25,6 +25,36 @@ homepage_styles: true
     <p>Upload directly through GitHub. PDFs and supported images appear in the library automatically; no token or metadata file is required.</p>
     <div class="home-actions"><a class="button button-primary" href="https://github.com/{{ site.repository }}/upload/main/resources/documents">Upload documents</a><a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/images">Upload images</a></div>
   </article>
+  <article class="manage-card" id="delete-content">
+    <h2>Delete published content</h2>
+    <p>Choose an item and review its deletion on GitHub. Commit to <code>main</code> to remove it from the site on the next build.</p>
+    <details>
+      <summary>Blog posts ({{ site.posts.size }})</summary>
+      <ul>
+        {% for post in site.posts %}
+        <li>{% include delete-file-link.html path=post.source_path label=post.title %}<br><code>{{ post.source_path | escape }}</code></li>
+        {% else %}<li>No published posts.</li>{% endfor %}
+      </ul>
+    </details>
+    <details>
+      <summary>Library files ({{ site.resource_previews.size }})</summary>
+      {% if site.resource_previews.size > 0 %}<p>Items with two paths open in GitHub’s web editor. Delete both files there, then commit them together from Source Control.</p>{% endif %}
+      <ul>
+        {% for resource in site.resource_previews %}
+          {% assign file = resource.file_path | remove_first: '/' | url_decode %}
+          {% if file == resource.source_path %}
+          <li>{% include delete-file-link.html path=file label=resource.title %}<br><code>{{ file | escape }}</code></li>
+          {% else %}
+          <li>
+            <a href="https://github.dev/{{ site.repository }}/blob/main{{ resource.file_path | escape }}">{{ resource.title | escape }}</a>
+            <br><code>{{ file | escape }}</code>
+            <br><code>{{ resource.source_path | escape }}</code>
+          </li>
+          {% endif %}
+        {% else %}<li>No published library files.</li>{% endfor %}
+      </ul>
+    </details>
+  </article>
   <article class="manage-card">
     <h2>Post comments</h2>
     {% assign comments = site.data.comments %}

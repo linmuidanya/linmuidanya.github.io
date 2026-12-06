@@ -21,6 +21,7 @@ Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workfl
 
 - **Homepage:** use the form to preview changes to your name, affiliation, and bio, then submit through GitHub, or edit `_data/homepage.yml` directly. Edit `_data/scholar.yml` for research, citations, and teaching.
 - **Writing:** draft in `/write/` or edit `resources/posts/any-clear-name.md` in GitHub. The filename does not need a date.
+- **Delete published content:** choose the item at `/manage/#delete-content`, or open a post and select **Delete post on GitHub**. Commit the deletion to `main`. For library items with a separate metadata file, the management page lists both paths to delete together in GitHub’s web editor.
 - **Upload:** use GitHub's upload screen or drop a PDF/document into `resources/documents/` or an image into `resources/images/`. Supported files appear in the catalogue without a metadata file. Upload only files intended for public access.
 - **Optional metadata:** put a same-named Markdown file beside a document, figure, or source file. Set `title`, `description`, `type`, and optional `tags`. Use `pinned: true` and optional `pin_weight` to pin items.
 - **Other formats:** put standalone Markdown documents in `resources/markdown/`. Add a Markdown sidecar to include source code in the catalogue.

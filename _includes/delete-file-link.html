@@ -1,0 +1,2 @@
+{%- assign encoded_path = include.path | url_encode | replace: '+', '%20' | replace: '%2F', '/' -%}
+<a href="https://github.com/{{ site.repository }}/delete/main/{{ encoded_path | escape }}">{{ include.label | escape }}</a>
