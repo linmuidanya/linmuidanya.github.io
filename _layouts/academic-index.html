@@ -12,9 +12,13 @@ layout: default
     {% for entry in entries %}
     <li>
       <h2>{% if entry.url %}<a href="{{ entry.url | escape }}">{{ entry.title | escape }}</a>{% else %}{{ entry.title | escape }}{% endif %}</h2>
-      {% if entry.authors %}<p>{{ entry.authors | escape }}</p>{% endif %}
-      {% if entry.reference or entry.venue or entry.date %}<p class="math-blog-meta">{{ entry.reference | default: entry.venue | escape }}{% if entry.date %}{% if entry.reference or entry.venue %} · {% endif %}{{ entry.date | date: "%d %B %Y" }}{% endif %}</p>{% endif %}
-      {% if entry.summary %}<p>{{ entry.summary | escape }}</p>{% endif %}
+      {% if page.list_key == 'presentations' %}
+        {% include presentation-details.html entry=entry show_summary=true %}
+      {% else %}
+        {% if entry.authors %}<p>{{ entry.authors | escape }}</p>{% endif %}
+        {% if entry.reference or entry.venue or entry.date %}<p class="math-blog-meta">{{ entry.reference | default: entry.venue | escape }}{% if entry.date %}{% if entry.reference or entry.venue %} · {% endif %}{{ entry.date | date: "%d %B %Y" }}{% endif %}</p>{% endif %}
+        {% if entry.summary %}<p>{{ entry.summary | escape }}</p>{% endif %}
+      {% endif %}
     </li>
     {% endfor %}
   </ul>

@@ -24,16 +24,16 @@ teaching:
     role: "Teaching assistant"
 # Add a title, venue, date, and optional url and summary for each entry.
 presentations:
-  - title: "Formalizing and verifying algorithms in Lean"
-    venue: "AI4Math Summer School, Zhejiang University"
-    date: "2026-07-20"
-    url: "https://ai4mathematics.github.io/2026zju/summer-school/basic/#d6"
-    summary: "Using merge sort as an example, we worked through program correctness and running time in Lean."
-  - title: "Functional programming in Lean"
+  - title: "Functional programming and algorithm verification in Lean"
     venue: "AI4Math Summer School, Zhejiang University"
     date: "2026-07-19"
-    url: "https://ai4mathematics.github.io/2026zju/summer-school/basic/#d5"
-    summary: "We used inductive types and monads to build an evaluator for a small expression language."
+    date_label: "19–20 July 2026"
+    summary: "We built an expression evaluator using inductive types and monads, then used merge sort to study correctness and running time in Lean."
+    materials:
+      - label: "19 July materials"
+        url: "https://ai4mathematics.github.io/2026zju/summer-school/basic/#d5"
+      - label: "20 July materials"
+        url: "https://ai4mathematics.github.io/2026zju/summer-school/basic/#d6"
 participation:
   - title: "AI4Math seminars"
     venue: "Peking University"

@@ -37,7 +37,7 @@ academic_styles: true
       {% for entry in presentations %}
       <li>
         <h3>{% if entry.url %}<a href="{{ entry.url | escape }}">{{ entry.title | escape }}</a>{% else %}{{ entry.title | escape }}{% endif %}</h3>
-        <p>{{ entry.venue | escape }}{% if entry.date %} · <time datetime="{{ entry.date | date: '%F' }}">{{ entry.date | date: "%-d %B %Y" }}</time>{% endif %}</p>
+        {% include presentation-details.html entry=entry %}
       </li>
       {% endfor %}
     </ol>
