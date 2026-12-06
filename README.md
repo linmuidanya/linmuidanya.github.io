@@ -52,18 +52,18 @@ The current course website checkout is intentionally separate from this folder.
 
 ## Academic blog
 
-The homepage shows the latest posts. /tags/ indexes topics; /collections/ puts
-posts with the same `series` in order by `series_order`. Those fields are also
-available in the browser writer. Standalone Markdown notes and PDFs appear in
-the collection page; figures appear under /gallery/. The Atom subscription lives
-at /feed.xml.
+About is the homepage. The sidebar is configured in `_data/navigation.yml`.
+The Blog & notes archive at `/notes/` links to ordered series at `/collections/`.
+Use `series` and `series_order` in post front matter or in the browser writer.
+The Library at `/resources/` links to the post tag index and the image gallery.
+The Atom feed lives at `/feed.xml`.
 
 Write inline math as `$x^2$` and display math between `$$` delimiters. The site
 loads MathJax for rendering.
 
 ### Publications, talks, and lectures
 
-Edit `papers`, `talks`, and `lectures` in `_data/scholar.yml`. A talk or lecture entry accepts `title`, `venue`, `date`, `url`, and `summary`. Teaching appointments remain under `teaching`. To list a blog post on an academic page, choose its academic category in the browser writer or add `category: talks`, `category: lectures`, or `category: publications` to its front matter.
+Edit `papers` and `presentations` in `_data/scholar.yml`. A talk or lecture entry accepts `title`, `venue`, `date`, `url`, and `summary`. Talks and lectures share one chronological list at `/talks/` and the older `/lectures/` address. Teaching appointments appear in their own section. To list a blog post on an academic page, choose its academic category in the browser writer or add `category: talks` or `category: publications` to its front matter. Older posts tagged with the `lectures` category still appear with talks.
 
 ### Optional public comments
 

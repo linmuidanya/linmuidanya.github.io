@@ -234,6 +234,7 @@
   });
 
   const applyData = (data) => {
+    if (data.category === "lectures") data = { ...data, category: "talks" };
     extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
     if (data.category && ![...fields.category.options].some((option) => option.value === data.category)) {
       fields.category.add(new Option(data.category, data.category));

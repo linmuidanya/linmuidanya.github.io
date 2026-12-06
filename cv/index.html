@@ -29,7 +29,7 @@ academic_styles: true
   </section>
   {% endif %}
 
-  {% assign presentations = scholar.talks | concat: scholar.lectures %}
+  {% assign presentations = scholar.presentations | sort: 'date' | reverse %}
   {% if presentations.size > 0 %}
   <section>
     <h2>Talks and lectures</h2>

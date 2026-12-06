@@ -1,12 +1,15 @@
 ---
 layout: default
-title: Resources
+title: Library
 description: A shelf of documents, examples, and source files.
 permalink: /resources/
 ---
 <section class="shell page-intro">
   <h1>{{ site.data.homepage.resources_title | escape }}</h1>
-  <p>Documents, images, Markdown, and source code in one compact library.</p>
+  <nav class="section-links" aria-label="Browse the library">
+    <a href="{{ '/tags/' | relative_url }}">Tag index</a>
+    <a href="{{ '/gallery/' | relative_url }}">Image gallery</a>
+  </nav>
 </section>
 
 <section class="shell resource-library" data-resource-filter-root>

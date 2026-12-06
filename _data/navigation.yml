@@ -1,0 +1,14 @@
+- label: About
+  url: /
+  sections: [about, cv]
+- label: Publications & preprints
+  url: /publications/
+- label: Talks & lectures
+  url: /talks/
+  sections: [lectures]
+- label_key: recent_label
+  url: /notes/
+  sections: [notes, collections]
+- label_key: resources_label
+  url: /resources/
+  sections: [resources, tags, gallery]

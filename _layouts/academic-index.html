@@ -4,9 +4,8 @@ layout: default
 <div class="shell math-blog-page">
   <header class="math-blog-header"><h1>{{ page.title | escape }}</h1></header>
   {% assign entries = site.data.scholar[page.list_key] %}
-  {% if page.list_key == 'talks' %}
-    {% assign shared_lectures = site.data.scholar.lectures | where: 'list_in_talks', true %}
-    {% assign entries = entries | concat: shared_lectures %}
+  {% if page.list_key == 'presentations' %}
+    {% assign entries = entries | sort: 'date' | reverse %}
   {% endif %}
   {% if entries.size > 0 %}
   <ul class="academic-entries">
@@ -20,17 +19,21 @@ layout: default
     {% endfor %}
   </ul>
   {% endif %}
-  {% assign category = page.title | downcase %}
-  {% assign notes = site.categories[category] %}
-  {% if notes.size > 0 %}
+  {% capture related_posts %}{% for post in site.posts %}
+    {% if post.categories contains page.post_category or page.list_key == 'presentations' and post.categories contains 'lectures' %}
+      <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+    {% endif %}
+  {% endfor %}{% endcapture %}
+  {% assign related_posts = related_posts | strip %}
+  {% if related_posts != empty %}
   <section class="math-blog-section">
     <h2>Related posts</h2>
-    <ul>{% for post in notes %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
+    <ul>{{ related_posts }}</ul>
   </section>
   {% elsif entries.size == 0 or entries == nil %}
-  <p>No {{ category }} listed yet.</p>
+  <p>No {{ page.title | downcase | escape }} listed yet.</p>
   {% endif %}
-  {% if page.list_key == 'lectures' and site.data.scholar.teaching.size > 0 %}
+  {% if page.list_key == 'presentations' and site.data.scholar.teaching.size > 0 %}
   <section class="math-blog-section">
     <h2>Teaching</h2>
     {% include teaching.html %}
