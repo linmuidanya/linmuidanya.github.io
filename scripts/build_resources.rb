@@ -8,6 +8,7 @@ require "fileutils"
 require "pathname"
 require "yaml"
 require "uri"
+require_relative "editor_source"
 
 ROOT = Pathname.new(__dir__).parent
 DATA_FILE = ROOT.join("_data", "resources.yml")
@@ -103,12 +104,28 @@ CATEGORIES.each do |name, config|
   if directory.directory?
     files = []
     claimed = {}
+    exact_sidecars = {}
     Dir[directory.join("*.md").to_s].sort.each do |sidecar_name|
       sidecar = Pathname.new(sidecar_name)
       next if sidecar.basename.to_s.start_with?("_")
 
-      stem = sidecar.basename(".md").to_s.sub(/\.pdf\z/i, "")
-      attachment = config[:standalone] ? sidecar : attachment_for(directory, stem, config[:extensions])
+      # In-page file details name the exact attachment, including its extension.
+      # Keep it in the original catalogue order so adding details preserves its URL.
+      basename = sidecar.basename(".md").to_s
+      exact_attachment = directory.join(basename)
+      if config[:autodata] && exact_attachment.file? && read_markdown(sidecar).first["attachment"] == basename
+        exact_sidecars[exact_attachment] = sidecar
+        next
+      end
+
+      stem = basename.sub(/\.pdf\z/i, "")
+      attachment = if config[:standalone]
+        sidecar
+      elsif exact_attachment.file?
+        exact_attachment
+      else
+        attachment_for(directory, stem, config[:extensions])
+      end
 
       unless attachment
         warn "Skipping #{sidecar.relative_path_from(ROOT)}: matching file not found"
@@ -124,10 +141,10 @@ CATEGORIES.each do |name, config|
       # are listed on their own, and Markdown in this folder holds metadata.
       auto_extensions = config[:extensions] || (TEXT_EXTENSIONS - [".md"])
       directory.children.sort.each do |attachment|
-        next unless attachment.file? && auto_extensions.include?(attachment.extname.downcase)
+        next unless attachment.file? && (exact_sidecars.key?(attachment) || auto_extensions.include?(attachment.extname.downcase))
         next if attachment.basename.to_s.start_with?(".", "_") || claimed[attachment]
 
-        files << [attachment, nil, attachment.basename(attachment.extname).to_s]
+        files << [attachment, exact_sidecars[attachment], attachment.basename(attachment.extname).to_s]
       end
     end
 
@@ -163,13 +180,20 @@ CATEGORIES.each do |name, config|
       end
       entries << entry
 
+      bytes = sidecar&.binread
       preview_metadata = entry.merge(
         "layout" => "resource",
         "permalink" => preview_path,
         "file_path" => raw_path,
         "source_path" => source_path,
-        "editor_content" => sidecar && Base64.strict_encode64(sidecar.read)
+        "editor_path" => sidecar ? source_path : "#{relative_path}.md",
+        "editor_content" => bytes && Base64.strict_encode64(bytes),
+        "editor_base_sha" => bytes && EditorSource.blob_sha(bytes)
       )
+      unless sidecar
+        fields = { "title" => title, "type" => entry["type"], "tags" => [], "attachment" => attachment.basename.to_s }
+        preview_metadata["editor_initial"] = Base64.strict_encode64("#{YAML.dump(fields)}---\n\n")
+      end
       PREVIEWS_DIR.join("#{preview_name}.md").write(
         "#{YAML.dump(preview_metadata)}---\n\n#{body.lstrip}"
       )

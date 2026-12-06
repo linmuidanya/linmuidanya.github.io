@@ -1,20 +1,12 @@
 {% assign document = include.item %}
-{% assign encoded_source = document.source_path | url_encode %}
-{% assign editor_url = '/write/' | relative_url | append: '?path=' | append: encoded_source %}
 {% if include.compact %}
-  {% if document.file_path and document.kind != "markdown" %}
-    {% assign target = document.preview_path | relative_url | append: '#edit-file' %}
-  {% else %}
-    {% assign target = editor_url | append: '&source=github' %}
-  {% endif %}
-  <a class="content-edit-button" href="{{ target | escape }}" aria-label="Edit {{ document.title | escape }}">Edit</a>
+  <a class="content-edit-button" href="{{ document.url | relative_url | escape }}#edit-markdown" aria-label="Edit {{ document.title | escape }}">Edit</a>
 {% else %}
+  <a class="content-edit-button" href="#edit-markdown">
+    {% if document.kind == "markdown" %}Edit note{% elsif document.file_path and document.editor_content %}Edit details{% elsif document.file_path %}Add details{% else %}Edit post{% endif %}
+  </a>
   {% if document.editor_content %}
-    <a class="content-edit-button" href="{{ editor_url | escape }}" data-editor-content="{{ document.editor_content | escape }}">
-      {% if document.kind == "markdown" %}Edit note{% elsif document.file_path %}Edit details{% else %}Edit post{% endif %}
-    </a>
-  {% elsif document.file_path and document.kind != "markdown" %}
-    <a class="content-edit-button" href="{{ '/write/' | relative_url }}?kind={{ document.category | url_encode }}">Add details</a>
+    <a class="text-link" href="{{ '/write/' | relative_url }}?path={{ document.source_path | url_encode }}&amp;source=github">Edit fields</a>
   {% endif %}
   {% if document.file_path and document.kind != "markdown" %}
     {% if document.kind == "source" %}

@@ -5,27 +5,10 @@ academic_tags:
   publications: [publication, publications, preprint, preprints]
 ---
 <div class="shell math-blog-page">
-  <header class="math-blog-header"><h1>{{ page.title | escape }}</h1></header>
-  {% assign entries = site.data.scholar[page.list_key] %}
-  {% if page.list_key == 'presentations' %}
-    {% assign entries = entries | sort: 'date' | reverse %}
-  {% endif %}
-  {% if entries.size > 0 %}
-  <ul class="academic-entries">
-    {% for entry in entries %}
-    <li>
-      <h2>{% if entry.url %}<a href="{{ entry.url | escape }}">{{ entry.title | escape }}</a>{% else %}{{ entry.title | escape }}{% endif %}</h2>
-      {% if page.list_key == 'presentations' %}
-        {% include presentation-details.html entry=entry show_summary=true %}
-      {% else %}
-        {% if entry.authors %}<p>{{ entry.authors | escape }}</p>{% endif %}
-        {% if entry.reference or entry.venue or entry.date %}<p class="math-blog-meta">{{ entry.reference | default: entry.venue | escape }}{% if entry.date %}{% if entry.reference or entry.venue %} · {% endif %}{{ entry.date | date: "%d %B %Y" }}{% endif %}</p>{% endif %}
-        {% if entry.summary %}<p>{{ entry.summary | escape }}</p>{% endif %}
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  {% endif %}
+  {% assign heading_block = page.post_category | append: '-heading' %}
+  <header class="math-blog-header">{% include page-block.html id=heading_block %}</header>
+  <div class="academic-records academic-listing">{% include page-block.html id=page.post_category %}</div>
+  {% assign listing_text = site.data.page_text[page.post_category].source | strip %}
   {% assign index_tags = layout.academic_tags[page.post_category] %}
   {% capture related_posts %}{% for post in site.posts %}
     {% assign labels = post.tags | concat: post.categories %}
@@ -43,13 +26,13 @@ academic_tags:
     <h2>Related posts</h2>
     <ul>{{ related_posts }}</ul>
   </section>
-  {% elsif entries.size == 0 or entries == nil %}
+  {% elsif listing_text == empty %}
   <p>No {{ page.title | downcase | escape }} listed yet.</p>
   {% endif %}
-  {% if page.list_key == 'presentations' and site.data.scholar.teaching.size > 0 %}
-  <section class="math-blog-section">
+  {% if page.post_category == 'talks' %}
+  <section class="math-blog-section academic-teaching">
     <h2>Teaching</h2>
-    {% include teaching.html %}
+    {% include page-block.html id="teaching" %}
   </section>
   {% endif %}
 </div>

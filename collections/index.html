@@ -5,7 +5,9 @@ math_blog: true
 permalink: /collections/
 ---
 <div class="shell math-blog-page">
-  <header class="math-blog-header"><h1>Notes collections</h1><p>Read a series in order, or open a standalone note.</p></header>
+  <header class="math-blog-header">
+    {% include page-block.html id="collections" %}
+  </header>
   {% assign grouped_posts = site.posts | group_by: 'series' | sort: 'name' %}
   {% for group in grouped_posts %}{% if group.name != '' %}
   <section class="math-blog-section">

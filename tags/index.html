@@ -5,7 +5,9 @@ math_blog: true
 permalink: /tags/
 ---
 <div class="shell math-blog-page">
-  <header class="math-blog-header"><h1>Tags</h1><p>Browse mathematical writing by topic.</p></header>
+  <header class="math-blog-header">
+    {% include page-block.html id="tags" %}
+  </header>
   {% assign tag_groups = site.tags | sort %}
   <nav aria-label="Tag index"><ul class="math-blog-tags">{% for pair in tag_groups %}<li><a href="#{{ pair[0] | slugify }}">{{ pair[0] | escape }}</a> <span>{{ pair[1].size }}</span></li>{% endfor %}</ul></nav>
   {% for pair in tag_groups %}

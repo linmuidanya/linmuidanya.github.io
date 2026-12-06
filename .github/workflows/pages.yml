@@ -32,6 +32,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Record published content revision
         run: git rev-parse HEAD | jq -R . > _data/content_revision.json
+      - name: Index editable page Markdown
+        run: ruby scripts/build_page_text.rb
       - name: Build blog posts
         run: ruby scripts/build_posts.rb
       - name: Build resource catalogue

@@ -1,7 +1,0 @@
-{% assign event = include.entry %}
-<p class="math-blog-meta">
-  {{ event.venue | escape }}{% if event.venue and event.date %} · {% endif %}
-  {% if event.date_label %}{{ event.date_label | escape }}{% elsif event.date %}<time datetime="{{ event.date | date: '%F' }}">{{ event.date | date: "%-d %B %Y" }}</time>{% endif %}
-</p>
-{% if include.show_summary and event.summary %}<p>{{ event.summary | escape }}</p>{% endif %}
-{% if event.materials %}<p>{% for item in event.materials %}{% unless forloop.first %} · {% endunless %}<a href="{{ item.url | escape }}">{{ item.label | escape }}</a>{% endfor %}</p>{% endif %}

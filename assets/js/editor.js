@@ -4,6 +4,10 @@
 
   const form = editor.querySelector("[data-editor-form]");
   const preview = editor.querySelector("[data-editor-preview]");
+  const previewHeader = document.createElement("header");
+  previewHeader.className = "editor-preview-meta";
+  const previewContent = document.createElement("div");
+  previewContent.className = "editor-preview-body";
   const outline = editor.querySelector("[data-editor-outline]");
   const pathLabel = editor.querySelector("[data-preview-path]");
   const saveStatus = editor.querySelector("[data-save-status]");
@@ -13,6 +17,7 @@
   const resetButton = editor.querySelector("[data-editor-reset]");
   const tagGroup = form.querySelector("[data-suggested-tags]");
   const recovery = form.querySelector("[data-draft-recovery]");
+  const conflict = form.querySelector("[data-editor-conflict]");
   const fields = Object.fromEntries(
     ["destination", "filename", "title", "description", "type", "tags", "category", "series", "series_order", "comments", "body"].map((name) => [
       name,
@@ -39,40 +44,61 @@
   const draftKey = (params.get("resume") === "legacy" ? recoveredPrefix : draftPrefix) + (requestedPath || newDraft);
   const importKey = `site-editor-import:${requestedPath}`;
   let original = null;
+  let baseSha = null;
+  let publishedSha = null;
   let renderTimer;
   let extraFrontMatter = [];
   let sourceFields = {};
+  let lineEnding = "\n";
   let legacyToRemove = null;
   let localSaveFailed = false;
 
-  const readStorage = (key) => {
+  const readFrom = (storage, key) => {
     try {
-      return window.localStorage.getItem(key);
+      return window[storage].getItem(key);
     } catch (_) {
       return null;
     }
   };
+  const readStorage = (key) => readFrom("sessionStorage", key) ?? readFrom("localStorage", key);
+
+  const removeFrom = (storage, key) => {
+    try {
+      window[storage].removeItem(key);
+    } catch (_) { /* Storage may be unavailable in this browser. */ }
+  };
 
   const writeStorage = (key, value) => {
-    try {
-      window.localStorage.setItem(key, value);
-      return true;
-    } catch (_) {
-      return false;
+    for (const storage of ["localStorage", "sessionStorage"]) {
+      try {
+        window[storage].setItem(key, value);
+        if (storage === "localStorage") removeFrom("sessionStorage", key);
+        return storage;
+      } catch (_) { /* Try the tab if persistent storage is unavailable. */ }
     }
+    return null;
   };
-
   const removeStorage = (key) => {
-    try {
-      window.localStorage.removeItem(key);
-    } catch (_) {
-      // Storage can be unavailable in privacy-restricted browser contexts.
-    }
+    removeFrom("localStorage", key);
+    removeFrom("sessionStorage", key);
   };
 
-  const decodeBase64 = (encoded) => {
-    const bytes = Uint8Array.from(window.atob(encoded), (character) => character.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
+  const loadSource = async (restored) => {
+    const path = requestedPath.split("/").map(encodeURIComponent).join("/");
+    let bytes;
+    try {
+      const response = await fetch(`https://raw.githubusercontent.com/${repository}/main/${path}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Source unavailable.");
+      bytes = new Uint8Array(await response.arrayBuffer());
+    } catch (error) {
+      const imported = !restored && params.get("source") !== "github" && readStorage(importKey);
+      if (!imported) throw error;
+      bytes = Uint8Array.from(window.atob(imported), (character) => character.charCodeAt(0));
+    }
+    const blob = new Blob([`blob ${bytes.length}\0`, bytes]);
+    const digest = await crypto.subtle.digest("SHA-1", await blob.arrayBuffer());
+    const sha = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return { source: new TextDecoder().decode(bytes), sha };
   };
 
   const unquote = (value) => {
@@ -101,8 +127,10 @@
   };
 
   const parseMarkdown = (source) => {
+    const lineEnding = source.includes("\r\n") ? "\r\n" : "\n";
+    source = source.replace(/\r\n/g, "\n");
     const match = source.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)([\s\S]*)$/);
-    if (!match) return { body: source };
+    if (!match) return { body: source, lineEnding };
 
     const metadata = {};
     const sourceFields = {};
@@ -123,7 +151,7 @@
       tags.value = displayTags(sequence.length ? sequence.map(unquote) : splitTags(tags.value.replace(/^\[|\]$/g, "")));
     }
     for (const [name, field] of Object.entries(sourceFields)) metadata[name] = field.value;
-    return { ...metadata, extraFrontMatter: passthrough, sourceFields, body: match[2].replace(/^\n+/, "") };
+    return { ...metadata, extraFrontMatter: passthrough, sourceFields, lineEnding, body: match[2].replace(/^\n+/, "") };
   };
 
   const slugify = (value) =>
@@ -163,7 +191,7 @@
       "---",
       "",
     ];
-    return `${metadata.join("\n")}\n${fields.body.value.trimEnd()}\n`;
+    return `${metadata.join("\n")}\n${fields.body.value.trimEnd()}\n`.replace(/\n/g, lineEnding);
   };
 
   const makeHeadingId = (text, used) => {
@@ -206,15 +234,10 @@
     });
     syncTagButtons();
     pathLabel.textContent = requestedPath || destinationPath();
-    if (!window.marked || !window.DOMPurify) {
+    if (!window.SiteMarkdown) {
       preview.textContent = "The preview could not load. You can still edit and download your Markdown.";
       return;
     }
-    window.MathJax?.typesetClear?.([preview]);
-    preview.replaceChildren();
-
-    const header = document.createElement("header");
-    header.className = "editor-preview-meta";
     const type = document.createElement("p");
     type.className = "eyebrow";
     type.textContent = fields.type.value || "Markdown";
@@ -222,27 +245,22 @@
     title.textContent = fields.title.value || "Untitled document";
     const description = document.createElement("p");
     description.textContent = fields.description.value;
-    header.append(type, title);
-    if (description.textContent) header.append(description);
+    previewHeader.replaceChildren(type, title);
+    if (description.textContent) previewHeader.append(description);
 
-    const content = document.createElement("div");
-    content.className = "editor-preview-body";
-    const rendered = window.marked.parse(fields.body.value, { gfm: true });
-    content.innerHTML = window.DOMPurify.sanitize(rendered);
-    preview.append(header, content);
-    updateOutline(content);
-
-    if (window.MathJax?.typesetPromise) {
-      try {
-        await window.MathJax.typesetPromise([content]);
-      } catch (_) {
-        // Keep the Markdown preview usable when the optional math renderer fails.
-      }
+    if (!preview.contains(previewContent)) preview.replaceChildren(previewHeader, previewContent);
+    try {
+      await window.SiteMarkdown.render(previewContent, fields.body.value);
+    } catch (_) {
+      previewContent.textContent = "Preview unavailable. Your Markdown is still in the editor.";
     }
+    updateOutline(previewContent);
   };
 
   const draftData = () => ({
     path: requestedPath,
+    baseSha,
+    lineEnding,
     extraFrontMatter,
     sourceFields,
     destination: fields.destination.value,
@@ -259,6 +277,7 @@
   });
 
   const applyData = (data) => {
+    lineEnding = data.lineEnding === "\r\n" ? "\r\n" : "\n";
     extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
     sourceFields = data.sourceFields || {};
     Object.entries(data).forEach(([name, value]) => {
@@ -276,22 +295,22 @@
   const scheduleUpdate = () => {
     const saved = writeStorage(draftKey, JSON.stringify(draftData()));
     localSaveFailed = !saved;
-    if (saved) clearMatchingLegacy();
-    saveStatus.textContent = saved ? "Draft saved locally" : "Local saving unavailable";
+    if (saved === "localStorage") clearMatchingLegacy();
+    saveStatus.textContent = saved === "localStorage" ? "Draft saved locally" : saved ? "Draft saved in this tab" : "Local saving unavailable";
     window.clearTimeout(renderTimer);
     renderTimer = window.setTimeout(render, 180);
   };
 
   const showSavedDrafts = () => {
-    let keys;
-    try {
-      keys = Object.keys(window.localStorage);
-    } catch (_) {
-      return;
+    const keys = new Set();
+    for (const storage of ["localStorage", "sessionStorage"]) {
+      try {
+        for (const key of Object.keys(window[storage])) keys.add(key);
+      } catch (_) { /* Check the other storage area. */ }
     }
     const links = recovery.querySelector("ul");
     links.replaceChildren();
-    for (const key of keys.sort()) {
+    for (const key of [...keys].sort()) {
       const legacy = key === "site-editor-draft";
       const recovered = key.startsWith(recoveredPrefix);
       if (!legacy && !recovered && !key.startsWith(draftPrefix)) continue;
@@ -303,6 +322,7 @@
       }
       if (!draft || !destinations.includes(draft.destination)) continue;
       const scope = legacy ? draft.path || `new/${draft.destination}` : key.slice((recovered ? recoveredPrefix : draftPrefix).length);
+      if (typeof scope !== "string") continue;
       const conflict = legacy && readStorage(draftPrefix + scope) !== null;
       if ((recovered || conflict ? recoveredPrefix : draftPrefix) + scope === draftKey) continue;
       const query = new URLSearchParams();
@@ -341,10 +361,11 @@
         const draft = JSON.parse(stored);
         if ((draft.path || "") !== requestedPath) continue;
         if (!requestedPath && draft.destination !== destination) continue;
+        baseSha = /^[a-f0-9]{40}$/.test(draft.baseSha || "") ? draft.baseSha : null;
         applyData(draft);
         if (key !== draftKey) {
           legacyToRemove = stored;
-          if (writeStorage(draftKey, stored)) clearMatchingLegacy();
+          if (writeStorage(draftKey, stored) === "localStorage") clearMatchingLegacy();
         }
         return true;
       } catch (_) {
@@ -370,13 +391,13 @@
       return;
     }
     showSavedDrafts();
-    const heading = document.querySelector("[data-editor-heading]");
     const context = document.querySelector("[data-editor-context]");
+    let headingText;
     if (requestedPath) {
-      heading.textContent = sidecar ? "Edit file details" : "Edit item";
+      headingText = sidecar ? "Edit file details" : "Edit item";
       context.textContent = requestedPath;
     } else if (sidecar) {
-      heading.textContent = "Add file details";
+      headingText = "Add file details";
       context.textContent = `Use the uploaded file’s name without its extension. The details are saved in ${folder}.`;
       form.querySelector("[data-editor-options]").open = true;
       fields.filename.required = true;
@@ -388,7 +409,12 @@
       context.textContent = "New items appear in Blog & notes. Add the library tag to list the same item in the Library.";
     }
     context.hidden = !context.textContent;
-    document.title = document.title.replace("Create new item", heading.textContent);
+    if (headingText) {
+      const heading = context.parentElement.querySelector("h1") || document.createElement("h1");
+      heading.textContent = headingText;
+      if (!heading.isConnected) context.before(heading);
+      document.title = document.title.replace("Create new item", headingText);
+    }
     form.querySelectorAll("[data-existing-field]").forEach((label) => {
       label.hidden = !requestedPath && !(sidecar && label.contains(fields.type));
     });
@@ -401,23 +427,16 @@
 
     const supported = isSupportedPath(requestedPath);
     const canEditDraft = supported && restored;
-    publishButton.disabled = downloadButton.disabled = !canEditDraft;
+    publishButton.disabled = true;
+    downloadButton.disabled = !canEditDraft;
     resetButton.disabled = true;
     fields.filename.disabled = fields.destination.disabled = true;
     form.inert = !canEditDraft;
     if (restored) render();
     try {
       if (!supported) throw new Error("Unsupported document path.");
-      const imported = params.get("source") === "github" ? null : readStorage(importKey);
-      let source;
-      if (imported) {
-        source = decodeBase64(imported);
-      } else {
-        const path = requestedPath.split("/").map(encodeURIComponent).join("/");
-        const response = await fetch(`https://raw.githubusercontent.com/${repository}/main/${path}`);
-        if (!response.ok) throw new Error("Source unavailable.");
-        source = await response.text();
-      }
+      const { source, sha } = await loadSource(restored);
+      publishedSha = sha;
       const parts = requestedPath.split("/");
       const filename = parts.pop().replace(/\.md$/i, "");
       const folder = parts.join("/");
@@ -427,17 +446,26 @@
         ...parseMarkdown(source), filename, destination: folder,
       };
       if (!restored) {
+        baseSha = sha;
         applyData(original);
         saveStatus.textContent = "Published version";
+      } else if (baseSha !== sha && source === completeMarkdown()) {
+        baseSha = sha;
+        scheduleUpdate();
+      } else if (baseSha !== sha) {
+        form.querySelector("[data-current-source]").value = source;
+        conflict.hidden = false;
+        message.textContent = "Review the current source to keep editing this draft against the published version, or download your draft.";
       } else if (!Object.keys(sourceFields).length) {
         sourceFields = original.sourceFields || {};
       }
-      publishButton.disabled = downloadButton.disabled = resetButton.disabled = false;
+      publishButton.disabled = !conflict.hidden;
+      downloadButton.disabled = resetButton.disabled = false;
       form.inert = false;
       render();
     } catch (_) {
       message.textContent = canEditDraft
-        ? "Local draft restored. Reopen the post to reload the published version for Reset."
+        ? "Local draft restored. Download it or reload when the published Markdown is available to review."
         : "The source could not be loaded. Reopen the file from its post or resource preview.";
       saveStatus.textContent = canEditDraft ? "Local draft restored" : "Source unavailable";
       form.inert = false;
@@ -448,23 +476,10 @@
     }
   };
 
-  const copyText = async (value) => {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(value);
-      return;
-    }
-    const temporary = document.createElement("textarea");
-    temporary.value = value;
-    temporary.style.position = "fixed";
-    temporary.style.opacity = "0";
-    document.body.append(temporary);
-    temporary.select();
-    const copied = document.execCommand("copy");
-    temporary.remove();
-    if (!copied) throw new Error("Clipboard unavailable");
-  };
-
   initialize();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && conflict.hidden && (!requestedPath || publishedSha)) publishButton.disabled = false;
+  });
 
   form.addEventListener("input", (event) => {
     if (event.target === fields.tags) syncTagButtons();
@@ -488,18 +503,34 @@
     message.textContent = "Local saving is unavailable. Download your Markdown or reset this draft before switching.";
   });
 
+  form.querySelector("[data-use-current-base]").addEventListener("click", () => {
+    if (!original || !publishedSha) return;
+    baseSha = publishedSha;
+    conflict.hidden = true;
+    publishButton.disabled = false;
+    scheduleUpdate();
+    message.textContent = "Draft kept. Review changes to continue.";
+  });
+
   publishButton.addEventListener("click", async () => {
-    if (!form.reportValidity()) return;
-    const targetPath = requestedPath.split("/").map(encodeURIComponent).join("/");
-    const url = requestedPath
-      ? `https://github.com/${repository}/edit/main/${targetPath}`
-      : `https://github.com/${repository}/new/main/${fields.destination.value}?filename=${encodeURIComponent(fileName())}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    if (publishButton.disabled || !form.reportValidity()) return;
+    const saved = writeStorage(draftKey, JSON.stringify(draftData()));
+    if (!saved) {
+      message.textContent = "This browser could not save the draft for your return from review. Download your Markdown before leaving.";
+      return;
+    }
+    if (saved === "localStorage") clearMatchingLegacy();
+    publishButton.disabled = true;
+    message.textContent = "Opening submission review…";
     try {
-      await copyText(completeMarkdown());
-      message.textContent = "Markdown copied. Paste it into the GitHub editor, then commit the file.";
-    } catch (_) {
-      message.textContent = "The browser could not copy the Markdown. Download the file instead.";
+      if (!window.SiteSubmit) throw new Error("The submission screen could not load. Download your Markdown or reload the page.");
+      await window.SiteSubmit.open({
+        path: requestedPath || destinationPath(), content: completeMarkdown(),
+        baseSha: requestedPath ? baseSha : null, returnUrl: window.location.pathname + window.location.search,
+      });
+    } catch (error) {
+      message.textContent = error.message || "The submission screen could not open. Your draft is still here.";
+      publishButton.disabled = false;
     }
   });
 
@@ -526,7 +557,12 @@
     extraFrontMatter = [];
     sourceFields = {};
     form.reset();
-    if (original) applyData(original);
+    if (original) {
+      applyData(original);
+      baseSha = publishedSha;
+      conflict.hidden = true;
+      publishButton.disabled = false;
+    }
     else applyDefaults();
     saveStatus.textContent = "Draft reset";
     message.textContent = "Local draft reset.";

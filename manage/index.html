@@ -7,8 +7,7 @@ homepage_styles: true
 ---
 <section class="shell manage-intro desk-intro">
   <div>
-    <h1>Manage site</h1>
-    <p>Write an item, choose its tags, and publish through GitHub.</p>
+    {% include page-block.html id="manage" %}
   </div>
   <a class="home-link" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Check latest build</a>
 </section>
@@ -26,10 +25,10 @@ homepage_styles: true
       <section>
         <h3>Profile and research</h3>
         <ul class="desk-links">
-          <li><a href="{{ '/edit-home/' | relative_url }}">Edit homepage</a></li>
-          <li><a href="https://github.com/{{ site.repository }}/edit/main/_data/homepage.yml">Edit profile data</a></li>
-          <li><a href="https://github.com/{{ site.repository }}/edit/main/_data/scholar.yml">Edit academic CV entries</a></li>
-          <li><a href="https://github.com/{{ site.repository }}/edit/main/_data/blog.yml">Edit blog heading</a></li>
+          <li><a href="{{ '/' | relative_url }}?edit=1">Edit homepage</a></li>
+          <li><a href="{{ '/cv/' | relative_url }}?edit=1">Edit academic CV entries</a></li>
+          <li><a href="{{ '/notes/' | relative_url }}?edit=1">Edit blog heading</a></li>
+          <li><a href="https://github.com/{{ site.repository }}/edit/main/_data/navigation.yml">Edit navigation settings</a></li>
         </ul>
       </section>
       <section>
@@ -49,13 +48,7 @@ homepage_styles: true
   </details>
   <details class="manage-disclosure manage-cli">
     <summary>Publish from your terminal</summary>
-    <p>In your site checkout, pull the latest version and create a Markdown draft. Use your own filename and title.</p>
-    <pre><code>git pull --ff-only
-ruby scripts/new_content.rb my-result --title "My result" --tags "research,lean"</code></pre>
-    <p>Edit the new file, then publish it.</p>
-    <pre><code>git add resources/posts/my-result.md
-git commit -m "Add research note"
-git push origin main</code></pre>
+    {% include page-block.html id="manage-terminal" %}
   </details>
 </div>
 <script src="{{ '/assets/js/content-manager.js' | relative_url }}" defer></script>

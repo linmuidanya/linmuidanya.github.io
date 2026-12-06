@@ -11,6 +11,11 @@ collections:
   resource_previews:
     output: true
 exclude:
+  - scripts
+  - lakefile.lean
+  - lake-manifest.json
+  - lean-toolchain
+  - page-content
   - Gemfile
   - Gemfile.lock
   - README.md

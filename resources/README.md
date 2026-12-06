@@ -9,7 +9,7 @@ This folder is for files you want people to open directly.
 
 ## Create a new item
 
-Choose **Create new item** on Manage to write a Markdown post. Tags are optional. Enter one tag or several separated by commas, including your own topic names. Tag a post with `talk` or `lecture` to list it in Talks & lectures, or with `publication` or `preprint` to list it in Publications & preprints. A post tagged `library` also appears in the Library at the same URL. [Open the writer](/write/)
+Choose **Create new item** on Manage to write a Markdown post. Use **Edit page** on any published page to edit its Markdown and preview equations. When ready, choose **Review submission**, then **Submit to GitHub**. Tags are optional. Enter one tag or several separated by commas, including your own topic names. Tag a post with `talk` or `lecture` to list it in Talks & lectures, or with `publication` or `preprint` to list it in Publications & preprints. A post tagged `library` also appears in the Library at the same URL. [Open the writer](/write/)
 
 You can also create `resources/posts/my-topic.md` directly. This example adds both a research tag and a Library listing.
 

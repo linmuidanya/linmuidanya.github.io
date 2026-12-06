@@ -163,7 +163,7 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .page-intro > p:last-child, .page-intro > h1 + p { max-width: 560px; margin: 28px 0 0; color: var(--ink-soft); font-size: 1.08rem; }
 .section-links { display: flex; flex-wrap: wrap; gap: .45rem 1.5rem; margin-top: 1rem; }
 .section-links a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
-.archive-heading { margin: 0 0 1rem; font-size: 1.2rem; }
+.writing-archive > .page-markdown h2 { margin: 0 0 1rem; font-size: 1.2rem; }
 .page-intro-short { min-height: 55vh; }
 .page-intro-short .button { margin-top: 36px; }
 
@@ -438,21 +438,21 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .archive-grid .post-card:hover strong { text-decoration: underline; }
 .archive-grid .card-arrow { display: none; }
 
-.teaching-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-.teaching-table caption { padding-bottom: .5rem; text-align: left; color: var(--ink-soft); }
-.teaching-table th, .teaching-table td {
+.academic-teaching table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.academic-teaching .page-markdown > p:first-child { margin: .35rem 0 .5rem; color: var(--ink-soft); }
+.academic-teaching th, .academic-teaching td {
   padding: .55rem .65rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
-.teaching-table th { font-weight: 650; }
-.teaching-table :is(th, td):first-child { padding-left: 0; }
-.teaching-table :is(th, td):last-child { padding-right: 0; }
+.academic-teaching th { font-weight: 650; }
+.academic-teaching :is(th, td):first-child { padding-left: 0; }
+.academic-teaching :is(th, td):last-child { padding-right: 0; }
 @media (max-width: 500px) {
-  .teaching-table { font-size: .875rem; line-height: 1.4; }
-  .teaching-table th, .teaching-table td { padding: .5rem .3rem; overflow-wrap: anywhere; }
+  .academic-teaching table { font-size: .875rem; line-height: 1.4; }
+  .academic-teaching th, .academic-teaching td { padding: .5rem .3rem; overflow-wrap: anywhere; }
 }
 @media print {
-  .teaching-table tr { break-inside: avoid; }
+  .academic-teaching tr { break-inside: avoid; }
 }

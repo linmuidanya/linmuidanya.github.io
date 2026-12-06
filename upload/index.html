@@ -6,8 +6,7 @@ permalink: /upload/
 homepage_styles: true
 ---
 <section class="shell manage-intro">
-  <h1>Upload a file</h1>
-  <p>Choose a folder, add your files, then select <strong>Commit changes</strong> on GitHub. GitHub Pages will add supported files to the public library.</p>
+  {% include page-block.html id="upload" %}
   <div class="home-actions">
     <a class="button button-primary" href="https://github.com/{{ site.repository }}/upload/main/resources/documents">Upload documents</a>
     <a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/images">Upload images</a>
@@ -15,5 +14,4 @@ homepage_styles: true
     <a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/source">Upload source code</a>
     <a class="home-link" href="{{ '/manage/' | relative_url }}">Back to publishing desk</a>
   </div>
-  <p>Source files such as <code>.lean</code>, <code>.py</code>, <code>.hs</code>, and <code>.c</code> appear automatically. To add a title, notes, or tags, upload a Markdown file with the same stem, such as <code>example.md</code> alongside <code>example.lean</code>.</p>
 </section>

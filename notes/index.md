@@ -5,8 +5,7 @@ description: Notes on mathematics, programming, and formal methods.
 permalink: /notes/
 ---
 <section class="shell page-intro">
-  <h1>{{ site.data.blog.title | escape }}</h1>
-  <p>{{ site.data.blog.description | escape }}</p>
+  {% include page-block.html id="notes" %}
   <nav class="section-links" aria-label="Browse writing">
     <a href="{{ '/write/' | relative_url }}">Create new item</a>
     <a href="{{ '/collections/' | relative_url }}">Notes collections</a>
@@ -16,7 +15,7 @@ permalink: /notes/
 
 {% assign tag_groups = site.tags | sort %}
 <section class="shell writing-archive" data-post-filter-root>
-  <h2 class="archive-heading">{{ site.data.homepage.recent_title | escape }}</h2>
+  {% include page-block.html id="notes-archive" label="Archive heading" %}
   <div class="filter-bar" aria-label="Filter writing by tag" data-post-filter>
     <span class="filter-label">Filter</span>
     <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All notes</button>

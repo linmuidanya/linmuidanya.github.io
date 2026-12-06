@@ -1,0 +1,28 @@
+<div class="shell inline-editor" data-inline-editor hidden>
+  <div class="inline-editor-bar"><button type="button" class="content-edit-button" data-open-edit aria-expanded="false" aria-controls="page-edit-panel">Edit page</button></div>
+  <section id="page-edit-panel" class="inline-panel" aria-labelledby="page-edit-title" hidden>
+    <header class="inline-edit-heading">
+      <h2 id="page-edit-title">Edit page</h2>
+      <button class="text-button" type="button" data-close-edit>Close editor</button>
+    </header>
+    <label class="inline-part" data-part-picker>Section <select data-edit-part></select></label>
+    <div class="inline-conflict" data-edit-conflict hidden>
+      <p>The published version changed after this draft was started. Compare it with your draft before submitting.</p>
+      <details><summary>Current published Markdown</summary><pre data-current-source></pre></details>
+      <button type="button" class="content-edit-button" data-accept-base>Use my draft with this version</button>
+    </div>
+    <div class="inline-columns">
+      <div class="inline-source-column">
+        <div class="inline-field-label"><label for="page-edit-text">Markdown</label><label data-full-toggle hidden><input type="checkbox" data-full-source> Include file metadata</label></div>
+        <textarea id="page-edit-text" data-edit-text spellcheck="true"></textarea>
+      </div>
+      <div class="inline-preview-column"><h3>Preview</h3><div class="prose inline-preview" data-edit-preview></div></div>
+    </div>
+    {% include math-examples.html %}
+    <div class="inline-controls">
+      <button class="button button-primary" type="button" data-prepare-submit>Review submission</button>
+      <button class="text-button" type="button" data-restore-source>Restore published text</button>
+      <span role="status" data-edit-status></span>
+    </div>
+  </section>
+</div>

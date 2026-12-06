@@ -9,7 +9,7 @@ permalink: /feed.xml
   <link href="{{ '/' | absolute_url | xml_escape }}"/>
   <id>{{ '/' | absolute_url | xml_escape }}</id>
   <updated>{{ site.posts.first.date | default: site.time | date_to_xmlschema }}</updated>
-  <author><name>{{ site.data.homepage.title | xml_escape }}</name></author>
+  <author><name>{{ site.data.page_text['profile-name'].source | markdownify | strip_html | strip | xml_escape }}</name></author>
   {% for post in site.posts limit: 20 %}
   <entry>
     <title>{{ post.title | xml_escape }}</title>

@@ -1,45 +1,31 @@
 ---
 layout: default
 ---
-{% assign home = site.data.homepage %}
-{% assign scholar = site.data.scholar %}
 <div class="academic-page">
   <header class="academic-header" aria-labelledby="academic-name">
-    <p class="academic-affiliation">{{ home.eyebrow | escape }}</p>
-    <h1 id="academic-name">{{ home.title | escape }}</h1>
-    <p class="academic-bio">{{ home.introduction | escape }}</p>
-    <p class="academic-nav"><a href="{{ '/cv/' | relative_url }}">Curriculum vitae <span aria-hidden="true">→</span></a></p>
+    <div class="academic-affiliation">{% include page-block.html id="profile-affiliation" %}</div>
+    <div id="academic-name">{% include page-block.html id="profile-name" %}</div>
+    <div class="academic-bio">{% include page-block.html id="profile-bio" %}</div>
+    <div class="academic-nav">{% include page-block.html id="about" %}</div>
   </header>
 
-  <section id="research" aria-labelledby="research-heading">
+  <section id="research" class="academic-research" aria-labelledby="research-heading">
     <h2 id="research-heading">Research</h2>
-    <dl class="academic-research">
-      {% for topic in scholar.research %}
-      <div><dt>{{ topic.title | escape }}</dt><dd>{{ topic.description | escape }}</dd></div>
-      {% endfor %}
-    </dl>
+    {% include page-block.html id="research" %}
   </section>
 
-  <section id="papers" aria-labelledby="papers-heading">
+  <section id="papers" class="academic-records" aria-labelledby="papers-heading">
     <h2 id="papers-heading">Papers &amp; Preprints</h2>
-    <ol class="academic-papers">
-      {% for paper in scholar.papers %}
-      <li>
-        <h3><a href="{{ paper.url | escape }}">{{ paper.title | escape }}</a></h3>
-        <p class="academic-meta">{{ paper.authors | escape }} · {{ paper.reference | escape }}</p>
-        <p>{{ paper.summary | escape }}</p>
-      </li>
-      {% endfor %}
-    </ol>
+    {% include page-block.html id="publications" %}
   </section>
 
-  <section id="teaching" aria-labelledby="teaching-heading">
+  <section id="teaching" class="academic-teaching" aria-labelledby="teaching-heading">
     <h2 id="teaching-heading">Teaching</h2>
-    {% include teaching.html %}
+    {% include page-block.html id="teaching" %}
   </section>
 
   <section id="notes" aria-labelledby="notes-heading">
     <h2 id="notes-heading">Notes</h2>
-    <p><a href="{{ '/notes/' | relative_url }}">{{ site.data.homepage.recent_label | escape }}</a> collects my mathematical writing and expository notes.</p>
+    {% include page-block.html id="about-notes" %}
   </section>
 </div>

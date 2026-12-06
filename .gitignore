@@ -7,3 +7,6 @@ _resource_previews/
 .bundle/
 vendor/
 .DS_Store
+
+_data/page_text.json
+_data/content_revision.json

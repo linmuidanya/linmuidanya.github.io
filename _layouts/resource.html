@@ -60,13 +60,17 @@ layout: default
 
       {% assign notes = content | strip %}
       {% if page.kind == "markdown" %}
-        <section class="resource-notes prose resource-markdown" id="resource-readable-content">{{ content }}</section>
+        <section class="resource-notes prose resource-markdown" id="resource-readable-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</section>
       {% elsif notes != "" %}
         <section class="resource-notes">
           <h2>Notes</h2>
-          <div class="prose" id="resource-readable-content">{{ content }}</div>
+          <div class="prose" id="resource-readable-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</div>
         </section>
       {% endif %}
+      {% assign edit_label = "Add file details" %}
+      {% if page.kind == "markdown" %}{% assign edit_label = "Edit note" %}{% elsif page.editor_content %}{% assign edit_label = "Edit file details" %}{% endif %}
+      {% assign edit_source = page.editor_content | default: page.editor_initial %}
+      <div id="edit-markdown">{% include inline-source.html path=page.editor_path source64=edit_source base_sha=page.editor_base_sha mode="frontmatter" label=edit_label %}</div>
     </div>
     <aside class="resource-outline">
       {% if page.kind == "markdown" %}

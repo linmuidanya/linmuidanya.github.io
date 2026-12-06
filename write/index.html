@@ -1,11 +1,11 @@
 ---
 layout: default
 title: Create new item
-description: Write a tagged Markdown item and review it on GitHub.
+description: Write a tagged Markdown item, preview it, and review your changes before publishing.
 permalink: /write/
 ---
 <section class="shell page-intro editor-intro">
-  <h1 data-editor-heading>Create new item</h1>
+  {% include page-block.html id="write" %}
   <p data-editor-context hidden></p>
 </section>
 
@@ -40,6 +40,7 @@ permalink: /write/
     <label class="editor-body-label"><span>Content</span>
       <textarea name="body" data-editor-input spellcheck="true" placeholder="Write Markdown here. Use $…$ for inline math or $$…$$ for a display equation."></textarea>
     </label>
+    {% include math-examples.html %}
 
     <details class="editor-options" data-editor-options>
       <summary>Item options</summary>
@@ -54,8 +55,14 @@ permalink: /write/
       </div>
     </details>
 
+    <details data-editor-conflict hidden>
+      <summary>Compare with the current source</summary>
+      <p>This draft and the published file have different or unverified starting versions. Review the current Markdown before continuing with this draft.</p>
+      <label>Current published Markdown<textarea data-current-source readonly></textarea></label>
+      <button type="button" class="button button-secondary" data-use-current-base>Keep my draft against this version</button>
+    </details>
     <div class="editor-commands">
-      <button class="button button-primary" type="button" data-editor-publish>Copy and open GitHub <span aria-hidden="true">↗</span></button>
+      <button class="button button-primary" type="button" data-editor-publish>Review changes</button>
       <button class="button button-secondary" type="button" data-editor-download>Download .md</button>
       <button class="text-button" type="button" data-editor-reset>Reset draft</button>
     </div>
@@ -75,6 +82,4 @@ permalink: /write/
   </section>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.7/dist/purify.min.js" defer></script>
 <script src="{{ '/assets/js/editor.js' | relative_url }}" defer></script>

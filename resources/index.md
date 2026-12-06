@@ -5,7 +5,7 @@ description: A shelf of documents, examples, and source files.
 permalink: /resources/
 ---
 <section class="shell page-intro">
-  <h1>{{ site.data.homepage.resources_title | escape }}</h1>
+  {% include page-block.html id="library" %}
   <nav class="section-links" aria-label="Browse the library">
     <a href="{{ '/tags/' | relative_url }}">Tag index</a>
     <a href="{{ '/gallery/' | relative_url }}">Image gallery</a>

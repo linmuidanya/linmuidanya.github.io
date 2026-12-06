@@ -1,0 +1,5 @@
+1. **[Exact Anti-Ramsey Numbers for kP₄ ∪ tP₂ via Matchings](https://arxiv.org/abs/2612.03588)**
+
+    Ali Ghalavand and Duo-Lei Wang · arXiv:2612.03588, 2026 (preprint)
+
+    We determine the exact anti-Ramsey number for disjoint unions of four-vertex paths and isolated edges by reducing it to the matching value.

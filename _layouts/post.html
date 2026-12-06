@@ -15,7 +15,10 @@ layout: default
   </header>
   <div class="article-layout">
     <div>
-      <div class="prose" id="post-content">{{ content }}</div>
+      <div class="prose" id="post-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</div>
+      {% if page.editor_content %}
+        <div id="edit-markdown">{% include inline-source.html path=page.source_path source64=page.editor_content base_sha=page.editor_base_sha mode="frontmatter" label="Edit post" %}</div>
+      {% endif %}
       {% include comments.html post=page %}
     </div>
     <aside class="article-aside">
@@ -37,4 +40,3 @@ layout: default
     </aside>
   </div>
 </article>
-<script src="{{ '/assets/js/resource-preview.js' | relative_url }}" defer></script>

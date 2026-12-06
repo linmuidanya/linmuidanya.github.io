@@ -10,35 +10,34 @@
   <link rel="stylesheet" href="{{ '/assets/css/math-blog.css' | relative_url }}">
   {% if page.academic_styles %}<link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}">{% endif %}
   {% if page.homepage_styles %}<link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}">{% endif %}
-  {% unless page.sensitive %}<script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['$', '$'], ['\\(', '\\)']],
-        displayMath: [['$$', '$$'], ['\\[', '\\]']],
-        processEscapes: true
-      },
-      output: { font: 'mathjax-pagella' }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml-nofont.js"></script>
-  {% endunless %}
+  <link rel="stylesheet" href="{{ '/assets/css/inline-editor.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/math-config.js' | relative_url }}"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
+  <script defer src="{{ '/assets/lib/marked/marked.umd.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/lib/dompurify/purify.min.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/math-markdown.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/prepare-submit.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/inline-editor.js' | relative_url }}"></script>
   <script src="{{ '/assets/js/filter.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/js/resource-filter.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/js/outline.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/js/profile-card.js' | relative_url }}" defer></script>
 </head>
+{%- assign profile_name = site.data.page_text['profile-name'].source | markdownify | strip_html | strip -%}
+{%- assign profile_affiliation = site.data.page_text['profile-affiliation'].source | markdownify | strip_html | strip -%}
+{%- assign profile_bio = site.data.page_text['profile-bio'].source | markdownify | strip_html | strip -%}
 <body{% if page.is_academic_home %} class="academic-home"{% endif %}>
   <header class="site-header">
     <div class="shell nav-wrap">
       <button class="wordmark" type="button" data-profile-toggle aria-expanded="false" aria-controls="profile-card">
-        <span>{{ site.data.homepage.title | escape }}</span>
+        <span>{{ profile_name | escape }}</span>
       </button>
-      <p class="nav-affiliation">{{ site.data.homepage.eyebrow | escape }}</p>
+      <p class="nav-affiliation">{{ profile_affiliation | escape }}</p>
       <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% endif %}>Manage site</a>
       <aside class="profile-card" id="profile-card" data-profile-card hidden>
-        <strong>{{ site.data.homepage.title | escape }}</strong>
-        <p>{{ site.data.homepage.introduction | escape }}</p>
-        <p class="profile-card-topics">{{ site.data.homepage.eyebrow | escape }}</p>
+        <strong>{{ profile_name | escape }}</strong>
+        <p>{{ profile_bio | escape }}</p>
+        <p class="profile-card-topics">{{ profile_affiliation | escape }}</p>
         <div class="profile-card-actions">
           <a href="{{ '/cv/' | relative_url }}">Curriculum vitae</a>
           <a href="https://github.com/{{ site.repository }}" target="_blank" rel="noreferrer">Website source <span aria-hidden="true">↗</span></a>
@@ -56,22 +55,23 @@
     </div>
   </header>
 
-  <main>{{ content }}</main>
+  <main>
+    {% include inline-editor.html %}
+    {% if page.path == 'resources/README.md' %}
+      {% assign guide = site.data.page_text['library-guide'] %}
+      {% include inline-source.html path=guide.path raw=guide.source base_sha=guide.sha mode='frontmatter' label='Library guide' %}
+      <article class="shell prose document-guide" data-math-source64="{{ guide.source64 | escape }}">{{ content }}</article>
+    {% else %}
+      {{ content }}
+    {% endif %}
+  </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span>© {{ site.time | date: "%Y" }} {{ site.data.homepage.title | escape }}</span>
+      <span>© {{ site.time | date: "%Y" }} {{ profile_name | escape }}</span>
       <nav aria-label="Footer">
         <a href="{{ '/feed.xml' | relative_url }}">Atom feed</a>
         <a href="{{ '/manage/' | relative_url }}">Manage site</a>
-        {% unless page.url == '/' %}
-          {% if page.collection == "resource_previews" and page.editor_content == nil %}
-            <a href="https://github.com/{{ site.repository }}/blob/main/{{ page.source_path | uri_escape }}">View file on GitHub</a>
-          {% else %}
-            {% assign edit_path = page.source_path | default: page.path %}
-            <a href="https://github.com/{{ site.repository }}/edit/main/{{ edit_path | uri_escape }}">Edit on GitHub</a>
-          {% endif %}
-        {% endunless %}
       </nav>
     </div>
   </footer>

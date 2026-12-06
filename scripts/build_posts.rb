@@ -9,6 +9,7 @@ require "fileutils"
 require "open3"
 require "pathname"
 require "time"
+require_relative "editor_source"
 require_relative "post_source"
 
 ROOT = Pathname.new(__dir__).parent
@@ -63,7 +64,9 @@ sources.each do |source_name|
   metadata["created_at"] = created_at
   metadata["updated_at"] = updated_at
   metadata["source_path"] = source.relative_path_from(ROOT).to_s
-  metadata["editor_content"] = Base64.strict_encode64(source.read)
+  bytes = source.binread
+  metadata["editor_content"] = Base64.strict_encode64(bytes)
+  metadata["editor_base_sha"] = EditorSource.blob_sha(bytes)
   metadata["history"] = history
 
   date_prefix = Time.parse(created_at).strftime("%Y-%m-%d")

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Keep the CSP and integrity digests in sync when changing either script. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ob5sr1CcQzYF7YAdYSHt8LeeXb0FO6H+Nl23pr0MqaU=' 'sha256-HfUQzjHq2h8f6/sk1LEVaV5281oZ94d4L7Na340kMFw='; style-src 'self'; connect-src https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Review submission · Mathematical Notes</title>
+  <link rel="stylesheet" href="/assets/css/submit.css">
+  <script defer src="/assets/js/prepare-submit.js" integrity="sha256-ob5sr1CcQzYF7YAdYSHt8LeeXb0FO6H+Nl23pr0MqaU="></script>
+  <script defer src="/assets/js/submit.js" integrity="sha256-HfUQzjHq2h8f6/sk1LEVaV5281oZ94d4L7Na340kMFw="></script>
+</head>
+<body>
+  <main>
+    <a id="back" href="/manage/">Back to Manage</a>
+    <h1>Review submission</h1>
+    <noscript><p>Enable JavaScript to review and submit a draft from the editor.</p></noscript>
+    <section id="review" hidden aria-label="Proposed GitHub commit">
+      <dl>
+        <dt>Repository</dt><dd><code>linmuidanya/linmuidanya.github.io</code></dd>
+        <dt>Branch</dt><dd><code>main</code></dd>
+        <dt id="operation">File</dt><dd><code id="path"></code></dd>
+      </dl>
+      <h2>File contents</h2>
+      <pre tabindex="0" aria-label="Exact file contents"><code id="content"></code></pre>
+    </section>
+    <div id="authorization"></div>
+    <template id="credentials">
+      <form method="post" autocomplete="off">
+        <h2>GitHub authorization</h2>
+        <p>Use a fine-grained personal access token limited to this repository with <strong>Contents · Read and write</strong>.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a token on GitHub</a>.</p>
+        <label for="token">Fine-grained GitHub token</label>
+        <input id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="token-help">
+        <p id="token-help">The token goes directly to GitHub when you submit. This creates a public commit on <code>main</code>.</p>
+        <button type="submit">Submit to GitHub</button>
+      </form>
+    </template>
+    <p id="status" role="status" aria-live="polite"></p>
+    <a id="commit" hidden target="_blank" rel="noopener noreferrer">View commit on GitHub</a>
+    <a id="history" hidden target="_blank" rel="noopener noreferrer">Check file history on GitHub</a>
+  </main>
+</body>
+</html>
