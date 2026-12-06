@@ -20,7 +20,7 @@ Open `http://localhost:4000`.
 
 Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.
 
-- **Edit a page** on About, CV, the academic indexes, or another page. Choose a section, edit the Markdown, and check the in-page preview. The same biography, publications, and teaching records appear wherever those sections are used. The sources live in `page-content/`. [Edit About](https://linmuidanya.github.io/?edit=1)
+- **Edit a page** on About, CV, the academic indexes, or another page. On About, the editor opens the entire page from `page-content/about-page.md`. Both `/` and `/about/` display this file. You can rearrange headings, paragraphs, lists and tables and preview them together. The CV and academic indexes have separate editable sections in `page-content/`. [Edit About](https://linmuidanya.github.io/?edit=1)
 - **Create new item** opens the Markdown writer. Enter a title, write the item, and optionally add one or more comma-separated tags. You can use your own topic names. Preview the Markdown and math. Choose **Review submission** and then **Submit to GitHub** on the confirmation page. Each item is one post under `resources/posts/` and appears in Blog & notes. [Open the writer](https://linmuidanya.github.io/write/)
 - **Manage published content:** search by title, filename, type, or tag and use the gray Edit control beside an item. Selections stay checked when you change the search. To delete in bulk, select the items at `/manage/#delete-content`, review the source files, and choose **Copy & continue to GitHub**. In **Delete selected content → Run workflow**, keep `main` selected, paste into **Selection**, and run it to confirm one deletion commit. Paired metadata files are included automatically. If the site has changed since your selection, reopen Manage after the latest deployment and select again.
 - **Upload files** accepts existing documents, images, standalone Markdown, and source code. Supported files appear in the Library after the next build. [Open the attachment uploader](https://linmuidanya.github.io/upload/)
@@ -78,7 +78,7 @@ The current course website checkout is intentionally separate from this folder.
 
 ## Academic blog
 
-About is the homepage. The sidebar is configured in `_data/navigation.yml`.
+About is the homepage. In its Markdown, use `[Curriculum vitae](/cv/)` to link to the CV and `[Teaching](#teaching)` to jump to the Teaching heading. The sidebar is configured in `_data/navigation.yml`.
 The Blog & notes archive at `/notes/` links to ordered series at `/collections/`.
 Use `series` and `series_order` in post front matter or in the browser writer.
 The Library at `/resources/` links to the post tag index and the image gallery.
@@ -88,7 +88,7 @@ Use `$x^2$` for inline mathematics and `$$…$$` for a displayed equation. **Mar
 
 ### Publications, talks, and lectures
 
-Use **Edit page** on About, CV, Publications, or Talks & lectures to edit the corresponding Markdown records. Talks and lectures share one list at `/talks/` and the original `/lectures/` address. Tagged posts appear under **Related posts** and retain their existing URLs. Teaching appears on About, CV and Talks & lectures.
+Use **Edit page** on About, CV, Publications, or Talks & lectures to edit the corresponding Markdown records. Talks and lectures share one list at `/talks/` and the original `/lectures/` address. Tagged posts appear under **Related posts** and retain their existing URLs. CV and Talks & lectures share the teaching table. About keeps its own copy that you can edit independently.
 
 ### Post comments
 

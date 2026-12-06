@@ -6,14 +6,12 @@ permalink: /edit-home/
 academic_styles: true
 ---
 <div class="academic-page">
-  <header class="academic-header">
-    {% include page-block.html id="profile-affiliation" %}
-    {% include page-block.html id="profile-name" %}
-    {% include page-block.html id="profile-bio" %}
-  </header>
+  <article class="about-page">
+    {% include page-block.html id="about-page" label="About" %}
+  </article>
   <details data-old-home-draft hidden>
     <summary>Recover previous homepage draft</summary>
-    <p>Copy any saved text below into the section you want to edit.</p>
+    <p>Copy the text you want to keep into your About draft.</p>
     <dl></dl>
   </details>
   <nav class="section-links" aria-label="Related pages">

@@ -7,7 +7,7 @@
   } catch {
     return;
   }
-  if (draft.stage === "done") return;
+  if (draft.stage === "done" || document.body.dataset.submitState === "moved") return;
 
   const root = "https://github.com/linmuidanya/linmuidanya.github.io";
   const parts = draft.path.split("/").map(encodeURIComponent);

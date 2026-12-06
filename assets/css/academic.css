@@ -19,6 +19,15 @@
 .academic-listing li { border-bottom:1px solid var(--line); padding:1rem 0; }
 .academic-listing li + li { margin-top:0; }
 .academic-listing li p { margin:.35rem 0; }
+.about-page { overflow-wrap:anywhere; }
+.about-page .page-markdown > p { margin:.5rem 0; }
+.about-page .page-markdown > p:has(+ h1) { margin:0 0 .8rem; color:var(--ink-soft); font-size:.97rem; }
+.about-page .page-markdown > h1 + p { max-width:62ch; margin:1.2rem 0; font-size:1.15rem; line-height:1.65; }
+.about-page h2 { margin:1.75rem 0 .75rem; border-top:1px solid var(--line); padding-top:1.65rem; scroll-margin-top:1rem; }
+.about-page h3 { margin:1.05rem 0 .25rem; font:700 1.08rem/1.4 var(--sans); }
+.about-page .page-markdown > :is(ol, ul) { padding-left:1.5rem; }
+.about-page li > p { margin:.35rem 0; }
+.about-page .page-markdown > p:has(> a[id]:only-child) { margin:0; }
 @media(max-width:480px) {
   .academic-nav a { display:inline-flex; align-items:center; min-height:44px; }
   .academic-header { padding-bottom:1.45rem; }

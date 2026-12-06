@@ -1,31 +1,6 @@
 ---
 layout: default
 ---
-<div class="academic-page">
-  <header class="academic-header" aria-labelledby="academic-name">
-    <div class="academic-affiliation">{% include page-block.html id="profile-affiliation" %}</div>
-    <div id="academic-name">{% include page-block.html id="profile-name" %}</div>
-    <div class="academic-bio">{% include page-block.html id="profile-bio" %}</div>
-    <div class="academic-nav">{% include page-block.html id="about" %}</div>
-  </header>
-
-  <section id="research" class="academic-research" aria-labelledby="research-heading">
-    <h2 id="research-heading">Research</h2>
-    {% include page-block.html id="research" %}
-  </section>
-
-  <section id="papers" class="academic-records" aria-labelledby="papers-heading">
-    <h2 id="papers-heading">Papers &amp; Preprints</h2>
-    {% include page-block.html id="publications" %}
-  </section>
-
-  <section id="teaching" class="academic-teaching" aria-labelledby="teaching-heading">
-    <h2 id="teaching-heading">Teaching</h2>
-    {% include page-block.html id="teaching" %}
-  </section>
-
-  <section id="notes" aria-labelledby="notes-heading">
-    <h2 id="notes-heading">Notes</h2>
-    {% include page-block.html id="about-notes" %}
-  </section>
-</div>
+<article class="academic-page about-page">
+  {% include page-block.html id="about-page" label="About" %}
+</article>

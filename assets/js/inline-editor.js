@@ -35,6 +35,48 @@
   const header = (value) => value.match(/^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/)?.[0] || "";
   const bodyOf = (value) => active.hasMetadata ? value.slice(header(value).length) : value;
 
+  function showEarlierAboutDrafts() {
+    if (!sources.has("page-content/about-page.md")) return;
+    const earlierSections = new Map([
+      ["page-content/profile-name.md", "Name"], ["page-content/profile-affiliation.md", "Affiliation"],
+      ["page-content/profile-bio.md", "Bio"], ["page-content/about.md", "CV link"],
+      ["page-content/research.md", "Research"], ["page-content/publications.md", "Papers and preprints"],
+      ["page-content/teaching.md", "Teaching"], ["page-content/about-notes.md", "Notes"],
+    ]);
+    const drafts = [];
+    function add(path, content, locationLabel) {
+      if (!earlierSections.has(path) || typeof content !== "string" ||
+          drafts.some(draft => draft.path === path && draft.content === content)) return;
+      drafts.push({ path, content, label: earlierSections.get(path) + " · " + locationLabel });
+    }
+    for (const path of earlierSections.keys()) {
+      for (const storage of ["sessionStorage", "localStorage"]) {
+        try {
+          const saved = JSON.parse(window[storage].getItem(storageKey(path)));
+          add(path, saved?.content, storage === "sessionStorage" ? "this tab" : "this browser");
+        } catch { /* Other sections and storage areas can still be available. */ }
+      }
+    }
+    try {
+      const staged = window.SiteSubmit?.read();
+      if (staged && staged.stage !== "done") {
+        const back = new URL(staged.returnUrl);
+        if (back.origin === location.origin && ["/", "/about", "/about/", "/edit-home", "/edit-home/"].includes(back.pathname)) {
+          add(staged.path, staged.content, "submission review");
+        }
+      }
+    } catch { /* There may be no pending submission in this tab. */ }
+
+    if (!drafts.length) return;
+    const select = control("recovery-draft");
+    const recoveredText = control("recovery-text");
+    for (const draft of drafts) select.add(new Option(draft.label));
+    recoveredText.value = drafts[0].content;
+    select.addEventListener("change", () => { recoveredText.value = drafts[select.selectedIndex].content; });
+    control("about-recovery").hidden = false;
+  }
+  showEarlierAboutDrafts();
+
   function loadDraft() {
     if (unsaved.has(active.path)) return unsaved.get(active.path);
     for (const storage of ["sessionStorage", "localStorage"]) {

@@ -6,6 +6,12 @@
       <button class="text-button" type="button" data-close-edit>Close editor</button>
     </header>
     <label class="inline-part" data-part-picker>Section <select data-edit-part></select></label>
+    <details class="inline-recovery" data-about-recovery hidden>
+      <summary>Recover earlier About drafts</summary>
+      <p>Copy the passages you want to keep into the About page’s Markdown editor.</p>
+      <label>Earlier section draft <select data-recovery-draft></select></label>
+      <label>Saved Markdown <textarea data-recovery-text rows="5" readonly></textarea></label>
+    </details>
     <div class="inline-conflict" data-edit-conflict hidden>
       <p>The published version changed after this draft was started. Compare it with your draft before submitting.</p>
       <details><summary>Current published Markdown</summary><pre data-current-source></pre></details>

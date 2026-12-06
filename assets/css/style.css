@@ -438,21 +438,21 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .archive-grid .post-card:hover strong { text-decoration: underline; }
 .archive-grid .card-arrow { display: none; }
 
-.academic-teaching table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+:is(.academic-teaching, .about-page) table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .academic-teaching .page-markdown > p:first-child { margin: .35rem 0 .5rem; color: var(--ink-soft); }
-.academic-teaching th, .academic-teaching td {
+:is(.academic-teaching, .about-page) :is(th, td) {
   padding: .55rem .65rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
-.academic-teaching th { font-weight: 650; }
-.academic-teaching :is(th, td):first-child { padding-left: 0; }
-.academic-teaching :is(th, td):last-child { padding-right: 0; }
+:is(.academic-teaching, .about-page) th { font-weight: 650; }
+:is(.academic-teaching, .about-page) :is(th, td):first-child { padding-left: 0; }
+:is(.academic-teaching, .about-page) :is(th, td):last-child { padding-right: 0; }
 @media (max-width: 500px) {
-  .academic-teaching table { font-size: .875rem; line-height: 1.4; }
-  .academic-teaching th, .academic-teaching td { padding: .5rem .3rem; overflow-wrap: anywhere; }
+  :is(.academic-teaching, .about-page) table { font-size: .875rem; line-height: 1.4; }
+  :is(.academic-teaching, .about-page) :is(th, td) { padding: .5rem .3rem; overflow-wrap: anywhere; }
 }
 @media print {
-  .academic-teaching tr { break-inside: avoid; }
+  :is(.academic-teaching, .about-page) tr { break-inside: avoid; }
 }

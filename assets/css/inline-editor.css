@@ -14,6 +14,9 @@
 .inline-preview { overflow-wrap: anywhere; }
 .inline-preview > :first-child { margin-top: 0; }
 .inline-controls [role="status"] { font-size: .86rem; color: var(--ink-soft); }
+.inline-recovery { margin-top: .8rem; }
+.inline-recovery select { max-width: 100%; }
+.inline-recovery textarea { display: block; width: 100%; margin-top: .3rem; padding: .5rem; font: .9rem/1.5 var(--mono); }
 .inline-conflict { padding: .7rem; margin-top: .7rem; background: #fff5db; }
 .inline-conflict p { margin: 0 0 .4rem; }
 .inline-conflict pre { white-space: pre-wrap; max-height: 14rem; overflow: auto; }

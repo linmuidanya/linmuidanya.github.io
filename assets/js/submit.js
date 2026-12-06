@@ -46,6 +46,21 @@
 
   // A restored document must consult the persisted attempt before it can accept credentials again.
   window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+  // A draft left open on the old About editor still points at a shared CV/profile file.
+  const returnPath = new URL(draft.returnUrl).pathname;
+  const previousAbout = ["/", "/about", "/about/", "/edit-home", "/edit-home/"].includes(returnPath) &&
+    draft.path.startsWith("page-content/") && draft.path !== "page-content/about-page.md";
+  if (previousAbout && draft.stage !== "done") {
+    document.body.dataset.submitState = "moved";
+    status.textContent = "About now uses one Markdown file. Return to the About editor and copy your earlier section draft into the full page.";
+    find("back").textContent = "Return to the About editor";
+    find("back").href = "/?edit=1";
+    if (draft.stage === "attempted") {
+      status.textContent += " Check the file history first to see if your previous submission succeeded.";
+      history.hidden = false;
+    }
+    return;
+  }
   if (draft.stage !== "ready") {
     showOutcome(draft.stage, draft.commit);
     return;
