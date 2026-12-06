@@ -11,6 +11,10 @@ papers:
     url: "https://arxiv.org/abs/2612.03588"
     summary: "We determine the exact anti-Ramsey number for disjoint unions of four-vertex paths and isolated edges by reducing it to the matching value."
 teaching:
+  - title: "MAT2040 · Linear Algebra"
+    role: "Teaching assistant"
+    term: "Fall 2026"
+    professor: "Dongdong He"
   - title: "MAT3280 · Probability Theory"
     role: "Teaching assistant"
     term: "Fall 2025"
@@ -20,8 +24,6 @@ teaching:
   - title: "MAT3280 · Probability Theory"
     role: "Teaching assistant"
     term: "Spring 2024"
-  - title: "MAT2040 · Linear Algebra"
-    role: "Teaching assistant"
 # Add a title, venue, date, and optional url and summary for each entry.
 presentations:
   - title: "Functional programming and algorithm verification in Lean"
