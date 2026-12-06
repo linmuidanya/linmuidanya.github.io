@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} - {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <title>{% if page.title and page.url != '/' %}{{ page.title | escape }} · {% endif %}{{ site.data.blog.title | escape }}</title>
+  <meta name="description" content="{{ page.description | default: site.data.blog.description | escape }}">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <link rel="alternate" type="application/atom+xml" title="{{ site.data.blog.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/math-blog.css' | relative_url }}">
@@ -31,27 +31,34 @@
   <header class="site-header">
     <div class="shell nav-wrap">
       <button class="wordmark" type="button" data-profile-toggle aria-expanded="false" aria-controls="profile-card">
-        <span class="wordmark-mark" aria-hidden="true">{{ site.data.homepage.title | slice: 0, 1 | escape }}</span>
         <span>{{ site.data.homepage.title | escape }}</span>
       </button>
+      <p class="nav-affiliation">{{ site.data.homepage.eyebrow | escape }}</p>
       <aside class="profile-card" id="profile-card" data-profile-card hidden>
-        <div class="profile-card-heading">
-          <span class="profile-card-monogram" aria-hidden="true">{{ site.data.homepage.title | slice: 0, 1 | escape }}</span>
-          <div><p class="eyebrow">Profile</p><strong>{{ site.data.homepage.title | escape }}</strong></div>
-        </div>
+        <strong>{{ site.data.homepage.title | escape }}</strong>
         <p>{{ site.data.homepage.introduction | escape }}</p>
         <p class="profile-card-topics">{{ site.data.homepage.eyebrow | escape }}</p>
         <div class="profile-card-actions">
-          <a href="{{ '/' | relative_url }}">Homepage <span aria-hidden="true">→</span></a>
+          <a href="{{ '/about/' | relative_url }}">About and research</a>
           <a href="https://github.com/{{ site.repository }}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </aside>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="{{ '/' | relative_url }}">Blog</a>
-        <a href="{{ '/about/' | relative_url }}">About</a>
-        <a href="{{ '/collections/' | relative_url }}">Notes</a>
-        <a href="{{ '/gallery/' | relative_url }}">Gallery</a>
-        <a href="{{ '/tags/' | relative_url }}">Tags</a>
+        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>{{ site.data.homepage.recent_label | escape }}</a>
+        <a href="{{ '/publications/' | relative_url }}"{% if page.url == '/publications/' %} aria-current="page"{% endif %}>Publications</a>
+        <a href="{{ '/talks/' | relative_url }}"{% if page.url == '/talks/' %} aria-current="page"{% endif %}>Talks</a>
+        <a href="{{ '/lectures/' | relative_url }}"{% if page.url == '/lectures/' %} aria-current="page"{% endif %}>Lectures</a>
+        <details class="browse-menu">
+          <summary>Browse</summary>
+          <div>
+            <a href="{{ '/notes/' | relative_url }}"{% if page.url == '/notes/' %} aria-current="page"{% endif %}>Post archive</a>
+            <a href="{{ '/collections/' | relative_url }}"{% if page.url == '/collections/' %} aria-current="page"{% endif %}>Notes collections</a>
+            <a href="{{ '/tags/' | relative_url }}"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>Tag index</a>
+            <a href="{{ '/gallery/' | relative_url }}"{% if page.url == '/gallery/' %} aria-current="page"{% endif %}>Image gallery</a>
+            <a href="{{ '/resources/' | relative_url }}"{% if page.url == '/resources/' %} aria-current="page"{% endif %}>{{ site.data.homepage.resources_label | escape }}</a>
+            <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+          </div>
+        </details>
       </nav>
     </div>
   </header>
@@ -60,17 +67,19 @@
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span>Built with plain files and GitHub Pages.</span>
-      <span class="footer-rule" aria-hidden="true"></span>
-      <span>{{ site.time | date: "%Y" }} / {{ site.data.homepage.title | escape }}</span>
-      {% if page.url == '/' %}
-        <a class="footer-edit" href="{{ '/manage/' | relative_url }}">Manage site</a>
-      {% elsif page.collection == "resource_previews" and page.editor_content == nil %}
-        <a class="footer-edit" href="https://github.com/{{ site.repository }}/blob/main/{{ page.source_path | uri_escape }}">View file on GitHub</a>
-      {% else %}
-        {% assign edit_path = page.source_path | default: page.path | remove_first: '/' %}
-        <a class="footer-edit" href="https://github.com/{{ site.repository }}/edit/main/{{ edit_path | uri_escape }}" target="_blank" rel="noreferrer">Edit this page on GitHub <span aria-hidden="true">↗</span></a>
-      {% endif %}
+      <span>© {{ site.time | date: "%Y" }} {{ site.data.homepage.title | escape }}</span>
+      <nav aria-label="Footer">
+        <a href="{{ '/feed.xml' | relative_url }}">Atom feed</a>
+        <a href="{{ '/manage/' | relative_url }}">Manage site</a>
+        {% unless page.url == '/' %}
+          {% if page.collection == "resource_previews" and page.editor_content == nil %}
+            <a href="https://github.com/{{ site.repository }}/blob/main/{{ page.source_path | uri_escape }}">View file on GitHub</a>
+          {% else %}
+            {% assign edit_path = page.source_path | default: page.path %}
+            <a href="https://github.com/{{ site.repository }}/edit/main/{{ edit_path | uri_escape }}">Edit on GitHub</a>
+          {% endif %}
+        {% endunless %}
+      </nav>
     </div>
   </footer>
 </body>

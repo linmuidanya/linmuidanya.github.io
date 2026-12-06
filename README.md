@@ -61,16 +61,15 @@ at /feed.xml.
 Write inline math as `$x^2$` and display math between `$$` delimiters. The site
 loads MathJax for rendering.
 
+### Publications, talks, and lectures
+
+Edit `papers`, `talks`, and `lectures` in `_data/scholar.yml`. A talk or lecture entry accepts `title`, `venue`, `date`, `url`, and `summary`. Teaching appointments remain under `teaching`. To list a blog post on an academic page, choose its academic category in the browser writer or add `category: talks`, `category: lectures`, or `category: publications` to its front matter.
+
 ### Optional public comments
 
-1. Enable Discussions for this public repository in its GitHub settings.
-2. Install the Giscus GitHub app for this repository only.
-3. At https://giscus.app/ select the repository, a Discussion category
-   (Announcements is recommended), and pathname mapping.
-4. Copy the repo and category IDs from its generated configuration to
-   `_data/comments.yml`, then set `enabled: true`.
-5. Commit, wait for Pages, and test one real post. Put `comments: false` in
-   a post's front matter to disable comments for that post.
+1. Enable Discussions in this repository’s GitHub settings and install the Giscus GitHub app for this repository.
+2. Confirm that the Announcements category exists, or set the desired category name in `_data/comments.yml`.
+3. Open **Actions → Deploy site → Run workflow** on `main`. During the build, `scripts/configure_comments.rb` reads the public repository and category IDs from Giscus. The Manage page shows the resulting status.
+4. Open a published post. Readers can sign in with GitHub to comment. Threads use strict pathname matching, so keep published post URLs stable.
 
-The site does not load Giscus while disabled. Comments are public and readers
-need GitHub sign-in to write them. Keep published post paths stable.
+Use `comments: false` in a post’s front matter to close comments on that post, or `enabled: false` in `_data/comments.yml` to disable comments sitewide. IDs can also be supplied explicitly from the Giscus configurator.

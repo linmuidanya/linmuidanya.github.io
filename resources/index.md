@@ -5,8 +5,7 @@ description: A shelf of documents, examples, and source files.
 permalink: /resources/
 ---
 <section class="shell page-intro">
-  <p class="eyebrow">02 / Resources</p>
-  <h1>Things worth opening.</h1>
+  <h1>{{ site.data.homepage.resources_title | escape }}</h1>
   <p>Documents, images, Markdown, and source code in one compact library.</p>
 </section>
 
@@ -14,7 +13,7 @@ permalink: /resources/
   <div class="resource-library-toolbar">
     <div class="resource-library-actions">
       <p class="filter-label">Browse by type</p>
-      <a class="resource-write-link" href="{{ '/upload/' | relative_url }}">Upload PDF <span aria-hidden="true">↑</span></a>
+      <a class="resource-write-link" href="{{ '/upload/' | relative_url }}">Upload files <span aria-hidden="true">↑</span></a>
       <a class="resource-write-link" href="{{ '/write/' | relative_url }}">Create file <span aria-hidden="true">→</span></a>
     </div>
     <div class="filter-bar" data-resource-filter aria-label="Filter resources by type">
@@ -29,8 +28,7 @@ permalink: /resources/
   {% if site.data.resources.pinned.size > 0 %}
     <section class="pinned-resources" data-pinned-resources aria-labelledby="pinned-resources-title">
       <div class="resource-section-heading">
-        <p class="eyebrow">Pinned</p>
-        <h2 id="pinned-resources-title">Kept within reach.</h2>
+        <h2 id="pinned-resources-title">Pinned resources</h2>
       </div>
       <div class="resource-grid">
         {% for item in site.data.resources.pinned %}{% include resource-card.html item=item category=item.category %}{% endfor %}

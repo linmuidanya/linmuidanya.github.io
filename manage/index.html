@@ -6,7 +6,6 @@ permalink: /manage/
 homepage_styles: true
 ---
 <section class="shell manage-intro">
-  <p class="home-kicker">Publishing desk</p>
   <h1>Update your site</h1>
   <p>Make changes here or in your terminal. GitHub handles sign-in and saves each change as a commit. When your edit reaches <code>main</code>, GitHub Pages rebuilds the site.</p>
 </section>
@@ -14,7 +13,7 @@ homepage_styles: true
   <article class="manage-card">
     <h2>Profile and research</h2>
     <p>Edit your name, affiliation, and bio with a live preview, or update the research and publication list in GitHub.</p>
-    <div class="home-actions"><a class="button button-primary" href="{{ '/edit-home/' | relative_url }}">Edit homepage</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/homepage.yml">Edit profile data</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/scholar.yml">Edit research and papers</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/blog.yml">Edit blog heading</a></div>
+    <div class="home-actions"><a class="button button-primary" href="{{ '/edit-home/' | relative_url }}">Edit homepage</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/homepage.yml">Edit profile data</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/scholar.yml">Edit publications, talks, and lectures</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/blog.yml">Edit blog heading</a></div>
   </article>
   <article class="manage-card">
     <h2>Write a note</h2>
@@ -25,6 +24,19 @@ homepage_styles: true
     <h2>Upload a PDF or figure</h2>
     <p>Upload directly through GitHub. PDFs and supported images appear in the library automatically; no token or metadata file is required.</p>
     <div class="home-actions"><a class="button button-primary" href="https://github.com/{{ site.repository }}/upload/main/resources/documents">Upload documents</a><a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/images">Upload images</a></div>
+  </article>
+  <article class="manage-card">
+    <h2>Post comments</h2>
+    {% assign comments = site.data.comments %}
+    {% if comments.enabled and comments.repo_id.size > 0 and comments.category_id.size > 0 %}
+    <p>Giscus comments are available on posts. Moderate replies in GitHub Discussions.</p>
+    <a class="home-link" href="https://github.com/{{ comments.repo }}/discussions">Manage discussions</a>
+    {% elsif comments.enabled %}
+    <p>To activate comments, enable Discussions for this repository, install Giscus for it, and confirm the <strong>{{ comments.category | escape }}</strong> category exists. Then run <strong>Deploy site</strong> on main. The build looks up the IDs.</p>
+    <div class="home-actions"><a class="home-link" href="https://github.com/{{ comments.repo }}/settings">Repository settings</a><a class="home-link" href="https://github.com/apps/giscus">Giscus app</a><a class="home-link" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Deploy site</a></div>
+    {% else %}
+    <p>Post comments are switched off in the site configuration.</p>
+    {% endif %}
   </article>
   <article class="manage-card">
     <h2>Check publication</h2>

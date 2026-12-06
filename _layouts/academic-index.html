@@ -1,0 +1,35 @@
+---
+layout: default
+---
+<div class="shell math-blog-page">
+  <header class="math-blog-header"><h1>{{ page.title | escape }}</h1></header>
+  {% assign entries = site.data.scholar[page.list_key] %}
+  {% if entries.size > 0 %}
+  <ul class="academic-entries">
+    {% for entry in entries %}
+    <li>
+      <h2>{% if entry.url %}<a href="{{ entry.url | escape }}">{{ entry.title | escape }}</a>{% else %}{{ entry.title | escape }}{% endif %}</h2>
+      {% if entry.authors %}<p>{{ entry.authors | escape }}</p>{% endif %}
+      {% if entry.reference or entry.venue or entry.date %}<p class="math-blog-meta">{{ entry.reference | default: entry.venue | escape }}{% if entry.date %}{% if entry.reference or entry.venue %} · {% endif %}{{ entry.date | date: "%d %B %Y" }}{% endif %}</p>{% endif %}
+      {% if entry.summary %}<p>{{ entry.summary | escape }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% assign category = page.title | downcase %}
+  {% assign notes = site.categories[category] %}
+  {% if notes.size > 0 %}
+  <section class="math-blog-section">
+    <h2>Related posts</h2>
+    <ul>{% for post in notes %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
+  </section>
+  {% elsif entries.size == 0 or entries == nil %}
+  <p>No {{ category }} listed yet.</p>
+  {% endif %}
+  {% if page.list_key == 'lectures' and site.data.scholar.teaching.size > 0 %}
+  <section class="math-blog-section">
+    <h2>Teaching</h2>
+    <ul>{% for course in site.data.scholar.teaching %}<li><strong>{{ course.title | escape }}</strong> · {{ course.role | escape }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>

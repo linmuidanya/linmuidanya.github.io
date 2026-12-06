@@ -5,17 +5,16 @@ description: Notes on mathematics, programming, and formal methods.
 permalink: /notes/
 ---
 <section class="shell page-intro">
-  <p class="eyebrow">01 / Writing</p>
   <h1>Post archive</h1>
   <p>Research updates and expository writing. Browse by tag below or <a class="text-link" href="{{ '/tags/' | relative_url }}">open the tag index</a>.</p>
 </section>
 
-{% assign all_tags = site.posts | map: "tags" | join: "," | split: "," | uniq | sort %}
+{% assign tag_groups = site.tags | sort %}
 <section class="shell writing-archive" data-post-filter-root>
   <div class="filter-bar" aria-label="Filter writing by tag" data-post-filter>
     <span class="filter-label">Filter</span>
     <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All notes</button>
-    {% for tag in all_tags %}{% unless tag == "" %}<button class="filter-button" type="button" data-filter="{{ tag | slugify }}" aria-pressed="false">{{ tag }}</button>{% endunless %}{% endfor %}
+    {% for group in tag_groups %}{% assign tag = group[0] %}<button class="filter-button" type="button" data-filter="{{ tag | slugify }}" aria-pressed="false">{{ tag | escape }}</button>{% endfor %}
   </div>
   <div class="post-grid archive-grid" aria-label="All writing">
   {% for post in site.posts %}

@@ -1,6 +1,6 @@
-# Enable only after setting up GitHub Discussions and authorizing the Giscus app.
-enabled: false
+# The Pages build fills in missing IDs after Giscus is installed.
+enabled: auto
 repo: "linmuidanya/linmuidanya.github.io"
-repo_id: ""
 category: "Announcements"
+repo_id: ""
 category_id: ""

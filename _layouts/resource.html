@@ -39,7 +39,7 @@ layout: default
   </header>
 
   <div class="resource-content-layout">
-    <main class="resource-main">
+    <div class="resource-main">
       {% if page.kind == "pdf" %}
         <section class="resource-viewer resource-viewer-pdf" aria-label="PDF preview">
           <iframe src="{{ page.file_path | relative_url }}" title="Preview of {{ page.title | escape }}"></iframe>
@@ -67,7 +67,7 @@ layout: default
           <div class="prose" id="resource-readable-content">{{ content }}</div>
         </section>
       {% endif %}
-    </main>
+    </div>
     <aside class="resource-outline">
       {% if page.kind == "markdown" %}
         <nav class="markdown-library" aria-label="Markdown resources">

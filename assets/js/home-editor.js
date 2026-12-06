@@ -75,8 +75,9 @@
     temporary.style.opacity = "0";
     document.body.append(temporary);
     temporary.select();
-    document.execCommand("copy");
+    const copied = document.execCommand("copy");
     temporary.remove();
+    if (!copied) throw new Error("Clipboard unavailable");
   };
 
   const stored = readDraft();
@@ -113,6 +114,7 @@
 
   resetButton.addEventListener("click", () => {
     if (!window.confirm("Reset this local homepage draft?")) return;
+    window.clearTimeout(updateTimer);
     clearDraft();
     applyData(initialData);
     saveStatus.textContent = "Draft reset";

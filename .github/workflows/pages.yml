@@ -28,6 +28,8 @@ jobs:
         run: ruby scripts/build_posts.rb
       - name: Build resource catalogue
         run: ruby scripts/build_resources.rb
+      - name: Resolve Giscus comments
+        run: ruby scripts/configure_comments.rb
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:

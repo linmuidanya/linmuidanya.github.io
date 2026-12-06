@@ -10,11 +10,12 @@ permalink: /write/
 </section>
 
 <section class="shell editor" data-editor data-repository="{{ site.repository }}">
-  <form class="editor-fields" data-editor-form>
+  <noscript><p>Enable JavaScript to use the preview editor, or <a href="https://github.com/{{ site.repository }}/tree/main/resources/posts">edit your posts on GitHub</a>.</p></noscript>
+  <form class="editor-fields" data-editor-form inert>
     <div class="editor-meta-card">
       <div class="editor-form-heading">
         <h2>File details</h2>
-        <span data-save-status>Draft saved locally</span>
+        <span data-save-status>Loading editor…</span>
       </div>
 
       <div class="editor-meta-grid">
@@ -23,9 +24,10 @@ permalink: /write/
         <label class="editor-wide"><span>Title</span><input name="title" type="text" value="Untitled document" required></label>
         <label class="editor-wide"><span>Description</span><input name="description" type="text" value="A short description of this document."></label>
         <label><span>Type</span><input name="type" type="text" value="Markdown"></label>
-        <label><span>Series (optional)</span><input name="series" type="text" placeholder="Extremal graph theory"></label>
-        <label><span>Part number (optional)</span><input name="series_order" type="number" min="1" step="1"></label>
-        <label><span>Comments</span><select name="comments"><option value="">Site default</option><option value="false">Off for this post</option></select></label>
+        <label data-post-field><span>Academic category</span><select name="category"><option value="">None</option><option value="publications">Publications</option><option value="talks">Talks</option><option value="lectures">Lectures</option></select></label>
+        <label data-post-field><span>Series (optional)</span><input name="series" type="text" placeholder="Extremal graph theory"></label>
+        <label data-post-field><span>Part number (optional)</span><input name="series_order" type="number" min="1" step="1"></label>
+        <label data-post-field><span>Comments</span><select name="comments"><option value="">Site default</option><option value="false">Off for this post</option></select></label>
         <label><span>Tags</span><input name="tags" type="text" value="notes" placeholder="math, lean, notes"><small>Comma-separated</small></label>
       </div>
     </div>

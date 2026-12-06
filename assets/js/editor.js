@@ -12,22 +12,24 @@
   const downloadButton = editor.querySelector("[data-editor-download]");
   const resetButton = editor.querySelector("[data-editor-reset]");
   const fields = Object.fromEntries(
-    ["destination", "filename", "title", "description", "type", "tags", "series", "series_order", "comments", "body"].map((name) => [
+    ["destination", "filename", "title", "description", "type", "tags", "category", "series", "series_order", "comments", "body"].map((name) => [
       name,
       form.elements.namedItem(name),
     ])
   );
   const repository = editor.dataset.repository;
-  const requestedPath = new URLSearchParams(window.location.search).get("path") || "";
-  if (!requestedPath && new URLSearchParams(window.location.search).get("kind") === "post") {
-    fields.destination.value = "resources/posts";
-    fields.type.value = "Note";
-  }
-  const draftKey = "site-editor-draft";
-  const importKey = "site-editor-import";
-  let activePath = requestedPath;
+  const params = new URLSearchParams(window.location.search);
+  const requestedPath = params.get("path") || "";
+  const destinations = [...fields.destination.options].map((option) => option.value);
+  const kind = params.get("kind");
+  const requestedDestination = kind === "post" ? "resources/posts" : `resources/${kind}`;
+  const destination = destinations.includes(requestedDestination) ? requestedDestination : "resources/markdown";
+  const draftKey = `site-editor-draft:${requestedPath || "new/" + destination}`;
+  const importKey = `site-editor-import:${requestedPath}`;
+  let original = null;
   let renderTimer;
   let extraFrontMatter = [];
+  let legacyToRemove = null;
 
   const readStorage = (key) => {
     try {
@@ -106,7 +108,9 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "") || "untitled";
 
-  const fileName = () => `${slugify(fields.filename.value.replace(/\.md$/i, ""))}.md`;
+  const fileName = () => requestedPath
+    ? requestedPath.split("/").pop()
+    : `${slugify(fields.filename.value.replace(/\.md$/i, ""))}.md`;
   const destinationPath = () => `${fields.destination.value}/${fileName()}`;
   const quoteYaml = (value) => JSON.stringify(value.trim());
 
@@ -123,6 +127,8 @@
       `description: ${quoteYaml(fields.description.value)}`,
       `type: ${quoteYaml(fields.type.value)}`,
       `tags: [${tags}]`,
+      ...(fields.destination.value === "resources/posts" && fields.category.value
+        ? [`category: ${quoteYaml(fields.category.value)}`] : []),
       ...(fields.destination.value === "resources/posts" && fields.series.value.trim()
         ? [`series: ${quoteYaml(fields.series.value)}`,
           ...(/^[1-9][0-9]*$/.test(fields.series_order.value)
@@ -172,7 +178,14 @@
   };
 
   const render = async () => {
-    if (!window.marked || !window.DOMPurify) return;
+    editor.querySelectorAll("[data-post-field]").forEach((label) => {
+      label.hidden = fields.destination.value !== "resources/posts";
+    });
+    pathLabel.textContent = requestedPath || destinationPath();
+    if (!window.marked || !window.DOMPurify) {
+      preview.textContent = "The preview could not load. You can still edit and download your Markdown.";
+      return;
+    }
     window.MathJax?.typesetClear?.([preview]);
     preview.replaceChildren();
 
@@ -194,7 +207,6 @@
     content.innerHTML = window.DOMPurify.sanitize(rendered);
     preview.append(header, content);
     updateOutline(content);
-    pathLabel.textContent = activePath || destinationPath();
 
     if (window.MathJax?.typesetPromise) {
       try {
@@ -206,7 +218,7 @@
   };
 
   const draftData = () => ({
-    path: activePath,
+    path: requestedPath,
     extraFrontMatter,
     destination: fields.destination.value,
     filename: fields.filename.value,
@@ -214,6 +226,7 @@
     description: fields.description.value,
     type: fields.type.value,
     tags: fields.tags.value,
+    category: fields.category.value,
     series: fields.series.value,
     series_order: fields.series_order.value,
     comments: fields.comments.value,
@@ -222,51 +235,104 @@
 
   const applyData = (data) => {
     extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
+    if (data.category && ![...fields.category.options].some((option) => option.value === data.category)) {
+      fields.category.add(new Option(data.category, data.category));
+    }
     Object.entries(data).forEach(([name, value]) => {
       if (fields[name] && typeof value === "string") fields[name].value = value;
     });
   };
 
-  const scheduleUpdate = () => {
-    saveStatus.textContent = "Saving draft...";
-    window.clearTimeout(renderTimer);
-    renderTimer = window.setTimeout(() => {
-      const saved = writeStorage(draftKey, JSON.stringify(draftData()));
-      saveStatus.textContent = saved ? "Draft saved locally" : "Local saving unavailable";
-      render();
-    }, 180);
+  const clearMatchingLegacy = () => {
+    if (legacyToRemove && readStorage("site-editor-draft") === legacyToRemove) {
+      removeStorage("site-editor-draft");
+    }
+    legacyToRemove = null;
   };
 
-  const importExistingDocument = () => {
-    const imported = readStorage(importKey);
-    if (requestedPath && imported) {
+  const scheduleUpdate = () => {
+    const saved = writeStorage(draftKey, JSON.stringify(draftData()));
+    if (saved) clearMatchingLegacy();
+    saveStatus.textContent = saved ? "Draft saved locally" : "Local saving unavailable";
+    window.clearTimeout(renderTimer);
+    renderTimer = window.setTimeout(render, 180);
+  };
+
+  const restoreDraft = () => {
+    for (const key of [draftKey, "site-editor-draft"]) {
+      const stored = readStorage(key);
+      if (!stored) continue;
       try {
-        const data = parseMarkdown(decodeBase64(imported));
-        applyData(data);
-        const parts = requestedPath.split("/");
-        fields.filename.value = parts.pop().replace(/\.md$/i, "");
-        fields.destination.value = parts.join("/") || "resources/markdown";
-        activePath = requestedPath;
-        removeStorage(importKey);
+        const draft = JSON.parse(stored);
+        if ((draft.path || "") !== requestedPath) continue;
+        if (!requestedPath && draft.destination !== destination) continue;
+        applyData(draft);
+        if (key !== draftKey) {
+          legacyToRemove = stored;
+          if (writeStorage(draftKey, stored)) clearMatchingLegacy();
+        }
         return true;
       } catch (_) {
-        removeStorage(importKey);
+        // Leave an unreadable legacy draft in storage for recovery.
       }
     }
     return false;
   };
 
-  const restoreDraft = () => {
-    const stored = readStorage(draftKey);
-    if (!stored) return;
+  const initialize = async () => {
+    fields.destination.value = destination;
+    if (destination === "resources/posts") fields.type.value = "Note";
+    const restored = restoreDraft();
+    saveStatus.textContent = restored ? "Draft restored" : "New draft";
+    if (!requestedPath) {
+      form.inert = false;
+      render();
+      return;
+    }
+
+    const supported = /^resources\/(posts|markdown|images|documents|source)\/[^/]+\.md$/u.test(requestedPath);
+    const canEditDraft = supported && restored;
+    publishButton.disabled = downloadButton.disabled = !canEditDraft;
+    resetButton.disabled = true;
+    fields.filename.disabled = fields.destination.disabled = true;
+    form.inert = !canEditDraft;
+    if (restored) render();
     try {
-      const draft = JSON.parse(stored);
-      if (!requestedPath || draft.path === requestedPath) {
-        applyData(draft);
-        activePath = draft.path || "";
+      if (!supported) throw new Error("Unsupported document path.");
+      const imported = readStorage(importKey);
+      let source;
+      if (imported) {
+        source = decodeBase64(imported);
+      } else {
+        const path = requestedPath.split("/").map(encodeURIComponent).join("/");
+        const response = await fetch(`https://raw.githubusercontent.com/${repository}/main/${path}`);
+        if (!response.ok) throw new Error("Source unavailable.");
+        source = await response.text();
       }
+      const parts = requestedPath.split("/");
+      const filename = parts.pop().replace(/\.md$/i, "");
+      const folder = parts.join("/");
+      original = {
+        title: filename, type: folder === "resources/posts" ? "Note" : "Markdown",
+        description: "", tags: "", series: "", category: "", series_order: "", comments: "",
+        ...parseMarkdown(source), filename, destination: folder,
+      };
+      if (!restored) {
+        applyData(original);
+        saveStatus.textContent = "Published version";
+      }
+      publishButton.disabled = downloadButton.disabled = resetButton.disabled = false;
+      form.inert = false;
+      render();
     } catch (_) {
-      removeStorage(draftKey);
+      message.textContent = canEditDraft
+        ? "Local draft restored. Reopen the post to reload the published version for Reset."
+        : "The source could not be loaded. Reopen the file from its post or resource preview.";
+      saveStatus.textContent = canEditDraft ? "Local draft restored" : "Source unavailable";
+      form.inert = false;
+      if (!canEditDraft) {
+        for (const field of Object.values(fields)) field.disabled = true;
+      }
     }
   };
 
@@ -281,20 +347,31 @@
     temporary.style.opacity = "0";
     document.body.append(temporary);
     temporary.select();
-    document.execCommand("copy");
+    const copied = document.execCommand("copy");
     temporary.remove();
+    if (!copied) throw new Error("Clipboard unavailable");
   };
 
-  if (!importExistingDocument()) restoreDraft();
-  render();
+  initialize();
 
-  form.addEventListener("input", scheduleUpdate);
-  form.addEventListener("change", scheduleUpdate);
+  form.addEventListener("input", (event) => {
+    if (event.target !== fields.destination) scheduleUpdate();
+  });
+  form.addEventListener("change", (event) => {
+    if (event.target !== fields.destination) {
+      scheduleUpdate();
+      return;
+    }
+    const url = new URL(window.location.href);
+    const folder = fields.destination.value.split("/").pop();
+    url.searchParams.set("kind", folder === "posts" ? "post" : folder);
+    window.location.assign(url);
+  });
 
   publishButton.addEventListener("click", async () => {
     if (!form.reportValidity()) return;
-    const targetPath = activePath || destinationPath();
-    const url = activePath
+    const targetPath = requestedPath.split("/").map(encodeURIComponent).join("/");
+    const url = requestedPath
       ? `https://github.com/${repository}/edit/main/${targetPath}`
       : `https://github.com/${repository}/new/main/${fields.destination.value}?filename=${encodeURIComponent(fileName())}`;
     window.open(url, "_blank", "noopener,noreferrer");
@@ -319,8 +396,16 @@
   resetButton.addEventListener("click", () => {
     if (!window.confirm("Reset this local draft?")) return;
     removeStorage(draftKey);
-    activePath = "";
+    clearMatchingLegacy();
+    window.clearTimeout(renderTimer);
+    extraFrontMatter = [];
     form.reset();
+    if (original) applyData(original);
+    else {
+      fields.destination.value = destination;
+      if (destination === "resources/posts") fields.type.value = "Note";
+    }
+    saveStatus.textContent = "Draft reset";
     message.textContent = "Local draft reset.";
     render();
   });

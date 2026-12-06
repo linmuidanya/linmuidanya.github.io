@@ -13,3 +13,6 @@ papers:
 teaching:
   - title: "MAT2040 · Linear Algebra"
     role: "Teaching assistant"
+# Add a title, venue, date, and optional url and summary for each entry.
+talks: []
+lectures: []

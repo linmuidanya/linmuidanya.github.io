@@ -2,7 +2,8 @@
   document.querySelectorAll("[data-editor-content]").forEach((link) => {
     link.addEventListener("click", () => {
       try {
-        localStorage.setItem("site-editor-import", link.dataset.editorContent);
+        const path = new URL(link.href).searchParams.get("path");
+        localStorage.setItem(`site-editor-import:${path}`, link.dataset.editorContent);
       } catch (_) {
         // The GitHub link in the footer remains available when local storage is blocked.
       }
