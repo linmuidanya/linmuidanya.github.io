@@ -11,7 +11,8 @@
   const publishButton = editor.querySelector("[data-editor-publish]");
   const downloadButton = editor.querySelector("[data-editor-download]");
   const resetButton = editor.querySelector("[data-editor-reset]");
-  const templatePicker = form.querySelector("[data-template-picker]");
+  const tagGroup = form.querySelector("[data-suggested-tags]");
+  const recovery = form.querySelector("[data-draft-recovery]");
   const fields = Object.fromEntries(
     ["destination", "filename", "title", "description", "type", "tags", "category", "series", "series_order", "comments", "body"].map((name) => [
       name,
@@ -21,19 +22,26 @@
   const repository = editor.dataset.repository;
   const params = new URLSearchParams(window.location.search);
   const requestedPath = params.get("path") || "";
-  templatePicker.value = requestedPath ? "" : params.get("template") || "";
-  const templateId = templatePicker.value;
-  const template = templateId ? JSON.parse(templatePicker.selectedOptions[0].dataset.template) : null;
-  const destinations = [...fields.destination.options].map((option) => option.value);
+  const templates = JSON.parse(editor.dataset.templates);
+  const templateId = !requestedPath && Object.hasOwn(templates, params.get("template"))
+    ? params.get("template") : "";
+  const template = templates[templateId];
+  const destinations = ["resources/posts", "resources/markdown", "resources/documents", "resources/images", "resources/source"];
+  const isSupportedPath = (path) => /^resources\/(posts|markdown|images|documents|source)\/[^/]+\.md$/u.test(path);
   const kind = params.get("kind");
   const requestedDestination = template?.destination || (kind === "post" ? "resources/posts" : `resources/${kind}`);
-  const destination = destinations.includes(requestedDestination) ? requestedDestination : "resources/markdown";
+  const destination = destinations.includes(requestedDestination) ? requestedDestination : "resources/posts";
+  const folder = requestedPath ? requestedPath.split("/").slice(0, -1).join("/") : destination;
+  const sidecar = ["resources/images", "resources/documents", "resources/source"].includes(folder);
   const newDraft = templateId ? `template/${templateId}` : `new/${destination}`;
-  const draftKey = `site-editor-draft:${requestedPath || newDraft}`;
+  const draftPrefix = "site-editor-draft:";
+  const recoveredPrefix = "site-editor-recovered:";
+  const draftKey = (params.get("resume") === "legacy" ? recoveredPrefix : draftPrefix) + (requestedPath || newDraft);
   const importKey = `site-editor-import:${requestedPath}`;
   let original = null;
   let renderTimer;
   let extraFrontMatter = [];
+  let sourceFields = {};
   let legacyToRemove = null;
   let localSaveFailed = false;
 
@@ -80,30 +88,42 @@
     return trimmed;
   };
 
+  const splitTags = (value) => (value.match(/(?:^|,)\s*("(?:\\.|[^"\\])*"|'(?:''|[^'])*'(?=\s*(?:,|$))|[^,]*)/gu) || [])
+    .map((tag) => unquote(tag.replace(/^,/, ""))).filter(Boolean);
+  const displayTags = (tags) => tags.map((tag) => /[,"']/.test(tag) ? JSON.stringify(tag) : tag).join(", ");
+  const normalizeTag = (tag) => tag.trim().toLowerCase().normalize("NFC");
+  const tagValues = (value) => [...new Set(splitTags(value).map(normalizeTag).filter(Boolean))];
+  const syncTagButtons = () => {
+    const active = new Set(tagValues(fields.tags.value));
+    for (const button of tagGroup.querySelectorAll("[data-tag]")) {
+      button.setAttribute("aria-pressed", String(active.has(normalizeTag(button.dataset.tag))));
+    }
+  };
+
   const parseMarkdown = (source) => {
     const match = source.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)([\s\S]*)$/);
     if (!match) return { body: source };
 
     const metadata = {};
+    const sourceFields = {};
     const passthrough = [];
-    let preserveLine = false;
+    let block;
     match[1].split("\n").forEach((line) => {
       const field = line.match(/^([a-zA-Z_][\w-]*):\s*(.*)$/);
       if (field) {
-        preserveLine = !Object.hasOwn(fields, field[1]);
-        if (!preserveLine) metadata[field[1]] = unquote(field[2]);
+        const name = field[1];
+        const editable = ["title", "description", "type", "tags", "category", "series", "series_order", "comments"].includes(name);
+        block = editable ? (sourceFields[name] = { value: unquote(field[2]), lines: [] }) : null;
       }
-      if (preserveLine) passthrough.push(line);
+      (block?.lines || passthrough).push(line);
     });
-    if (metadata.tags) {
-      metadata.tags = metadata.tags
-        .replace(/^\[|\]$/g, "")
-        .split(",")
-        .map((tag) => unquote(tag))
-        .filter(Boolean)
-        .join(", ");
+    if (sourceFields.tags) {
+      const tags = sourceFields.tags;
+      const sequence = tags.lines.slice(1).map((line) => /^\s*-\s+(.+)/.exec(line)?.[1]).filter(Boolean);
+      tags.value = displayTags(sequence.length ? sequence.map(unquote) : splitTags(tags.value.replace(/^\[|\]$/g, "")));
     }
-    return { ...metadata, extraFrontMatter: passthrough, body: match[2].replace(/^\n+/, "") };
+    for (const [name, field] of Object.entries(sourceFields)) metadata[name] = field.value;
+    return { ...metadata, extraFrontMatter: passthrough, sourceFields, body: match[2].replace(/^\n+/, "") };
   };
 
   const slugify = (value) =>
@@ -111,37 +131,34 @@
       .toLowerCase()
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
       .replace(/^-|-$/g, "") || "untitled";
 
-  const fileName = () => requestedPath
-    ? requestedPath.split("/").pop()
-    : `${slugify(fields.filename.value.replace(/\.md$/i, ""))}.md`;
+  const fileName = () => {
+    if (requestedPath) return requestedPath.split("/").pop();
+    const stem = (fields.filename.value.trim() || fields.title.value).replace(/\.md$/i, "");
+    return `${sidecar ? stem : slugify(stem)}.md`;
+  };
   const destinationPath = () => `${fields.destination.value}/${fileName()}`;
   const quoteYaml = (value) => JSON.stringify(value.trim());
 
   const completeMarkdown = () => {
-    const tags = fields.tags.value
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean)
-      .map(quoteYaml)
-      .join(", ");
+    const tags = tagValues(fields.tags.value).map(quoteYaml).join(", ");
+    const includeField = (name, output) => {
+      const saved = sourceFields[name];
+      return saved && saved.value === fields[name].value ? saved.lines : output;
+    };
     const metadata = [
       "---",
-      `title: ${quoteYaml(fields.title.value)}`,
-      `description: ${quoteYaml(fields.description.value)}`,
-      `type: ${quoteYaml(fields.type.value)}`,
-      `tags: [${tags}]`,
-      ...(fields.destination.value === "resources/posts" && fields.category.value
-        ? [`category: ${quoteYaml(fields.category.value)}`] : []),
-      ...(fields.destination.value === "resources/posts" && fields.series.value.trim()
-        ? [`series: ${quoteYaml(fields.series.value)}`,
-          ...(/^[1-9][0-9]*$/.test(fields.series_order.value)
-            ? [`series_order: ${fields.series_order.value}`] : [])]
-        : []),
-      ...(fields.destination.value === "resources/posts" && fields.comments.value === "false"
-        ? ["comments: false"] : []),
+      ...includeField("title", [`title: ${quoteYaml(fields.title.value)}`]),
+      ...includeField("description", [`description: ${quoteYaml(fields.description.value)}`]),
+      ...includeField("type", [`type: ${quoteYaml(fields.type.value)}`]),
+      ...includeField("tags", [`tags: [${tags}]`]),
+      ...includeField("category", fields.category.value ? [`category: ${quoteYaml(fields.category.value)}`] : []),
+      ...includeField("series", fields.series.value.trim() ? [`series: ${quoteYaml(fields.series.value)}`] : []),
+      ...includeField("series_order", fields.series.value && /^[1-9][0-9]*$/.test(fields.series_order.value)
+        ? [`series_order: ${fields.series_order.value}`] : []),
+      ...includeField("comments", ["true", "false"].includes(fields.comments.value) ? [`comments: ${fields.comments.value}`] : []),
       ...extraFrontMatter,
       "---",
       "",
@@ -187,6 +204,7 @@
     editor.querySelectorAll("[data-post-field]").forEach((label) => {
       label.hidden = fields.destination.value !== "resources/posts";
     });
+    syncTagButtons();
     pathLabel.textContent = requestedPath || destinationPath();
     if (!window.marked || !window.DOMPurify) {
       preview.textContent = "The preview could not load. You can still edit and download your Markdown.";
@@ -226,6 +244,7 @@
   const draftData = () => ({
     path: requestedPath,
     extraFrontMatter,
+    sourceFields,
     destination: fields.destination.value,
     filename: fields.filename.value,
     title: fields.title.value,
@@ -240,11 +259,8 @@
   });
 
   const applyData = (data) => {
-    if (data.category === "lectures") data = { ...data, category: "talks" };
     extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
-    if (data.category && ![...fields.category.options].some((option) => option.value === data.category)) {
-      fields.category.add(new Option(data.category, data.category));
-    }
+    sourceFields = data.sourceFields || {};
     Object.entries(data).forEach(([name, value]) => {
       if (fields[name] && typeof value === "string") fields[name].value = value;
     });
@@ -264,6 +280,56 @@
     saveStatus.textContent = saved ? "Draft saved locally" : "Local saving unavailable";
     window.clearTimeout(renderTimer);
     renderTimer = window.setTimeout(render, 180);
+  };
+
+  const showSavedDrafts = () => {
+    let keys;
+    try {
+      keys = Object.keys(window.localStorage);
+    } catch (_) {
+      return;
+    }
+    const links = recovery.querySelector("ul");
+    links.replaceChildren();
+    for (const key of keys.sort()) {
+      const legacy = key === "site-editor-draft";
+      const recovered = key.startsWith(recoveredPrefix);
+      if (!legacy && !recovered && !key.startsWith(draftPrefix)) continue;
+      let draft;
+      try {
+        draft = JSON.parse(readStorage(key));
+      } catch (_) {
+        continue;
+      }
+      if (!draft || !destinations.includes(draft.destination)) continue;
+      const scope = legacy ? draft.path || `new/${draft.destination}` : key.slice((recovered ? recoveredPrefix : draftPrefix).length);
+      const conflict = legacy && readStorage(draftPrefix + scope) !== null;
+      if ((recovered || conflict ? recoveredPrefix : draftPrefix) + scope === draftKey) continue;
+      const query = new URLSearchParams();
+      let label;
+      const id = scope.startsWith("template/") && scope.slice(9);
+      if (id && Object.hasOwn(templates, id)) {
+        query.set("template", id);
+        label = templates[id].label;
+      } else if (scope === `new/${draft.destination}`) {
+        const folder = draft.destination.split("/")[1];
+        query.set("kind", folder === "posts" ? "post" : folder);
+        label = draft.destination;
+      } else if (scope === draft.path && isSupportedPath(scope)) {
+        query.set("path", scope);
+        label = scope;
+      } else {
+        continue;
+      }
+      if (recovered || conflict) query.set("resume", "legacy");
+      const link = document.createElement("a");
+      link.href = `?${query}`;
+      link.textContent = `${draft.title || draft.filename || "Untitled"} · ${label}`;
+      const item = document.createElement("li");
+      item.append(link);
+      links.append(item);
+    }
+    recovery.hidden = !links.childElementCount;
   };
 
   const restoreDraft = () => {
@@ -289,16 +355,43 @@
   };
 
   const applyDefaults = () => {
-    templatePicker.value = templateId;
     fields.destination.value = destination;
     if (template) applyData({ ...template, tags: template.tags.join(", ") });
-    else if (destination === "resources/posts") fields.type.value = "Note";
+    else fields.type.value = destination === "resources/posts" ? "Note" : "Markdown";
   };
 
+  const openUnifiedWriter = () => window.location.replace(window.location.pathname);
+
   const initialize = async () => {
-    form.querySelector("[data-template-field]").hidden = Boolean(requestedPath);
     applyDefaults();
     const restored = restoreDraft();
+    if (template && !restored && readStorage(draftKey) === null) {
+      openUnifiedWriter();
+      return;
+    }
+    showSavedDrafts();
+    const heading = document.querySelector("[data-editor-heading]");
+    const context = document.querySelector("[data-editor-context]");
+    if (requestedPath) {
+      heading.textContent = sidecar ? "Edit file details" : "Edit item";
+      context.textContent = requestedPath;
+    } else if (sidecar) {
+      heading.textContent = "Add file details";
+      context.textContent = `Use the uploaded file’s name without its extension. The details are saved in ${folder}.`;
+      form.querySelector("[data-editor-options]").open = true;
+      fields.filename.required = true;
+      fields.filename.pattern = "[^\\/\\\\]+";
+      fields.filename.title = "Enter the file name without a directory.";
+    } else if (template || destination !== "resources/posts") {
+      context.textContent = `${template?.label || "Library note"} · ${destination}`;
+    } else {
+      context.textContent = "New items appear in Blog & notes. Add the library tag to list the same item in the Library.";
+    }
+    context.hidden = !context.textContent;
+    document.title = document.title.replace("Create new item", heading.textContent);
+    form.querySelectorAll("[data-existing-field]").forEach((label) => {
+      label.hidden = !requestedPath && !(sidecar && label.contains(fields.type));
+    });
     saveStatus.textContent = restored ? "Draft restored" : "New draft";
     if (!requestedPath) {
       form.inert = false;
@@ -306,7 +399,7 @@
       return;
     }
 
-    const supported = /^resources\/(posts|markdown|images|documents|source)\/[^/]+\.md$/u.test(requestedPath);
+    const supported = isSupportedPath(requestedPath);
     const canEditDraft = supported && restored;
     publishButton.disabled = downloadButton.disabled = !canEditDraft;
     resetButton.disabled = true;
@@ -336,6 +429,8 @@
       if (!restored) {
         applyData(original);
         saveStatus.textContent = "Published version";
+      } else if (!Object.keys(sourceFields).length) {
+        sourceFields = original.sourceFields || {};
       }
       publishButton.disabled = downloadButton.disabled = resetButton.disabled = false;
       form.inert = false;
@@ -348,6 +443,7 @@
       form.inert = false;
       if (!canEditDraft) {
         for (const field of Object.values(fields)) field.disabled = true;
+        for (const button of tagGroup.querySelectorAll("button")) button.disabled = true;
       }
     }
   };
@@ -371,31 +467,25 @@
   initialize();
 
   form.addEventListener("input", (event) => {
-    if (event.target !== fields.destination && event.target !== templatePicker) scheduleUpdate();
+    if (event.target === fields.tags) syncTagButtons();
+    scheduleUpdate();
   });
-  form.addEventListener("change", (event) => {
-    if (event.target !== fields.destination && event.target !== templatePicker) {
-      scheduleUpdate();
-      return;
-    }
-    const url = new URL(window.location.href);
-    const nextTemplate = event.target === templatePicker ? templatePicker.value : "";
-    if (nextTemplate) {
-      url.searchParams.set("template", nextTemplate);
-      url.searchParams.delete("kind");
-    } else {
-      const folder = fields.destination.value.split("/").pop();
-      url.searchParams.set("kind", folder === "posts" ? "post" : folder);
-      url.searchParams.delete("template");
-    }
-    // Keep the draft associated with its original route when retrying an interrupted save.
-    templatePicker.value = templateId;
-    fields.destination.value = destination;
-    if (localSaveFailed && !writeStorage(draftKey, JSON.stringify(draftData()))) {
-      message.textContent = "Local saving is unavailable. Download your Markdown or reset this draft before switching.";
-      return;
-    }
-    window.location.assign(url);
+  form.addEventListener("change", scheduleUpdate);
+  tagGroup.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-tag]");
+    if (!button) return;
+    const tags = tagValues(fields.tags.value);
+    const name = normalizeTag(button.dataset.tag);
+    const others = tags.filter((tag) => tag !== name);
+    fields.tags.value = displayTags(others.length === tags.length ? [...tags, name] : others);
+    syncTagButtons();
+    scheduleUpdate();
+  });
+  recovery.addEventListener("click", (event) => {
+    if (!event.target.closest("a") || !localSaveFailed) return;
+    if (writeStorage(draftKey, JSON.stringify(draftData()))) return;
+    event.preventDefault();
+    message.textContent = "Local saving is unavailable. Download your Markdown or reset this draft before switching.";
   });
 
   publishButton.addEventListener("click", async () => {
@@ -428,13 +518,19 @@
     removeStorage(draftKey);
     localSaveFailed = false;
     clearMatchingLegacy();
+    if (template) {
+      openUnifiedWriter();
+      return;
+    }
     window.clearTimeout(renderTimer);
     extraFrontMatter = [];
+    sourceFields = {};
     form.reset();
     if (original) applyData(original);
     else applyDefaults();
     saveStatus.textContent = "Draft reset";
     message.textContent = "Local draft reset.";
+    showSavedDrafts();
     render();
   });
 })();

@@ -8,32 +8,15 @@ homepage_styles: true
 <section class="shell manage-intro desk-intro">
   <div>
     <h1>Manage site</h1>
-    <p>Start a draft, preview it here, and publish it through GitHub.</p>
+    <p>Write an item, choose its tags, and publish through GitHub.</p>
   </div>
   <a class="home-link" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Check latest build</a>
 </section>
 <div class="shell manage-grid">
-  <section class="manage-card" aria-labelledby="create-heading">
-    <div class="desk-heading">
-      <h2 id="create-heading">Create content</h2>
-      <a class="home-link" href="{{ '/write/' | relative_url }}?kind=post">Blank post</a>
-    </div>
-    <ul class="desk-starters">
-      {% for entry in site.data.publishing_templates %}
-      {% assign starter = entry[1] %}
-      <li>
-        <a href="{{ '/write/' | relative_url }}?template={{ entry[0] | url_encode }}">
-          <strong>{{ starter.label | escape }}</strong>
-          <span>{{ starter.hint | escape }}</span>
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
-    <div class="desk-uploads">
-      <a class="content-edit-button" href="{{ '/upload/' | relative_url }}">Upload files</a>
-      <span>Add PDFs, images, Markdown, or source code to the Library.</span>
-    </div>
-  </section>
+  <div class="desk-create">
+    <a class="button button-primary" href="{{ '/write/' | relative_url }}">Create new item</a>
+    <a class="home-link" href="{{ '/upload/' | relative_url }}">Upload files</a>
+  </div>
 
   {% include published-content-manager.html %}
 
@@ -68,8 +51,7 @@ homepage_styles: true
     <summary>Publish from your terminal</summary>
     <p>In your site checkout, pull the latest version and create a Markdown draft. Use your own filename and title.</p>
     <pre><code>git pull --ff-only
-ruby scripts/new_content.rb --list
-ruby scripts/new_content.rb research-note my-result --title "My result"</code></pre>
+ruby scripts/new_content.rb my-result --title "My result" --tags "research,lean"</code></pre>
     <p>Edit the new file, then publish it.</p>
     <pre><code>git add resources/posts/my-result.md
 git commit -m "Add research note"

@@ -17,7 +17,7 @@ permalink: /resources/
     <div class="resource-library-actions">
       <p class="filter-label">Browse by type</p>
       <a class="resource-write-link" href="{{ '/upload/' | relative_url }}">Upload files <span aria-hidden="true">↑</span></a>
-      <a class="resource-write-link" href="{{ '/write/' | relative_url }}">Create file <span aria-hidden="true">→</span></a>
+      <a class="resource-write-link" href="{{ '/write/' | relative_url }}">Create new item <span aria-hidden="true">→</span></a>
     </div>
     <div class="filter-bar" data-resource-filter aria-label="Filter resources by type">
       <button class="filter-button is-active" type="button" data-resource-filter-value="all" aria-pressed="true">All</button>
@@ -40,6 +40,15 @@ permalink: /resources/
   {% endif %}
 
   <div class="resource-grid resource-grid-all" aria-label="All resources">
+    {% for post in site.posts %}
+      {% for tag in post.tags %}
+        {% assign normalized_tag = tag | strip | downcase %}
+        {% if normalized_tag == 'library' %}
+          {% include resource-card.html item=post category="markdown" link=post.url %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
     {% for item in site.data.resources.documents %}{% unless item.pinned %}{% include resource-card.html item=item category="documents" %}{% endunless %}{% endfor %}
     {% for item in site.data.resources.images %}{% unless item.pinned %}{% include resource-card.html item=item category="images" %}{% endunless %}{% endfor %}
     {% for item in site.data.resources.markdown %}{% unless item.pinned %}{% include resource-card.html item=item category="markdown" %}{% endunless %}{% endfor %}

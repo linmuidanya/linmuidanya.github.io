@@ -73,7 +73,7 @@ layout: default
         <nav class="markdown-library" aria-label="Markdown resources">
           <p class="outline-label">Markdown library</p>
           {% for item in site.data.resources.markdown %}<a href="{{ item.preview_path | relative_url }}"{% if item.preview_path == page.preview_path %} class="is-active"{% endif %}>{{ item.title }}</a>{% endfor %}
-          <a class="markdown-library-new" href="{{ '/write/' | relative_url }}">+ Create Markdown</a>
+          <a class="markdown-library-new" href="{{ '/write/' | relative_url }}">Create new item</a>
         </nav>
       {% endif %}
       <nav class="content-outline" data-outline data-outline-target="resource-readable-content" aria-label="On this page"></nav>

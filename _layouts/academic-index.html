@@ -1,5 +1,8 @@
 ---
 layout: default
+academic_tags:
+  talks: [talk, talks, lecture, lectures]
+  publications: [publication, publications, preprint, preprints]
 ---
 <div class="shell math-blog-page">
   <header class="math-blog-header"><h1>{{ page.title | escape }}</h1></header>
@@ -23,10 +26,16 @@ layout: default
     {% endfor %}
   </ul>
   {% endif %}
+  {% assign index_tags = layout.academic_tags[page.post_category] %}
   {% capture related_posts %}{% for post in site.posts %}
-    {% if post.categories contains page.post_category or page.list_key == 'presentations' and post.categories contains 'lectures' %}
-      <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
-    {% endif %}
+    {% assign labels = post.tags | concat: post.categories %}
+    {% for label in labels %}
+      {% assign key = label | strip | downcase %}
+      {% if index_tags contains key %}
+        <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+        {% break %}
+      {% endif %}
+    {% endfor %}
   {% endfor %}{% endcapture %}
   {% assign related_posts = related_posts | strip %}
   {% if related_posts != empty %}

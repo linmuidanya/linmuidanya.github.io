@@ -1,56 +1,58 @@
 ---
 layout: default
-title: Create File
-description: Create or edit a Markdown file before publishing it through GitHub.
+title: Create new item
+description: Write a tagged Markdown item and review it on GitHub.
 permalink: /write/
 ---
 <section class="shell page-intro editor-intro">
-  <p class="eyebrow">Files</p>
-  <h1>Create file</h1>
+  <h1 data-editor-heading>Create new item</h1>
+  <p data-editor-context hidden></p>
 </section>
 
-<section class="shell editor" data-editor data-repository="{{ site.repository }}">
+<section class="shell editor" data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}">
   <noscript><p>Enable JavaScript to use the preview editor, or <a href="https://github.com/{{ site.repository }}/tree/main/resources/posts">edit your posts on GitHub</a>.</p></noscript>
   <form class="editor-fields" data-editor-form inert>
+    <input type="hidden" name="destination" value="resources/posts">
     <div class="editor-meta-card">
       <div class="editor-form-heading">
-        <h2>File details</h2>
-        <span data-save-status>Loading editor…</span>
+        <label for="item-title">Title</label>
+        <span data-save-status role="status">Loading editor…</span>
       </div>
-
-      <div class="editor-meta-grid">
-        <label class="editor-wide" data-template-field hidden><span>Starter template</span>
-          <select data-template-picker>
-            <option value="">No template</option>
-            {% for entry in site.data.publishing_templates %}
-              <option value="{{ entry[0] | escape }}" data-template="{{ entry[1] | jsonify | escape }}">{{ entry[1].label | escape }}</option>
-            {% endfor %}
-          </select>
-          <small>Each template keeps its own draft. Use Reset draft to start it again, then choose a new filename.</small>
-        </label>
-        <label><span>Create as</span><select name="destination"><optgroup label="Create new"><option value="resources/markdown">Markdown document</option><option value="resources/posts">Blog post</option></optgroup><optgroup label="Describe an uploaded file"><option value="resources/documents">Existing PDF or document details</option><option value="resources/images">Existing image details</option><option value="resources/source">Existing source code details</option></optgroup></select></label>
-        <label><span>Filename</span><input name="filename" type="text" value="untitled" spellcheck="false" required><small>.md is added automatically</small></label>
-        <label class="editor-wide"><span>Title</span><input name="title" type="text" value="Untitled document" required></label>
-        <label class="editor-wide"><span>Description</span><input name="description" type="text" value="A short description of this document."></label>
-        <label><span>Type</span><input name="type" type="text" value="Markdown"></label>
-        <label data-post-field><span>Academic category</span><select name="category"><option value="">None</option><option value="publications">Publications</option><option value="talks">Talks &amp; lectures</option></select></label>
-        <label data-post-field><span>Series (optional)</span><input name="series" type="text" placeholder="Extremal graph theory"></label>
-        <label data-post-field><span>Part number (optional)</span><input name="series_order" type="number" min="1" step="1"></label>
-        <label data-post-field><span>Comments</span><select name="comments"><option value="">Site default</option><option value="false">Off for this post</option></select></label>
-        <label><span>Tags</span><input name="tags" type="text" value="notes" placeholder="math, lean, notes"><small>Comma-separated</small></label>
+      <input id="item-title" name="title" type="text" required>
+      <label class="editor-tag-input"><span>Tags</span>
+        <input name="tags" type="text" placeholder="research, library, …" aria-describedby="tag-help">
+        <small id="tag-help">Choose any suggestions or enter your own tags, separated by commas.</small>
+      </label>
+      {% assign suggestions = site.data.item_tags %}
+      {% for group in site.tags %}{% assign suggestions = suggestions | push: group[0] %}{% endfor %}
+      {% for group in site.data.resources %}{% for resource in group[1] %}{% if resource.tags %}{% assign suggestions = suggestions | concat: resource.tags %}{% endif %}{% endfor %}{% endfor %}
+      {% assign suggestions = suggestions | uniq %}
+      <div class="editor-tags" role="group" aria-label="Suggested tags" data-suggested-tags>
+        {% for tag in suggestions limit:12 %}<button type="button" aria-pressed="false" data-tag="{{ tag | escape }}">{{ tag | escape }}</button>{% endfor %}
+        {% if suggestions.size > 12 %}
+          <details><summary>More tags</summary><div class="editor-tags">
+            {% for tag in suggestions offset:12 %}<button type="button" aria-pressed="false" data-tag="{{ tag | escape }}">{{ tag | escape }}</button>{% endfor %}
+          </div></details>
+        {% endif %}
       </div>
     </div>
 
-    <label class="editor-body-label"><span>Content</span><textarea name="body" data-editor-input spellcheck="true">## First section
+    <label class="editor-body-label"><span>Content</span>
+      <textarea name="body" data-editor-input spellcheck="true" placeholder="Write Markdown here. Use $…$ for inline math or $$…$$ for a display equation."></textarea>
+    </label>
 
-Write your Markdown here. Inline mathematics such as $e^{i\pi} + 1 = 0$ is rendered in the preview.
-
-### A smaller heading
-
-- Lists work
-- Code blocks work
-- The outline updates automatically
-</textarea></label>
+    <details class="editor-options" data-editor-options>
+      <summary>Item options</summary>
+      <div class="editor-meta-grid">
+        <label><span>Filename</span><input name="filename" type="text" placeholder="Generated from title" spellcheck="false"><small>.md is added automatically</small></label>
+        <label class="editor-wide"><span>Description</span><input name="description" type="text"></label>
+        <label data-existing-field hidden><span>Type</span><input name="type" type="text" value="Note"></label>
+        <label data-existing-field hidden><span>Existing category</span><input name="category" type="text"></label>
+        <label data-post-field><span>Series</span><input name="series" type="text" placeholder="Extremal graph theory"></label>
+        <label data-post-field><span>Part number</span><input name="series_order" type="number" min="1" step="1"></label>
+        <label data-post-field><span>Comments</span><select name="comments"><option value="">Site default</option><option value="false">Off for this post</option><option value="true">Use configured comments for this post</option></select></label>
+      </div>
+    </details>
 
     <div class="editor-commands">
       <button class="button button-primary" type="button" data-editor-publish>Copy and open GitHub <span aria-hidden="true">↗</span></button>
@@ -58,6 +60,10 @@ Write your Markdown here. Inline mathematics such as $e^{i\pi} + 1 = 0$ is rende
       <button class="text-button" type="button" data-editor-reset>Reset draft</button>
     </div>
     <p class="editor-message" data-editor-message role="status"></p>
+    <details class="editor-recovery" data-draft-recovery hidden>
+      <summary>Resume another saved draft</summary>
+      <ul></ul>
+    </details>
   </form>
 
   <section class="editor-preview-panel">

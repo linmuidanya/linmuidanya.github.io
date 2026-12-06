@@ -13,6 +13,8 @@
     <a class="content-edit-button" href="{{ editor_url | escape }}" data-editor-content="{{ document.editor_content | escape }}">
       {% if document.kind == "markdown" %}Edit note{% elsif document.file_path %}Edit details{% else %}Edit post{% endif %}
     </a>
+  {% elsif document.file_path and document.kind != "markdown" %}
+    <a class="content-edit-button" href="{{ '/write/' | relative_url }}?kind={{ document.category | url_encode }}">Add details</a>
   {% endif %}
   {% if document.file_path and document.kind != "markdown" %}
     {% if document.kind == "source" %}

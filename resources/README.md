@@ -7,23 +7,25 @@ permalink: /resources/README/
 
 This folder is for files you want people to open directly.
 
-## Add a blog post
+## Create a new item
 
-Choose a starter on [Manage site](/manage/), or create `resources/posts/my-topic.md` with front matter like this:
+Choose **Create new item** on Manage to write a Markdown post. Tags are optional. Enter one tag or several separated by commas, including your own topic names. Tag a post with `talk` or `lecture` to list it in Talks & lectures, or with `publication` or `preprint` to list it in Publications & preprints. A post tagged `library` also appears in the Library at the same URL. [Open the writer](/write/)
+
+You can also create `resources/posts/my-topic.md` directly. This example adds both a research tag and a Library listing.
 
 ```yaml
 ---
 title: A useful title
 description: One sentence for the archive page.
-tags: [topic]
+tags: [research, library]
 ---
 ```
 
 Write the post below the closing `---`, commit, and push. The build reads Git history for its creation and modification dates, generates the Jekyll post, and publishes it automatically. The filename does not need a date.
 
-## Add a PDF, image, or source file
+## Upload an attachment
 
-Open [Upload files](/upload/) or add the file to `resources/documents/`, `resources/images/`, or `resources/source/`. PDFs, supported images, and common source files appear automatically. For a custom title, description, or tags, add an optional Markdown file with the same base name:
+Use **Upload files** for existing PDFs, images, standalone Markdown documents, or source files. Supported files appear in the Library automatically. For a custom title, description, or tags on a PDF, image, or source file, add an optional Markdown file with the same base name. [Open the attachment uploader](/upload/)
 
 ```text
 resources/documents/lecture-notes.pdf

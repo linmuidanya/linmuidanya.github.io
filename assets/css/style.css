@@ -305,6 +305,17 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .editor-fields small { color: var(--ink-muted); font-size: 0.68rem; font-weight: 400; }
 .editor-wide { grid-column: 1 / -1; }
 .editor-body-label { margin-top: 20px; }
+.editor-tag-input { margin-top: 16px; }
+.editor-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.editor-tags button { padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 20px; background: #fff; color: var(--ink); font: 0.8rem/1.4 var(--sans); cursor: pointer; }
+.editor-tags button[aria-pressed="true"] { background: var(--link); border-color: var(--link); color: white; }
+.editor-tags details[open] { width: 100%; }
+.editor-tags summary, .editor-options summary, .editor-recovery summary { color: var(--link); font-weight: 600; cursor: pointer; }
+.editor-tags summary { font-size: .8rem; }
+.editor-tags button:focus-visible, .editor-fields summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.editor-options, .editor-recovery { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.editor-options .editor-meta-grid { margin-top: 12px; }
+.editor-recovery ul { overflow-wrap: anywhere; }
 .editor-fields textarea { min-height: 510px; resize: vertical; padding: 14px; font: 0.84rem/1.65 var(--mono); tab-size: 2; }
 .editor-commands { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .editor-commands button { cursor: pointer; font-family: inherit; }

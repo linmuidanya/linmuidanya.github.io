@@ -8,6 +8,7 @@ permalink: /notes/
   <h1>{{ site.data.blog.title | escape }}</h1>
   <p>{{ site.data.blog.description | escape }}</p>
   <nav class="section-links" aria-label="Browse writing">
+    <a href="{{ '/write/' | relative_url }}">Create new item</a>
     <a href="{{ '/collections/' | relative_url }}">Notes collections</a>
     <a href="{{ '/tags/' | relative_url }}">Tag index</a>
   </nav>

@@ -20,23 +20,22 @@ Open `http://localhost:4000`.
 Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.
 
 - **Homepage:** use the form to preview changes to your name, affiliation, and bio, then submit through GitHub, or edit `_data/homepage.yml` directly. Edit `_data/scholar.yml` for research, citations, and teaching.
-- **Writing:** choose a starter in Manage. Research notes appear in Blog & notes. Talk and preprint posts also appear under Related posts on their academic index. Library notes appear in the Library. The writer previews Markdown and MathJax, saves each starter’s draft in this browser, and opens GitHub for the commit. Set a distinct filename for each new item. Use **Reset draft** to start the same template again once you have published. Existing posts remain editable under **Published content**.
+- **Create new item** opens the Markdown writer. Enter a title, write the item, and optionally add one or more comma-separated tags. You can use your own topic names. Preview the Markdown and math, then submit through GitHub. Paste the copied Markdown into the GitHub editor and commit it to `main`. Each item is one post under `resources/posts/` and appears in Blog & notes. [Open the writer](https://linmuidanya.github.io/write/)
 - **Manage published content:** search by title, filename, type, or tag and use the gray Edit control beside an item. Selections stay checked when you change the search. To delete in bulk, select the items at `/manage/#delete-content`, review the source files, and choose **Copy & continue to GitHub**. In **Delete selected content → Run workflow**, keep `main` selected, paste into **Selection**, and run it to confirm one deletion commit. Paired metadata files are included automatically. If the site has changed since your selection, reopen Manage after the latest deployment and select again.
-- **Upload:** open `/upload/` to choose documents, images, Markdown, or source code. PDFs, supported images, and common source files appear automatically after a push. Standalone Markdown belongs in `resources/markdown/`.
+- **Upload files** accepts existing documents, images, standalone Markdown, and source code. Supported files appear in the Library after the next build. [Open the attachment uploader](https://linmuidanya.github.io/upload/)
 - **Optional metadata:** put a same-named Markdown file beside a document, figure, or source file. Set `title`, `description`, `type`, and optional `tags`. Use `pinned: true` and optional `pin_weight` to pin items.
 - **Other formats:** source files such as Lean, Python, Haskell, and C can be uploaded alone in `resources/source/`. A matching Markdown sidecar can describe an additional file type.
 
 ### Start a draft from Git
 
-The browser writer and terminal use the same starters in `_data/publishing_templates.yml`. Edit that file to change starter text and defaults for future drafts. From the repository checkout:
+Use a filename slug, a title, and optional comma-separated tags. This example creates a research note about Lean.
 
 ```sh
 git pull --ff-only
-ruby scripts/new_content.rb --list
-ruby scripts/new_content.rb talk seminar-on-lean --title "Seminar on Lean"
-# Edit resources/posts/seminar-on-lean.md, then publish it.
-git add resources/posts/seminar-on-lean.md
-git commit -m "Add seminar on Lean"
+ruby scripts/new_content.rb induction-in-lean --title 'Induction in Lean' --tags 'research,lean'
+# Write the item in resources/posts/induction-in-lean.md, then publish it.
+git add resources/posts/induction-in-lean.md
+git commit -m "Add notes on induction in Lean"
 git push origin main
 ```
 
@@ -60,7 +59,15 @@ tags: [lean, mathematics]
 ---
 ```
 
-Tags become filter buttons on the Writing page. If `type` or `reading_time` is omitted, the template uses `Note` and `5 min`.
+All post tags appear in the tag index and as filters in Blog & notes. Some also place the post in another section.
+
+| Tags on a post | Where else the post appears |
+| --- | --- |
+| `talk` or `lecture` | Talks & lectures |
+| `publication` or `preprint` | Publications & preprints |
+| `library` | Library |
+
+For example, `tags: [research, library]` makes a research post discoverable in the Library at its original post URL. It can also carry a topic tag such as `lean`. If `type` or `reading_time` is omitted, the template uses `Note` and `5 min`.
 
 Post creation time, latest modification time, and revision history come from Git automatically. You do not need to put a date in the filename.
 
@@ -79,7 +86,7 @@ loads MathJax for rendering.
 
 ### Publications, talks, and lectures
 
-Edit `papers` and `presentations` in `_data/scholar.yml`. A talk or lecture entry accepts `title`, `venue`, `date`, `url`, and `summary`. Talks and lectures share one chronological list at `/talks/` and the older `/lectures/` address. Teaching appointments appear in their own section. To list a blog post on an academic page, choose its academic category in the browser writer or add `category: talks` or `category: publications` to its front matter. Older posts tagged with the `lectures` category still appear with talks.
+Edit `papers` and `presentations` in `_data/scholar.yml` for formal citations and CV entries. A presentation accepts `title`, `venue`, `date`, `url`, and `summary`. Talks and lectures share one chronological list at `/talks/` and the older `/lectures/` address. Posts tagged for an academic section appear under **Related posts**. Existing posts with the `talks`, `lectures`, or `publications` category keep their academic listings.
 
 ### Post comments
 

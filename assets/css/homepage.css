@@ -8,19 +8,13 @@
 .manage-card p { color: var(--ink-soft); margin: .5rem 0; }
 .home-actions { display: flex; align-items: center; gap: .6rem 1.3rem; flex-wrap: wrap; margin-top: 1rem; }
 .home-link { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
-.desk-intro, .desk-heading, .desk-uploads { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.desk-intro { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .desk-intro { padding-bottom: 1.5rem; }
 .desk-intro p { margin: .55rem 0 0; }
-.desk-intro .home-link, .desk-heading .home-link { font-size: .9rem; }
+.desk-intro .home-link { font-size: .9rem; }
 .manage-grid { padding-bottom: 3rem; }
-.desk-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; list-style: none; margin: 1rem 0; padding: 0; }
-.desk-starters a { display: grid; grid-template-columns: minmax(0,1fr) auto; align-content: center; height: 100%; padding: .85rem 1rem; border: 1px solid var(--line-strong); border-radius: .3rem; }
-.desk-starters strong { font-weight: 650; color: var(--link); }
-.desk-starters a::after { content: "→"; grid-column: 2; grid-row: 1; color: var(--link); }
-.desk-starters span, .desk-uploads span, .manager-result-count { color: var(--ink-soft); font-size: .85rem; }
-.desk-starters span { grid-column: 1 / -1; }
-.desk-starters a:hover, .desk-starters a:focus-visible { background: #f2f6ff; border-color: var(--accent); }
-.desk-uploads { justify-content: flex-start; align-items: center; gap: .5rem .85rem; }
+.desk-create { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; padding-bottom: 1.5rem; }
+.manager-result-count { color: var(--ink-soft); font-size: .85rem; }
 .manage-disclosure { padding: .85rem 0; border-top: 1px solid var(--line); }
 .manage-disclosure summary { font-weight: 625; cursor: pointer; }
 .manage-disclosure summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -67,7 +61,7 @@
 .manager-dialog textarea { width: 100%; padding: .6rem; color: var(--ink); }
 .manager-feedback:empty { display: none; }
 @media (max-width: 500px) {
-  .desk-starters, .desk-settings, .manager-filter { grid-template-columns: minmax(0, 1fr); }
+  .desk-settings, .manager-filter { grid-template-columns: minmax(0, 1fr); }
   .manager-toolbar { gap: .4rem .6rem; }
   .manager-review, .manager-dialog-actions > * { min-height: 44px; }
   .manager-item { gap: .65rem; }

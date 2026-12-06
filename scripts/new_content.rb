@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Create an editable Markdown source from the same template used by /write/.
+# Create an editable, tagged Markdown post.
 require "fileutils"
 require "json"
 require "optparse"
@@ -8,13 +8,14 @@ require "pathname"
 require_relative "post_source"
 
 root = File.expand_path("..", __dir__)
-templates = YAML.safe_load(File.read(File.join(root, "_data/publishing_templates.yml"), encoding: "UTF-8"))
 list = false
 title = nil
+tag_lists = []
 options = OptionParser.new do |opts|
-  opts.banner = "Usage: ruby scripts/new_content.rb TEMPLATE SLUG [--title TITLE]"
-  opts.on("--list", "List the available templates and their destinations") { list = true }
-  opts.on("--title TITLE", "Set the title instead of using the template default") { |value| title = value.strip }
+  opts.banner = "Usage: ruby scripts/new_content.rb SLUG [--title TITLE] [--tags TAG,TAG]"
+  opts.on("--tags LIST", "Add comma-separated tags (suggested or custom)") { |value| tag_lists << value }
+  opts.on("--list", "List suggested tags") { list = true }
+  opts.on("--title TITLE", "Set the post title") { |value| title = value.strip }
   opts.on("-h", "--help", "Show this help") { puts opts; exit }
 end
 begin
@@ -24,12 +25,18 @@ rescue OptionParser::ParseError => error
 end
 
 if list
-  templates.each { |id, entry| puts "#{id}\t#{entry.fetch('label')}\t#{entry.fetch('destination')}/" }
+  puts YAML.safe_load(File.read(File.join(root, "_data/item_tags.yml"), encoding: "UTF-8"))
   exit
 end
-abort options.to_s unless ARGV.size == 2
-id, slug = ARGV
-template = templates[id] || abort("Unknown template #{id.inspect}. Run with --list to see the available templates.")
+
+# Keep previously published two-argument commands usable.
+defaults = {}
+if ARGV.size == 2
+  templates = YAML.safe_load(File.read(File.join(root, "_data/publishing_templates.yml"), encoding: "UTF-8"))
+  defaults = templates.fetch(ARGV.shift) { abort options.to_s }
+end
+abort options.to_s unless ARGV.size == 1
+slug = ARGV.first
 slug = slug.sub(/\.md\z/i, "")
 unless slug.match?(/\A[[:alnum:]]+(?:[-_][[:alnum:]]+)*\z/)
   abort "Use a single filename slug, such as my-first-note."
@@ -37,7 +44,7 @@ end
 slug = PostSource.slug(slug)
 abort "The title cannot be empty." if title == ""
 
-destination = template.fetch("destination")
+destination = defaults.fetch("destination", "resources/posts")
 abort "Unknown content destination." unless %w[resources/posts resources/markdown].include?(destination)
 directory = File.join(root, destination)
 if destination == "resources/posts"
@@ -48,16 +55,22 @@ if destination == "resources/posts"
   end
   abort "The post slug #{slug.inspect} already belongs to #{File.basename(existing)}. Choose another slug." if existing
 end
+tags = defaults.fetch("tags", [])
+unless tag_lists.empty?
+  tags = tag_lists.flat_map { |list_value| list_value.split(",") }.map do |tag|
+    tag.gsub(/\A[[:space:]]+|[[:space:]]+\z/u, "").downcase.unicode_normalize(:nfc)
+  end.reject(&:empty?).uniq
+end
 metadata = {
-  "title" => title || template.fetch("title"),
-  "description" => template.fetch("description"),
-  "type" => template.fetch("type"),
-  "tags" => template.fetch("tags")
+  "title" => title || defaults.fetch("title", slug.tr("-", " ").capitalize),
+  "description" => defaults.fetch("description", ""),
+  "type" => defaults.fetch("type", "Note"),
+  "tags" => tags
 }
-metadata["category"] = template["category"] if template["category"]
+metadata["category"] = defaults["category"] if defaults["category"]
 # One JSON-quoted YAML value per line also round-trips through the browser writer.
 header = metadata.map { |key, value| "#{key}: #{JSON.generate(value)}" }
-markdown = ["---", *header, "---", "", template.fetch("body").rstrip, ""].join("\n")
+markdown = ["---", *header, "---", "", defaults.fetch("body", "").rstrip, ""].join("\n")
 relative_path = File.join(destination, "#{slug}.md")
 
 begin
