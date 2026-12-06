@@ -61,11 +61,7 @@ academic_styles: true
   {% if scholar.teaching.size > 0 %}
   <section>
     <h2>Teaching</h2>
-    <ul class="academic-teaching">
-      {% for course in scholar.teaching %}
-      <li><strong>{{ course.title | escape }}</strong> <span>{{ course.role | escape }}</span></li>
-      {% endfor %}
-    </ul>
+    {% include teaching.html %}
   </section>
   {% endif %}
 </article>

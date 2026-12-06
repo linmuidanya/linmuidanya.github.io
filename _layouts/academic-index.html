@@ -33,7 +33,7 @@ layout: default
   {% if page.list_key == 'lectures' and site.data.scholar.teaching.size > 0 %}
   <section class="math-blog-section">
     <h2>Teaching</h2>
-    <ul>{% for course in site.data.scholar.teaching %}<li><strong>{{ course.title | escape }}</strong> · {{ course.role | escape }}</li>{% endfor %}</ul>
+    {% include teaching.html %}
   </section>
   {% endif %}
 </div>

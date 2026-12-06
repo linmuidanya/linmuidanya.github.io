@@ -45,11 +45,7 @@ is_academic_home: true
 
   <section id="teaching" aria-labelledby="teaching-heading">
     <h2 id="teaching-heading">Teaching</h2>
-    <ul class="academic-teaching">
-      {% for course in scholar.teaching %}
-      <li><strong>{{ course.title | escape }}</strong> <span>{{ course.role | escape }}</span></li>
-      {% endfor %}
-    </ul>
+    {% include teaching.html %}
   </section>
 
   <section id="notes" aria-labelledby="notes-heading">
