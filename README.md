@@ -17,19 +17,18 @@ Open `http://localhost:4000`.
 
 ## The update workflow
 
-- Open `/write/` on the site to draft, preview, and download Markdown. **Copy and open GitHub** sends new files or edits through GitHub's authenticated editor.
-- Open `/upload/` to publish a PDF and its metadata together. The owner-only form uses a fine-grained GitHub token for one request and never stores it.
-- Use **Edit homepage** on the homepage to change its title, introduction, and section headings with a live preview, then submit through GitHub.
-- Add a post to `resources/posts/any-clear-name.md`; a date is not required in the filename.
-- Put a file and same-named Markdown sidecar together in `resources/documents/`, `resources/images/`, or `resources/source/`.
-- Put standalone Markdown documents in `resources/markdown/`.
-- Add `title`, `description`, `type`, and optional `tags` to the sidecar front matter.
-- Add `pinned: true` and an optional `pin_weight` to keep important resources at the top.
-- Commit and push to `main`. GitHub Pages rebuilds the site automatically.
+Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.
 
-The repository includes `.github/workflows/pages.yml`, which derives post dates from Git history, generates resource preview pages, regenerates `_data/resources.yml`, builds the Jekyll site, and deploys it from `main`. In the repository Settings, set Pages to use **GitHub Actions** once; later pushes need no extra configuration.
+- **Homepage:** use the form to preview changes to your name, affiliation, and bio, then submit through GitHub, or edit `_data/homepage.yml` directly. Edit `_data/scholar.yml` for research, citations, and teaching.
+- **Writing:** draft in `/write/` or edit `resources/posts/any-clear-name.md` in GitHub. The filename does not need a date.
+- **Upload:** use GitHub's upload screen or drop a PDF/document into `resources/documents/` or an image into `resources/images/`. Supported files appear in the catalogue without a metadata file. Upload only files intended for public access.
+- **Optional metadata:** put a same-named Markdown file beside a document, figure, or source file. Set `title`, `description`, `type`, and optional `tags`. Use `pinned: true` and optional `pin_weight` to pin items.
+- **Other formats:** put standalone Markdown documents in `resources/markdown/`. Add a Markdown sidecar to include source code in the catalogue.
+- **Terminal:** run `git pull --ff-only`, edit or add the files, then `git add <path>`, commit and push to `main`.
 
-The browser editor saves one draft in local browser storage. It does not contain a GitHub token: publishing copies the complete Markdown file and opens the signed-in GitHub editor, where you paste and commit it.
+GitHub Pages rebuilds automatically when a commit reaches `main`. The Actions workflow generates post dates, resource previews and the catalogue before building Jekyll. Pages should use **GitHub Actions** in the repository settings.
+
+The site's browser editor saves a draft in local browser storage. It never asks for a GitHub token; GitHub performs authentication, editing, uploading and committing.
 
 ## Post metadata
 
@@ -50,3 +49,28 @@ Tags become filter buttons on the Writing page. If `type` or `reading_time` is o
 Post creation time, latest modification time, and revision history come from Git automatically. You do not need to put a date in the filename.
 
 The current course website checkout is intentionally separate from this folder.
+
+## Academic blog
+
+The homepage shows the latest posts. /tags/ indexes topics; /collections/ puts
+posts with the same `series` in order by `series_order`. Those fields are also
+available in the browser writer. Standalone Markdown notes and PDFs appear in
+the collection page; figures appear under /gallery/. The Atom subscription lives
+at /feed.xml.
+
+Write inline math as `$x^2$` and display math between `$$` delimiters. The site
+loads MathJax for rendering.
+
+### Optional public comments
+
+1. Enable Discussions for this public repository in its GitHub settings.
+2. Install the Giscus GitHub app for this repository only.
+3. At https://giscus.app/ select the repository, a Discussion category
+   (Announcements is recommended), and pathname mapping.
+4. Copy the repo and category IDs from its generated configuration to
+   `_data/comments.yml`, then set `enabled: true`.
+5. Commit, wait for Pages, and test one real post. Put `comments: false` in
+   a post's front matter to disable comments for that post.
+
+The site does not load Giscus while disabled. Comments are public and readers
+need GitHub sign-in to write them. Keep published post paths stable.

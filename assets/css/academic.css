@@ -1,0 +1,30 @@
+/* Academic homepage. Existing archive, article and editor styles are unchanged. */
+.academic-home { background:#fff; }
+.academic-home .site-header { position:static; background:#fff; }
+.academic-home .nav-wrap, .academic-home .footer-inner { max-width:832px; }
+.academic-home .site-footer { background:#fff; }
+.academic-page { max-width:832px; margin:0 auto; padding:clamp(2.75rem,7vw,5.25rem) clamp(1.25rem,5vw,2.5rem) 3.75rem; color:#17222c; }
+.academic-header { padding-bottom:2.3rem; }
+.academic-affiliation { margin:0 0 .8rem; color:#536373; font-size:.97rem; }
+.academic-page h1 { margin:0; font:500 clamp(2.85rem,8vw,5.15rem)/1.03 var(--serif); letter-spacing:-.035em; overflow-wrap:anywhere; }
+.academic-bio { margin:1.2rem 0 0; max-width:62ch; font-size:1.15rem; line-height:1.65; }
+.academic-nav, .academic-links { display:flex; flex-wrap:wrap; column-gap:1.55rem; row-gap:.3rem; }
+.academic-nav { margin-top:1.35rem; font-size:1rem; }
+.academic-page a { color:#174a7e; text-decoration:underline; text-decoration-thickness:.065em; text-underline-offset:.23em; }
+.academic-page a:hover { color:#0a2c4f; text-decoration-thickness:.14em; }
+.academic-page section { border-top:1px solid #d5dde5; padding:1.65rem 0 1.75rem; scroll-margin-top:1rem; }
+.academic-page h2 { margin:0 0 .75rem; font:500 1.85rem/1.15 var(--serif); }
+.academic-page section p { margin:.35rem 0; }
+.academic-research, .academic-papers, .academic-teaching { margin:0; padding:0; list-style:none; }
+.academic-research div + div, .academic-papers li + li { margin-top:1.05rem; }
+.academic-research dt, .academic-papers h3 { font-weight:700; font-size:1.08rem; margin:0; }
+.academic-research dd { margin:.18rem 0 0; }
+.academic-meta, .academic-teaching span { color:#536373; }
+.academic-teaching li + li { margin-top:.35rem; }
+.academic-teaching span { margin-left:.4rem; }
+@media(max-width:480px) {
+  .academic-nav a { display:inline-flex; align-items:center; min-height:44px; }
+  .academic-header { padding-bottom:1.45rem; }
+  .academic-page section { padding:1.35rem 0; }
+  .academic-teaching span { display:block; margin-left:0; }
+}

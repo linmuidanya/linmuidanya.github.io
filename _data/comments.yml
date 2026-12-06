@@ -1,0 +1,6 @@
+# Enable only after setting up GitHub Discussions and authorizing the Giscus app.
+enabled: false
+repo: "linmuidanya/linmuidanya.github.io"
+repo_id: ""
+category: "Announcements"
+category_id: ""

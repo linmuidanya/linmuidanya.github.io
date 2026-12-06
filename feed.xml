@@ -1,0 +1,24 @@
+---
+layout: null
+permalink: /feed.xml
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.data.blog.title | xml_escape }}</title>
+  <link rel="self" href="{{ '/feed.xml' | absolute_url | xml_escape }}"/>
+  <link href="{{ '/' | absolute_url | xml_escape }}"/>
+  <id>{{ '/' | absolute_url | xml_escape }}</id>
+  <updated>{{ site.posts.first.date | default: site.time | date_to_xmlschema }}</updated>
+  <author><name>{{ site.data.homepage.title | xml_escape }}</name></author>
+  {% for post in site.posts limit: 20 %}
+  <entry>
+    <title>{{ post.title | xml_escape }}</title>
+    <link href="{{ post.url | absolute_url | xml_escape }}"/>
+    <id>{{ post.url | absolute_url | xml_escape }}</id>
+    <published>{{ post.date | date_to_xmlschema }}</published>
+    <updated>{{ post.updated_at | default: post.date | date_to_xmlschema }}</updated>
+    <summary type="text">{{ post.description | default: post.excerpt | strip_html | strip_newlines | xml_escape }}</summary>
+    {% for tag in post.tags %}<category term="{{ tag | xml_escape }}"/>{% endfor %}
+  </entry>
+  {% endfor %}
+</feed>

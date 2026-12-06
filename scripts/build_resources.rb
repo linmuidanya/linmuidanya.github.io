@@ -7,6 +7,7 @@ require "digest"
 require "fileutils"
 require "pathname"
 require "yaml"
+require "uri"
 
 ROOT = Pathname.new(__dir__).parent
 DATA_FILE = ROOT.join("_data", "resources.yml")
@@ -15,10 +16,12 @@ PREVIEWS_DIR = ROOT.join("_resource_previews")
 CATEGORIES = {
   "documents" => {
     directory: ROOT.join("resources", "documents"),
+    autodata: true,
     extensions: %w[.pdf .doc .docx .ppt .pptx .txt]
   },
   "images" => {
     directory: ROOT.join("resources", "images"),
+    autodata: true,
     extensions: %w[.png .jpg .jpeg .gif .webp .avif .svg]
   },
   "markdown" => {
@@ -98,6 +101,8 @@ CATEGORIES.each do |name, config|
   entries = []
 
   if directory.directory?
+    files = []
+    claimed = {}
     Dir[directory.join("*.md").to_s].sort.each do |sidecar_name|
       sidecar = Pathname.new(sidecar_name)
       next if sidecar.basename.to_s.start_with?("_")
@@ -110,14 +115,33 @@ CATEGORIES.each do |name, config|
         next
       end
 
-      metadata, body = read_markdown(sidecar)
+      files << [attachment, sidecar, stem]
+      claimed[attachment] = true
+    end
+
+    if config[:autodata]
+      directory.children.sort.each do |attachment|
+        next unless attachment.file? && config[:extensions].include?(attachment.extname.downcase)
+        next if attachment.basename.to_s.start_with?(".", "_") || claimed[attachment]
+
+        files << [attachment, nil, attachment.basename(attachment.extname).to_s]
+      end
+    end
+
+    used_previews = {}
+    files.each do |attachment, sidecar, stem|
+      metadata, body = sidecar ? read_markdown(sidecar) : [{}, ""]
       relative_path = attachment.relative_path_from(ROOT).to_s
-      source_path = sidecar.relative_path_from(ROOT).to_s
+      source_path = (sidecar || attachment).relative_path_from(ROOT).to_s
       kind = preview_kind(attachment, name)
       title = metadata["title"] || display_title(stem)
       preview_name = "#{name}-#{slugify(stem)}"
+      if used_previews[preview_name]
+        preview_name = "#{preview_name}-#{Digest::SHA1.hexdigest(relative_path)[0, 10]}"
+      end
+      used_previews[preview_name] = true
       preview_path = "/resources/preview/#{preview_name}/"
-      raw_path = "/#{relative_path}"
+      raw_path = "/" + relative_path.split("/").map { |part| URI.encode_www_form_component(part).tr("+", " ").gsub(" ", "%20") }.join("/")
 
       entry = {
         "title" => title,
@@ -141,7 +165,7 @@ CATEGORIES.each do |name, config|
         "permalink" => preview_path,
         "file_path" => raw_path,
         "source_path" => source_path,
-        "editor_content" => Base64.strict_encode64(sidecar.read)
+        "editor_content" => sidecar && Base64.strict_encode64(sidecar.read)
       )
       PREVIEWS_DIR.join("#{preview_name}.md").write(
         "#{YAML.dump(preview_metadata)}---\n\n#{body.lstrip}"

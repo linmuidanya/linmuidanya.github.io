@@ -1,0 +1,15 @@
+# Add entries here. The page draws its name, affiliation and bio from homepage.yml.
+research:
+  - title: "Anti-Ramsey theory"
+    description: "I study how many colors force rainbow subgraphs in edge-colored complete graphs, with a focus on paths, matchings, and linear forests."
+  - title: "Shift matrices and decoding"
+    description: "I study when shift-add systems admit successive decoding and how to test that condition."
+papers:
+  - title: "Exact Anti-Ramsey Numbers for kP₄ ∪ tP₂ via Matchings"
+    authors: "Ali Ghalavand and Duo-Lei Wang"
+    reference: "arXiv:2612.03588, 2026 (preprint)"
+    url: "https://arxiv.org/abs/2612.03588"
+    summary: "We determine the exact anti-Ramsey number for disjoint unions of four-vertex paths and isolated edges by reducing it to the matching value."
+teaching:
+  - title: "MAT2040 · Linear Algebra"
+    role: "Teaching assistant"

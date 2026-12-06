@@ -12,17 +12,22 @@
   const downloadButton = editor.querySelector("[data-editor-download]");
   const resetButton = editor.querySelector("[data-editor-reset]");
   const fields = Object.fromEntries(
-    ["destination", "filename", "title", "description", "type", "tags", "body"].map((name) => [
+    ["destination", "filename", "title", "description", "type", "tags", "series", "series_order", "comments", "body"].map((name) => [
       name,
       form.elements.namedItem(name),
     ])
   );
   const repository = editor.dataset.repository;
   const requestedPath = new URLSearchParams(window.location.search).get("path") || "";
+  if (!requestedPath && new URLSearchParams(window.location.search).get("kind") === "post") {
+    fields.destination.value = "resources/posts";
+    fields.type.value = "Note";
+  }
   const draftKey = "site-editor-draft";
   const importKey = "site-editor-import";
   let activePath = requestedPath;
   let renderTimer;
+  let extraFrontMatter = [];
 
   const readStorage = (key) => {
     try {
@@ -72,10 +77,15 @@
     if (!match) return { body: source };
 
     const metadata = {};
+    const passthrough = [];
+    let preserveLine = false;
     match[1].split("\n").forEach((line) => {
       const field = line.match(/^([a-zA-Z_][\w-]*):\s*(.*)$/);
-      if (!field) return;
-      metadata[field[1]] = unquote(field[2]);
+      if (field) {
+        preserveLine = !Object.hasOwn(fields, field[1]);
+        if (!preserveLine) metadata[field[1]] = unquote(field[2]);
+      }
+      if (preserveLine) passthrough.push(line);
     });
     if (metadata.tags) {
       metadata.tags = metadata.tags
@@ -85,7 +95,7 @@
         .filter(Boolean)
         .join(", ");
     }
-    return { ...metadata, body: match[2].replace(/^\n+/, "") };
+    return { ...metadata, extraFrontMatter: passthrough, body: match[2].replace(/^\n+/, "") };
   };
 
   const slugify = (value) =>
@@ -113,6 +123,14 @@
       `description: ${quoteYaml(fields.description.value)}`,
       `type: ${quoteYaml(fields.type.value)}`,
       `tags: [${tags}]`,
+      ...(fields.destination.value === "resources/posts" && fields.series.value.trim()
+        ? [`series: ${quoteYaml(fields.series.value)}`,
+          ...(/^[1-9][0-9]*$/.test(fields.series_order.value)
+            ? [`series_order: ${fields.series_order.value}`] : [])]
+        : []),
+      ...(fields.destination.value === "resources/posts" && fields.comments.value === "false"
+        ? ["comments: false"] : []),
+      ...extraFrontMatter,
       "---",
       "",
     ];
@@ -189,16 +207,21 @@
 
   const draftData = () => ({
     path: activePath,
+    extraFrontMatter,
     destination: fields.destination.value,
     filename: fields.filename.value,
     title: fields.title.value,
     description: fields.description.value,
     type: fields.type.value,
     tags: fields.tags.value,
+    series: fields.series.value,
+    series_order: fields.series_order.value,
+    comments: fields.comments.value,
     body: fields.body.value,
   });
 
   const applyData = (data) => {
+    extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
     Object.entries(data).forEach(([name, value]) => {
       if (fields[name] && typeof value === "string") fields[name].value = value;
     });

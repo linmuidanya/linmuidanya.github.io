@@ -1,0 +1,17 @@
+---
+layout: default
+title: Tags
+math_blog: true
+permalink: /tags/
+---
+<div class="shell math-blog-page">
+  <header class="math-blog-header"><h1>Tags</h1><p>Browse mathematical writing by topic.</p></header>
+  {% assign tag_groups = site.tags | sort %}
+  <nav aria-label="Tag index"><ul class="math-blog-tags">{% for pair in tag_groups %}<li><a href="#{{ pair[0] | slugify }}">{{ pair[0] | escape }}</a> <span>{{ pair[1].size }}</span></li>{% endfor %}</ul></nav>
+  {% for pair in tag_groups %}
+  <section id="{{ pair[0] | slugify }}" class="math-blog-section">
+    <h2>{{ pair[0] | escape }}</h2>
+    <ul>{% for post in pair[1] %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a> <time class="math-blog-meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time></li>{% endfor %}</ul>
+  </section>
+  {% endfor %}
+</div>

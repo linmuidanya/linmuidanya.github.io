@@ -10,11 +10,14 @@ layout: default
       <span>Created {{ page.created_at | default: page.date | date: "%d %B %Y" }}</span>
       {% if page.updated_at and page.updated_at != page.created_at %}<span>Updated {{ page.updated_at | date: "%d %B %Y" }}</span>{% endif %}
       {% if page.reading_time %}<span>{{ page.reading_time }}</span>{% endif %}
-      {% if page.tags %}<span class="tag-list article-tags" aria-label="Tags">{% for tag in page.tags %}<a class="tag" href="{{ '/notes/' | relative_url }}?tag={{ tag | slugify }}">{{ tag }}</a>{% endfor %}</span>{% endif %}
+      {% if page.tags %}<span class="tag-list article-tags" aria-label="Tags">{% for tag in page.tags %}<a class="tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>{% endfor %}</span>{% endif %}
     </div>
   </header>
   <div class="article-layout">
-    <div class="prose" id="post-content">{{ content }}</div>
+    <div>
+      <div class="prose" id="post-content">{{ content }}</div>
+      {% include comments.html %}
+    </div>
     <aside class="article-aside">
       <a class="back-link" href="{{ '/notes/' | relative_url }}"><span aria-hidden="true">←</span> All writing</a>
       <p class="aside-label">Source</p>

@@ -1,0 +1,22 @@
+---
+layout: default
+title: Notes collections
+math_blog: true
+permalink: /collections/
+---
+<div class="shell math-blog-page">
+  <header class="math-blog-header"><h1>Notes collections</h1><p>Read a series in order, or open a standalone note.</p></header>
+  {% assign grouped_posts = site.posts | group_by: 'series' | sort: 'name' %}
+  {% for group in grouped_posts %}{% if group.name != '' %}
+  <section class="math-blog-section">
+    <h2>{{ group.name | escape }}</h2>
+    {% assign series_posts = group.items | sort: 'series_order' %}
+    <ol>{% for post in series_posts %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ol>
+  </section>{% endif %}{% endfor %}
+  <section class="math-blog-section"><h2>Standalone notes</h2>
+    <ul>
+    {% for note in site.data.resources.markdown %}<li><a href="{{ note.preview_path | relative_url }}">{{ note.title | escape }}</a></li>{% endfor %}
+    {% for doc in site.data.resources.documents %}{% unless doc.kind != 'pdf' %}<li><a href="{{ doc.preview_path | relative_url }}">{{ doc.title | escape }}</a> <span class="math-blog-meta">PDF</span></li>{% endunless %}{% endfor %}
+    </ul>
+  </section>
+</div>

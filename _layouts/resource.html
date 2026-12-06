@@ -7,7 +7,7 @@ layout: default
     <div class="resource-title-meta">
       <div>
         <p class="eyebrow">{{ page.type }} / {{ page.category }}</p>
-        <h1>{{ page.title }}</h1>
+        <h1>{{ page.title | escape }}</h1>
       </div>
       <aside class="resource-meta-card" aria-label="File information">
         {% if page.description %}<p class="resource-description">{{ page.description }}</p>{% endif %}
@@ -30,7 +30,11 @@ layout: default
       {% else %}
         <a class="button button-primary" href="{{ page.file_path | relative_url }}" target="_blank" rel="noreferrer">Open original <span aria-hidden="true">↗</span></a>
       {% endif %}
-      <a class="text-link" href="{{ '/write/' | relative_url }}?path={{ page.source_path | url_encode }}" data-editor-content="{{ page.editor_content }}">Edit information <span aria-hidden="true">→</span></a>
+      {% if page.editor_content %}
+      <a class="text-link" href="{{ '/write/' | relative_url }}?path={{ page.source_path | url_encode }}" data-editor-content="{{ page.editor_content }}">Edit information</a>
+      {% else %}
+      <a class="text-link" href="https://github.com/{{ site.repository }}/blob/main/{{ page.source_path | uri_escape }}">View file on GitHub</a>
+      {% endif %}
     </div>
   </header>
 
@@ -38,7 +42,7 @@ layout: default
     <main class="resource-main">
       {% if page.kind == "pdf" %}
         <section class="resource-viewer resource-viewer-pdf" aria-label="PDF preview">
-          <iframe src="{{ page.file_path | relative_url }}" title="Preview of {{ page.title }}"></iframe>
+          <iframe src="{{ page.file_path | relative_url }}" title="Preview of {{ page.title | escape }}"></iframe>
         </section>
       {% elsif page.kind == "image" %}
         <section class="resource-viewer resource-viewer-image" aria-label="Image preview">

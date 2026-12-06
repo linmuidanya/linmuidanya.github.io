@@ -1,0 +1,43 @@
+---
+layout: default
+title: Manage site
+description: Edit the homepage, write a note, or upload a file using GitHub.
+permalink: /manage/
+homepage_styles: true
+---
+<section class="shell manage-intro">
+  <p class="home-kicker">Publishing desk</p>
+  <h1>Update your site</h1>
+  <p>Make changes here or in your terminal. GitHub handles sign-in and saves each change as a commit. When your edit reaches <code>main</code>, GitHub Pages rebuilds the site.</p>
+</section>
+<section class="shell manage-grid" aria-label="Publishing actions">
+  <article class="manage-card">
+    <h2>Profile and research</h2>
+    <p>Edit your name, affiliation, and bio with a live preview, or update the research and publication list in GitHub.</p>
+    <div class="home-actions"><a class="button button-primary" href="{{ '/edit-home/' | relative_url }}">Edit homepage</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/homepage.yml">Edit profile data</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/scholar.yml">Edit research and papers</a><a class="home-link" href="https://github.com/{{ site.repository }}/edit/main/_data/blog.yml">Edit blog heading</a></div>
+  </article>
+  <article class="manage-card">
+    <h2>Write a note</h2>
+    <p>Draft and preview Markdown, then use the signed-in GitHub editor to commit it.</p>
+    <div class="home-actions"><a class="button button-primary" href="{{ '/write/' | relative_url }}?kind=post">Write a note</a><a class="home-link" href="https://github.com/{{ site.repository }}/tree/main/resources/posts">Edit existing notes</a></div>
+  </article>
+  <article class="manage-card">
+    <h2>Upload a PDF or figure</h2>
+    <p>Upload directly through GitHub. PDFs and supported images appear in the library automatically; no token or metadata file is required.</p>
+    <div class="home-actions"><a class="button button-primary" href="https://github.com/{{ site.repository }}/upload/main/resources/documents">Upload documents</a><a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/images">Upload images</a></div>
+  </article>
+  <article class="manage-card">
+    <h2>Check publication</h2>
+    <p>Check whether your latest commit has finished building, or see why a build failed.</p>
+    <div class="home-actions"><a class="button button-primary" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Check the build</a><a class="home-link" href="{{ '/' | relative_url }}">View homepage</a></div>
+  </article>
+</section>
+<section class="shell manage-cli">
+  <h2>From the terminal</h2>
+  <p>In your site checkout, pull before editing, especially after a browser edit. Stage only the files you intend to publish.</p>
+  <pre><code>git pull --ff-only
+# Edit _data/homepage.yml, or add files under resources/.
+git add _data/homepage.yml
+git commit -m "Update homepage"
+git push</code></pre>
+</section>

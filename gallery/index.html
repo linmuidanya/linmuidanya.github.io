@@ -1,0 +1,14 @@
+---
+layout: default
+title: Gallery
+math_blog: true
+permalink: /gallery/
+---
+<div class="shell math-blog-page">
+  <header class="math-blog-header"><h1>Image gallery</h1><p>Diagrams, illustrations, and figures.</p></header>
+  <div class="math-gallery">
+    {% for item in site.data.resources.images %}
+    <figure><a href="{{ item.preview_path | relative_url }}"><img src="{{ item.path | relative_url }}" alt="{{ item.title | escape }}" loading="lazy"></a><figcaption><a href="{{ item.preview_path | relative_url }}">{{ item.title | escape }}</a>{% if item.description != '' %}<small>{{ item.description | escape }}</small>{% endif %}</figcaption></figure>
+    {% else %}<p>No public figures yet.</p>{% endfor %}
+  </div>
+</div>
