@@ -30,6 +30,7 @@ CATEGORIES = {
   },
   "source" => {
     directory: ROOT.join("resources", "source"),
+    autodata: true,
     extensions: nil
   }
 }.freeze
@@ -119,8 +120,11 @@ CATEGORIES.each do |name, config|
     end
 
     if config[:autodata]
+      # Source sidecars can describe any attachment. Only known text formats
+      # are listed on their own, and Markdown in this folder holds metadata.
+      auto_extensions = config[:extensions] || (TEXT_EXTENSIONS - [".md"])
       directory.children.sort.each do |attachment|
-        next unless attachment.file? && config[:extensions].include?(attachment.extname.downcase)
+        next unless attachment.file? && auto_extensions.include?(attachment.extname.downcase)
         next if attachment.basename.to_s.start_with?(".", "_") || claimed[attachment]
 
         files << [attachment, nil, attachment.basename(attachment.extname).to_s]

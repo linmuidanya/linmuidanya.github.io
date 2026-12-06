@@ -20,12 +20,27 @@ Open `http://localhost:4000`.
 Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.
 
 - **Homepage:** use the form to preview changes to your name, affiliation, and bio, then submit through GitHub, or edit `_data/homepage.yml` directly. Edit `_data/scholar.yml` for research, citations, and teaching.
-- **Writing:** draft in `/write/` or edit `resources/posts/any-clear-name.md` in GitHub. The filename does not need a date.
-- **Manage published content:** use the gray Edit control beside a post or library item. To delete in bulk, select the items at `/manage/#delete-content`, review the source files, and choose **Copy & continue to GitHub**. In **Delete selected content → Run workflow**, keep `main` selected, paste into **Selection**, and run it to confirm one deletion commit. Paired metadata files are included automatically. If the site has changed since your selection, reopen Manage after the latest deployment and select again.
-- **Upload:** use GitHub's upload screen or drop a PDF/document into `resources/documents/` or an image into `resources/images/`. Supported files appear in the catalogue without a metadata file. Upload only files intended for public access.
+- **Writing:** choose a starter in Manage. Research notes appear in Blog & notes. Talk and preprint posts also appear under Related posts on their academic index. Library notes appear in the Library. The writer previews Markdown and MathJax, saves each starter’s draft in this browser, and opens GitHub for the commit. Set a distinct filename for each new item. Use **Reset draft** to start the same template again once you have published. Existing posts remain editable under **Published content**.
+- **Manage published content:** search by title, filename, type, or tag and use the gray Edit control beside an item. Selections stay checked when you change the search. To delete in bulk, select the items at `/manage/#delete-content`, review the source files, and choose **Copy & continue to GitHub**. In **Delete selected content → Run workflow**, keep `main` selected, paste into **Selection**, and run it to confirm one deletion commit. Paired metadata files are included automatically. If the site has changed since your selection, reopen Manage after the latest deployment and select again.
+- **Upload:** open `/upload/` to choose documents, images, Markdown, or source code. PDFs, supported images, and common source files appear automatically after a push. Standalone Markdown belongs in `resources/markdown/`.
 - **Optional metadata:** put a same-named Markdown file beside a document, figure, or source file. Set `title`, `description`, `type`, and optional `tags`. Use `pinned: true` and optional `pin_weight` to pin items.
-- **Other formats:** put standalone Markdown documents in `resources/markdown/`. Add a Markdown sidecar to include source code in the catalogue.
-- **Terminal:** run `git pull --ff-only`, edit or add the files, then `git add <path>`, commit and push to `main`.
+- **Other formats:** source files such as Lean, Python, Haskell, and C can be uploaded alone in `resources/source/`. A matching Markdown sidecar can describe an additional file type.
+
+### Start a draft from Git
+
+The browser writer and terminal use the same starters in `_data/publishing_templates.yml`. Edit that file to change starter text and defaults for future drafts. From the repository checkout:
+
+```sh
+git pull --ff-only
+ruby scripts/new_content.rb --list
+ruby scripts/new_content.rb talk seminar-on-lean --title "Seminar on Lean"
+# Edit resources/posts/seminar-on-lean.md, then publish it.
+git add resources/posts/seminar-on-lean.md
+git commit -m "Add seminar on Lean"
+git push origin main
+```
+
+The command creates a local file and refuses to replace an existing filename. Use a new slug for each draft. To update published content, edit its existing file in place so links, feed entries, and discussions keep the same URL.
 
 GitHub Pages rebuilds automatically when a commit reaches `main`. The Actions workflow generates post dates, resource previews and the catalogue before building Jekyll. Pages should use **GitHub Actions** in the repository settings.
 

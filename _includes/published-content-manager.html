@@ -3,12 +3,17 @@
   <h2>Published content</h2>
   {% if item_count > 0 %}
   <p>Edit an item or select several to delete together.</p>
+  <div class="manager-filter" data-filter-controls hidden>
+    <label for="published-search">Search published content</label>
+    <input id="published-search" type="search" data-filter placeholder="Title, filename, type, or tag" aria-controls="published-items">
+    <span class="manager-result-count" data-results role="status"></span>
+  </div>
   <div class="manager-toolbar" data-selection-toolbar hidden>
-    <label class="manager-select-all"><input type="checkbox" data-select-all> Select all</label>
+    <label class="manager-select-all"><input type="checkbox" data-select-all> Select all shown</label>
     <span class="manager-count" data-selection-count role="status">0 selected</span>
     <button class="manager-review" type="button" data-review disabled>Review deletion</button>
   </div>
-  <ul class="manager-items" aria-label="Published posts and library files">
+  <ul id="published-items" class="manager-items" aria-label="Published posts and library files">
     {% for post in site.posts %}
       {% include published-content-row.html item=post file=post.source_path kind="Blog post" %}
     {% endfor %}

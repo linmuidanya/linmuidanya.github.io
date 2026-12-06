@@ -19,6 +19,15 @@ permalink: /write/
       </div>
 
       <div class="editor-meta-grid">
+        <label class="editor-wide" data-template-field hidden><span>Starter template</span>
+          <select data-template-picker>
+            <option value="">No template</option>
+            {% for entry in site.data.publishing_templates %}
+              <option value="{{ entry[0] | escape }}" data-template="{{ entry[1] | jsonify | escape }}">{{ entry[1].label | escape }}</option>
+            {% endfor %}
+          </select>
+          <small>Each template keeps its own draft. Use Reset draft to start it again, then choose a new filename.</small>
+        </label>
         <label><span>Create as</span><select name="destination"><optgroup label="Create new"><option value="resources/markdown">Markdown document</option><option value="resources/posts">Blog post</option></optgroup><optgroup label="Describe an uploaded file"><option value="resources/documents">Existing PDF or document details</option><option value="resources/images">Existing image details</option><option value="resources/source">Existing source code details</option></optgroup></select></label>
         <label><span>Filename</span><input name="filename" type="text" value="untitled" spellcheck="false" required><small>.md is added automatically</small></label>
         <label class="editor-wide"><span>Title</span><input name="title" type="text" value="Untitled document" required></label>

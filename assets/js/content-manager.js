@@ -15,35 +15,64 @@
   const field = manual.querySelector("textarea");
   const status = dialog.querySelector("[data-copy-status]");
   const revision = manager.dataset.revision;
-
-  toolbar.hidden = false;
-  if (!/^[0-9a-f]{40}$/.test(revision)) {
-    all.disabled = true;
-    count.textContent = "Refresh after the next site build to select files.";
-    return;
-  }
-  items.forEach(item => { item.hidden = false; });
+  const canDelete = /^[0-9a-f]{40}$/.test(revision);
+  const filter = manager.querySelector("[data-filter]");
+  const results = manager.querySelector("[data-results]");
+  const normalize = text => text.normalize("NFKC").toLowerCase();
+  const index = items.map(item => {
+    const row = item.closest(".manager-item");
+    const details = row.querySelector(".manager-item-details").textContent;
+    return { item, row, text: normalize([details, item.dataset.file, item.dataset.source].join(" ")) };
+  });
+  let visibleItems = items;
 
   function selectedItems() {
     return items.filter(item => item.checked);
   }
 
   function updateSelection() {
+    if (!canDelete) return;
     const total = selectedItems().length;
-    count.textContent = total + " selected";
+    const shown = visibleItems.filter(item => item.checked).length;
+    const hidden = total - shown;
+    count.textContent = total + " selected" + (hidden ? " (" + hidden + " outside results)" : "");
     review.disabled = total === 0;
-    all.checked = total === items.length;
-    all.indeterminate = total > 0 && total < items.length;
+    all.disabled = visibleItems.length === 0;
+    all.checked = shown > 0 && shown === visibleItems.length;
+    all.indeterminate = shown > 0 && shown < visibleItems.length;
   }
+
+  function filterItems() {
+    const terms = normalize(filter.value).match(/\S+/g) || [];
+    visibleItems = [];
+    index.forEach(({ item, row, text }) => {
+      row.hidden = !terms.every(term => text.includes(term));
+      if (!row.hidden) visibleItems.push(item);
+    });
+    results.textContent = visibleItems.length
+      ? visibleItems.length + " of " + items.length + " shown"
+      : "No matching items.";
+    updateSelection();
+  }
+
+  manager.querySelector("[data-filter-controls]").hidden = false;
+  filter.addEventListener("input", filterItems);
+  window.addEventListener("pageshow", filterItems);
+  filterItems();
+  toolbar.hidden = false;
+  if (!canDelete) {
+    all.disabled = true;
+    count.textContent = "Refresh after the next site build to select files.";
+    return;
+  }
+  items.forEach(item => { item.hidden = false; });
 
   manager.addEventListener("change", event => {
     if (event.target === all) {
-      items.forEach(item => { item.checked = all.checked; });
+      visibleItems.forEach(item => { item.checked = all.checked; });
     }
     updateSelection();
   });
-  window.addEventListener("pageshow", updateSelection);
-  updateSelection();
 
   review.addEventListener("click", () => {
     const selected = selectedItems();

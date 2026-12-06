@@ -1,0 +1,74 @@
+research-note:
+  label: Research note
+  hint: Blog & notes
+  destination: resources/posts
+  filename: research-note
+  title: Untitled research note
+  description: ""
+  type: Note
+  tags: [mathematics]
+  body: |
+    ## Question
+
+    State the question and introduce the notation.
+
+    ## Argument
+
+    Write inline math as $a_n$ and display equations between double dollar signs.
+
+    $$
+    s_n = \sum_{k=1}^{n} a_k.
+    $$
+
+    ## References
+talk:
+  label: Talk or lecture
+  hint: Talks & lectures · Blog & notes
+  destination: resources/posts
+  filename: talk-notes
+  title: Untitled talk
+  description: ""
+  type: Talk
+  tags: []
+  category: talks
+  body: |
+    ## Event
+
+    Give the venue and date of the talk.
+
+    ## Abstract
+
+    ## Slides and recordings
+preprint:
+  label: Publication or preprint
+  hint: Publications & preprints · Blog & notes
+  destination: resources/posts
+  filename: preprint
+  title: Untitled preprint
+  description: ""
+  type: Preprint
+  tags: []
+  category: publications
+  body: |
+    ## Citation
+
+    List the authors, title, and publication or preprint details.
+
+    ## Main result
+
+    ## Paper and supplementary material
+library-note:
+  label: Library note
+  hint: Library
+  destination: resources/markdown
+  filename: library-note
+  title: Untitled library note
+  description: ""
+  type: Markdown
+  tags: []
+  body: |
+    ## Overview
+
+    ## Notes
+
+    ## References

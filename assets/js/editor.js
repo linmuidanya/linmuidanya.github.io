@@ -11,6 +11,7 @@
   const publishButton = editor.querySelector("[data-editor-publish]");
   const downloadButton = editor.querySelector("[data-editor-download]");
   const resetButton = editor.querySelector("[data-editor-reset]");
+  const templatePicker = form.querySelector("[data-template-picker]");
   const fields = Object.fromEntries(
     ["destination", "filename", "title", "description", "type", "tags", "category", "series", "series_order", "comments", "body"].map((name) => [
       name,
@@ -20,16 +21,21 @@
   const repository = editor.dataset.repository;
   const params = new URLSearchParams(window.location.search);
   const requestedPath = params.get("path") || "";
+  templatePicker.value = requestedPath ? "" : params.get("template") || "";
+  const templateId = templatePicker.value;
+  const template = templateId ? JSON.parse(templatePicker.selectedOptions[0].dataset.template) : null;
   const destinations = [...fields.destination.options].map((option) => option.value);
   const kind = params.get("kind");
-  const requestedDestination = kind === "post" ? "resources/posts" : `resources/${kind}`;
+  const requestedDestination = template?.destination || (kind === "post" ? "resources/posts" : `resources/${kind}`);
   const destination = destinations.includes(requestedDestination) ? requestedDestination : "resources/markdown";
-  const draftKey = `site-editor-draft:${requestedPath || "new/" + destination}`;
+  const newDraft = templateId ? `template/${templateId}` : `new/${destination}`;
+  const draftKey = `site-editor-draft:${requestedPath || newDraft}`;
   const importKey = `site-editor-import:${requestedPath}`;
   let original = null;
   let renderTimer;
   let extraFrontMatter = [];
   let legacyToRemove = null;
+  let localSaveFailed = false;
 
   const readStorage = (key) => {
     try {
@@ -253,6 +259,7 @@
 
   const scheduleUpdate = () => {
     const saved = writeStorage(draftKey, JSON.stringify(draftData()));
+    localSaveFailed = !saved;
     if (saved) clearMatchingLegacy();
     saveStatus.textContent = saved ? "Draft saved locally" : "Local saving unavailable";
     window.clearTimeout(renderTimer);
@@ -260,7 +267,8 @@
   };
 
   const restoreDraft = () => {
-    for (const key of [draftKey, "site-editor-draft"]) {
+    const keys = template ? [draftKey] : [draftKey, "site-editor-draft"];
+    for (const key of keys) {
       const stored = readStorage(key);
       if (!stored) continue;
       try {
@@ -280,9 +288,16 @@
     return false;
   };
 
-  const initialize = async () => {
+  const applyDefaults = () => {
+    templatePicker.value = templateId;
     fields.destination.value = destination;
-    if (destination === "resources/posts") fields.type.value = "Note";
+    if (template) applyData({ ...template, tags: template.tags.join(", ") });
+    else if (destination === "resources/posts") fields.type.value = "Note";
+  };
+
+  const initialize = async () => {
+    form.querySelector("[data-template-field]").hidden = Boolean(requestedPath);
+    applyDefaults();
     const restored = restoreDraft();
     saveStatus.textContent = restored ? "Draft restored" : "New draft";
     if (!requestedPath) {
@@ -356,16 +371,30 @@
   initialize();
 
   form.addEventListener("input", (event) => {
-    if (event.target !== fields.destination) scheduleUpdate();
+    if (event.target !== fields.destination && event.target !== templatePicker) scheduleUpdate();
   });
   form.addEventListener("change", (event) => {
-    if (event.target !== fields.destination) {
+    if (event.target !== fields.destination && event.target !== templatePicker) {
       scheduleUpdate();
       return;
     }
     const url = new URL(window.location.href);
-    const folder = fields.destination.value.split("/").pop();
-    url.searchParams.set("kind", folder === "posts" ? "post" : folder);
+    const nextTemplate = event.target === templatePicker ? templatePicker.value : "";
+    if (nextTemplate) {
+      url.searchParams.set("template", nextTemplate);
+      url.searchParams.delete("kind");
+    } else {
+      const folder = fields.destination.value.split("/").pop();
+      url.searchParams.set("kind", folder === "posts" ? "post" : folder);
+      url.searchParams.delete("template");
+    }
+    // Keep the draft associated with its original route when retrying an interrupted save.
+    templatePicker.value = templateId;
+    fields.destination.value = destination;
+    if (localSaveFailed && !writeStorage(draftKey, JSON.stringify(draftData()))) {
+      message.textContent = "Local saving is unavailable. Download your Markdown or reset this draft before switching.";
+      return;
+    }
     window.location.assign(url);
   });
 
@@ -397,15 +426,13 @@
   resetButton.addEventListener("click", () => {
     if (!window.confirm("Reset this local draft?")) return;
     removeStorage(draftKey);
+    localSaveFailed = false;
     clearMatchingLegacy();
     window.clearTimeout(renderTimer);
     extraFrontMatter = [];
     form.reset();
     if (original) applyData(original);
-    else {
-      fields.destination.value = destination;
-      if (destination === "resources/posts") fields.type.value = "Note";
-    }
+    else applyDefaults();
     saveStatus.textContent = "Draft reset";
     message.textContent = "Local draft reset.";
     render();
