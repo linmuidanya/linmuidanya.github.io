@@ -1,8 +1,15 @@
-<ul class="academic-teaching">
-  {% for course in site.data.scholar.teaching %}
-  <li>
-    <strong>{{ course.title | escape }}</strong>
-    <span>{% if course.term %}{{ course.term | escape }} · {% endif %}{{ course.role | escape }}</span>
-  </li>
-  {% endfor %}
-</ul>
+<table class="teaching-table">
+  <caption>Teaching assistantships</caption>
+  <thead>
+    <tr><th scope="col">Year</th><th scope="col">Course name</th><th scope="col">Professor’s name</th></tr>
+  </thead>
+  <tbody>
+    {% for course in site.data.scholar.teaching %}
+    <tr>
+      <td>{{ course.term | default: "—" | escape }}</td>
+      <td>{{ course.title | escape }}</td>
+      <td>{{ course.professor | default: "—" | escape }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
