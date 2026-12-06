@@ -28,6 +28,7 @@
   find("review").hidden = false;
 
   function showOutcome(stage, commit) {
+    document.body.dataset.submitState = stage;
     find("authorization").replaceChildren();
     if (stage === "done") {
       status.textContent = "GitHub committed this file. The site will update after the Pages build.";
@@ -35,6 +36,7 @@
       link.href = `https://github.com/${repo}/commit/${commit}`;
       link.hidden = false;
     } else {
+      find("web-editor").open = true;
       status.textContent = stage === "conflict"
         ? "GitHub rejected this revision or filename. Check the latest file, then reopen the editor to reconcile your draft or choose a new filename."
         : "The result of the submission is unconfirmed. Check the file history on GitHub before preparing another submission. Your draft is available in the editor.";
@@ -64,6 +66,43 @@
     return btoa(binary);
   }
 
+  async function explainRejection(response) {
+    // GitHub's message helps distinguish permissions, rules and rate limits. Never display its raw text.
+    let reason = "";
+    try {
+      const error = await response.json();
+      if (typeof error.message === "string") reason = error.message.toLowerCase();
+    } catch { /* The status and response headers also work without a JSON body. */ }
+
+    const code = response.status;
+    let stage = "ready";
+    let message;
+    if (code === 401) {
+      message = "GitHub did not accept this token. Use a new, unexpired fine-grained token.";
+    } else if (code === 429 || (code === 403 && (reason.includes("rate limit") ||
+        response.headers.get("X-RateLimit-Remaining") === "0" || response.headers.has("Retry-After")))) {
+      message = "GitHub rate-limited this request. Wait before trying again.";
+    } else if (reason.includes("protected branch") || reason.includes("repository rule") ||
+        reason.includes("pull request") || reason.includes("gh006") || reason.includes("gh013")) {
+      message = "GitHub requires a different commit or branch workflow. Open the draft on GitHub to review its branch and pull request options.";
+    } else if (code === 403) {
+      message = "GitHub refused write access. Check that the token’s resource owner is linmuidanya, that it includes linmuidanya.github.io, and that its Contents permission is Read and write.";
+    } else if (code === 404) {
+      message = "GitHub could not access this repository or path. Check the selected repository on your token and the file path above.";
+    } else if (code === 409 || (code === 422 && draft.baseSha === null && /sha|already exists/.test(reason))) {
+      stage = "conflict";
+      message = draft.baseSha === null
+        ? "GitHub reported a conflict with this filename or branch. Check the file on GitHub before choosing a filename."
+        : "The file or branch changed. Compare your draft with the current file on GitHub before submitting again.";
+    } else {
+      message = "GitHub rejected the file submission. Check the filename and contents, or review the draft in GitHub’s editor.";
+    }
+
+    const requestId = response.headers.get("X-GitHub-Request-Id");
+    const reference = /^[a-f\d:]{5,80}$/i.test(requestId || "") ? ` · Request ${requestId}` : "";
+    return {stage, message: `${message} (HTTP ${code}${reference})`};
+  }
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (button.disabled || draft.stage !== "ready") return;
@@ -90,6 +129,7 @@
     }
     button.disabled = true;
     token.disabled = true;
+    document.body.dataset.submitState = "submitting";
     status.textContent = "Submitting to GitHub…";
     try {
       const request = fetch(api, {
@@ -102,19 +142,19 @@
       });
       token.value = "";
       const response = await request;
-      if ([401, 403, 429].includes(response.status)) {
-        draft = window.SiteSubmit.setStage(draft, "ready");
-        token.disabled = false;
-        button.disabled = false;
-        status.textContent = response.status === 429
-          ? "GitHub rate-limited the request. Wait before trying again."
-          : "GitHub denied the request. Check token expiration, repository access, Contents write permission, and main branch rules.";
-        token.focus();
-        return;
-      }
-      if ([404, 409, 422].includes(response.status)) {
-        draft = window.SiteSubmit.setStage(draft, "conflict");
-        showOutcome("conflict");
+      if ([400, 401, 403, 404, 409, 422, 429].includes(response.status)) {
+        const rejection = await explainRejection(response);
+        draft = window.SiteSubmit.setStage(draft, rejection.stage);
+        if (rejection.stage === "conflict") {
+          showOutcome("conflict");
+        } else {
+          document.body.dataset.submitState = "ready";
+          find("web-editor").open = true;
+          token.disabled = false;
+          button.disabled = false;
+          token.focus();
+        }
+        status.textContent = rejection.message;
         return;
       }
       if (response.status === 200 || response.status === 201) {

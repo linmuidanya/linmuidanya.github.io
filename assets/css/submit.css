@@ -18,3 +18,14 @@ button { border: 0; border-radius: .3rem; background: #164bb6; color: #fff; padd
 button:disabled { opacity: .65; cursor: wait; }
 :focus-visible { outline: 3px solid #2463d4; outline-offset: 3px; }
 #status:empty { display: none; }
+.token-settings { margin-block: .25rem .75rem; padding-left: 1.4rem; }
+#web-editor { margin-top: 1.5rem; border-top: 1px solid #d4dce6; padding-block: 1rem; }
+#web-editor summary { font-weight: 650; cursor: pointer; }
+#web-editor p { max-width: 62ch; }
+.web-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.15rem; }
+.web-actions button { background: #ecf0f5; color: #263750; }
+#web-manual-copy { margin-top: 1rem; }
+#web-manual-copy textarea { width: 100%; padding: .6rem; font: .9rem monospace; }
+#web-copy-status:empty, .web-uncertain, .web-conflict,
+body[data-submit-state="submitting"] #web-editor, body[data-submit-state="done"] #web-editor { display: none; }
+body[data-submit-state="attempted"] .web-uncertain, body[data-submit-state="conflict"] .web-conflict { display: block; }

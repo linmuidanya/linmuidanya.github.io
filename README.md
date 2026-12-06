@@ -46,6 +46,8 @@ GitHub Pages rebuilds automatically when a commit reaches `main`. The Actions wo
 
 Drafts are saved in the browser. Typing, previewing, closing the editor and opening **Review submission** leave GitHub untouched. On the final screen, check the source file and authorize **Submit to GitHub** with a fine-grained personal access token limited to this repository with **Contents → Read and write**. The site sends the token directly to GitHub for that submission and never saves it. A successful commit triggers the Pages build. If a file changed after the draft started, compare the newer version and reapply the edit before submitting again. [GitHub token settings](https://github.com/settings/personal-access-tokens)
 
+You can also use your normal GitHub sign-in. On the review screen, copy the Markdown, open the linked GitHub editor, paste your draft, and choose **Commit changes**. If the site reports an unconfirmed submission, check the linked file history first.
+
 ## Post metadata
 
 The archive reads these optional front-matter fields:
