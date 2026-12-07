@@ -6,15 +6,18 @@ layout: default
 <article class="shell article{% unless has_outline %} article-reading{% endunless %}">
   <header class="article-header">
     <a class="back-link" href="{{ '/notes/' | relative_url }}"><span aria-hidden="true">←</span> All writing</a>
-    <p class="eyebrow">{{ page.type | default: "Note" }}</p>
+    <p class="eyebrow">{{ page.type | default: "Note" | escape }}</p>
     <h1>{{ page.title | escape }}</h1>
-    {% include academic-post-meta.html post=page %}
-    {% if page.description %}<p class="article-dek">{{ page.description }}</p>{% endif %}
+    {% include academic-post-meta.html post=page detail=true %}
+    {% assign byline = page.authors | join: ', ' | strip %}
+    {% if byline != empty %}<p class="math-blog-meta">By {{ byline | escape }}</p>{% endif %}
+    {% if page.source_url %}<p class="math-blog-meta"><a href="{{ page.source_url | escape }}">Source</a></p>{% endif %}
+    {% if page.description %}<p class="article-dek">{{ page.description | escape }}</p>{% endif %}
     <div class="article-meta-strip">
-      <span>Created {{ page.created_at | default: page.date | date: "%d %B %Y" }}</span>
-      {% if page.updated_at and page.updated_at != page.created_at %}<span>Updated {{ page.updated_at | date: "%d %B %Y" }}</span>{% endif %}
-      {% if page.reading_time %}<span>{{ page.reading_time }}</span>{% endif %}
-      {% if page.tags %}<span class="tag-list article-tags" aria-label="Tags">{% for tag in page.tags %}<a class="tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>{% endfor %}</span>{% endif %}
+      <span>Event date {% include event-time.html post=page %}</span>
+      <span>Last modified <time datetime="{{ page.modified_datetime | escape }}">{{ page.modified_label | escape }}</time></span>
+      {% if page.reading_time %}<span>{{ page.reading_time | escape }}</span>{% endif %}
+      {% if page.tags %}<span class="tag-list article-tags" aria-label="Tags">{% for tag in page.tags %}<a class="tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}</span>{% endif %}
     </div>
   </header>
   <div class="article-layout">

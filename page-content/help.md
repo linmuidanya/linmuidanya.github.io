@@ -4,45 +4,62 @@ To change a published item, open it and choose **Edit page**. To start a post, c
 
 ## Edit the title and metadata
 
-On an existing post, the lines between the first two `---` markers are its YAML *front matter*. Choose **Edit title** to select the current title. Change `description` to update the archive summary. Write the article below the second marker. Here is a complete example.
+On a published post, choose **Edit page** and open **Post details**. For a new post, choose [Create new item](/write/) and open **Item options**. Fill in the details you know. In an existing post you can also edit the YAML *front matter* between the two `---` lines. Both methods change the same Markdown file. The article begins below the second line.
+
+## Choose the dates
+
+| Field | What to enter | How the site uses it |
+| --- | --- | --- |
+| `event_time` | The day the talk took place, the paper was submitted, or the note belongs to. Add a clock time if it matters. | Places the post in chronological order. About and Blog & notes show the newest events first. |
+| `date_label` | Optional wording such as `19–20 July 2026` for a two-day talk. | Displays that wording for readers. The post keeps its chronological position from `event_time`. |
+| `modified_time` | An optional date and time for the post’s last substantive revision. | Sets the displayed modification date. Leave it empty to use the file’s latest Git revision automatically. |
+| `term` | An academic semester such as `2026 Fall`. | Labels the teaching appointment and places it within that semester when an exact event date is unavailable. |
+
+For the ZJU talk, these two lines put the record under July 19 while displaying the full two-day range:
+
+```yaml
+event_time: "2026-07-19"
+date_label: "19–20 July 2026"
+```
+
+The date picker accepts a day on its own. For a timed event, use the clock picker or write a quoted timestamp such as `"2026-07-19T09:30:00+08:00"`. The site uses Shanghai time (UTC+8). For a note revised in December about a talk given in July, edit `modified_time` to record the revision and keep `event_time` in July.
+
+Older posts can use `event_date` for the event and `updated_at` for the revision. With no event date or recognized semester, the site uses the post’s original publication date. Editing the event date preserves the published URL and its comment thread.
+
+## Post metadata reference
+
+| Field | What readers see or what it controls |
+| --- | --- |
+| `title` | The heading and link text. In the writer, type inline math such as `Matchings in $G \cup H$`. In YAML, single quotes preserve LaTeX backslashes. |
+| `description` | A short summary under the post title and in listings. |
+| `type` | A label such as `Preprint`, `Talk`, or `Teaching assistantship`. Use `tags` to choose which indexes list the post. |
+| `tags` | Topics and sections. `preprint` or `publication` adds a paper to Publications, `talk` or `lecture` adds a talk to Talks & lectures, `teaching` adds a course to Teaching, and `library` adds an item to the Library. You can also add your own topics. |
+| `authors` | Names in byline order. Separate names with semicolons in the form or use a list in YAML. |
+| `source_url` | A link to a paper, slides, or other primary source. Use a full `https://` or `http://` address. Additional links can go in the body. |
+| `venue` | The conference, school, or institution where the event took place. |
+| `series`, `series_order` | Group posts under [Collections](/collections/). Use the same series name and a part number such as `1` or `2` for reading order. |
+| `reading_time` | A reading estimate such as `8 min`. In raw YAML, `reading_time: null` hides the estimate. |
+| `comments` | Uses the site’s comment setting by default. Set `comments: false` to close comments on one post. |
+| Filename and `permalink` | The filename identifies the source in GitHub. An optional `permalink` sets the public path. Keep both stable once a post has links or comments. |
+
+Here’s how a preprint can put its title, authors, arXiv link, and submission date in one file:
 
 ```markdown
 ---
-title: "Matchings: a worked example"
-description: A short proof using an alternating path.
-tags: [research, graph-theory]
-series: Graph theory notes
-series_order: 1
+title: 'Exact Anti-Ramsey Numbers $ k P_4 \cup t P_2 $ via Matchings'
+type: Preprint
+tags: [preprint, graph-theory]
+authors: ["Ali Ghalavand", "Duo-Lei Wang"]
+source_url: "https://arxiv.org/abs/2612.03588"
+event_time: "2026-12-02"
 ---
 
-## The claim
-
-Let $M$ be a matching in a graph $G$.
+Write the abstract or a note for readers here.
 ```
-
-Quote a title that contains a colon followed by a space. Tags can include your own topics. The tags `preprint` or `publication` list a post under [Publications & preprints](/publications/), and `library` lists it in the [Library](/resources/). Posts with the same `series` appear together in [Collections](/collections/), ordered by the number in `series_order`. Omit both series fields for a standalone post.
-
-The optional `type: Preprint` displays “Preprint” above the article title. Add `reading_time: 8 min` to show a reading estimate. Set `comments: false` to close comments on one post. In the **Create new item** title box, type the formula between dollar signs, as in `Matchings in $G \cup H$`. In **Edit page**, use single quotes around the YAML title to keep backslashes literal. For example:
-
-```yaml
-title: 'Exact Anti-Ramsey Numbers for $kP_4 \cup tP_2$ via Matchings'
-```
-
-Keep the filename and any existing `permalink` when editing a published post. Its links, feed entry, and comment thread use that address. For [About](/), edit the headings and paragraphs directly.
 
 ## Add a talk or teaching record
 
-In [Create new item](/write/), enter the title and body, then select `talk` or `lecture` for a presentation, or `teaching` for a course. For example, a teaching assistantship can use **MAT3280 · Probability Theory** as its title, `teaching` as its tag, and a sentence about the tutorials in its body. Enter the semester, such as **2026 Spring**, under **Item options → Academic term** to display it in the teaching list. The suggested filename includes the term so you can reuse the course title for another offering.
-
-For a talk, put the abstract and materials links in the body. To show the event details in its heading, open **Edit page** on the published talk and add the venue and date inside its existing YAML header. The [ZJU Lean talk](/talks/lean-algorithm-verification-zju-2026/) uses these fields.
-
-```yaml
-venue: "AI4Math Summer School, Zhejiang University"
-date_label: "19–20 July 2026"
-event_date: "2026-07-19"
-```
-
-Talks appear under [Talks & lectures](/talks/) and on the [CV](/cv/). Courses also appear in [Teaching](/teaching/). Choose the title in any of these lists and use **Edit page** to update that record wherever it appears.
+For a talk, select `talk` or `lecture`, enter the venue and event date, and put the abstract and materials in the body. For a course, select `teaching` and enter a semester. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/), [Talks & lectures](/talks/), and the [CV](/cv/). The suggested filename includes the term so another course offering can have its own page.
 
 ## Link to a page or file
 

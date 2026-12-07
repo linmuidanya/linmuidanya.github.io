@@ -1,0 +1,6 @@
+{%- assign item = include.post -%}
+{%- if item.event_datetime -%}
+<time class="event-time" datetime="{{ item.event_datetime | escape }}">{{ item.event_label | escape }}</time>
+{%- else -%}
+<span class="event-time">{{ item.event_label | escape }}</span>
+{%- endif -%}

@@ -22,7 +22,8 @@ academic_tags:
     <div class="academic-records academic-listing">{{ listing_html }}</div>
     {% assign listing_text = site.data.page_text[page.post_category].source | strip %}
     {% assign index_tags = layout.academic_tags[page.post_category] %}
-    {% capture related_posts %}{% for post in site.posts %}
+    {% assign event_posts = site.posts | sort: 'event_sort_key' %}
+    {% capture related_posts %}{% for post in event_posts %}
       {% capture listed_link %}href="{{ post.url | relative_url | escape }}"{% endcapture %}
       {% if listing_html contains listed_link %}{% continue %}{% endif %}
       {% assign labels = post.tags | concat: post.categories %}

@@ -20,6 +20,7 @@
       <details><summary>Current published Markdown</summary><pre data-current-source></pre></details>
       <button type="button" class="content-edit-button" data-accept-base>Use my draft with this version</button>
     </div>
+    {% if page.collection == 'posts' %}{% include post-edit-details.html %}{% endif %}
     {% include writing-tools.html key="page" %}
     <div class="inline-columns">
       <div class="inline-source-column">

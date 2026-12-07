@@ -52,15 +52,17 @@ Choose **Review submission** to check the exact file and its contents. With the 
 
 ## Post metadata
 
-The archive reads these optional front-matter fields:
+Each post is one Markdown file. The front matter below gives a talk a title, a chronological position and a date range for readers.
 
 ```yaml
 ---
-title: The title shown on the card and article page
-description: A one-sentence summary for the archive
-type: Essay
-reading_time: 8 min
-tags: [lean, mathematics]
+title: 'A Lean proof of a matching bound'
+description: Notes and slides from the talk.
+type: Talk
+tags: [talk, lean]
+event_time: "2026-07-19"
+date_label: "19–20 July 2026"
+venue: Zhejiang University
 ---
 ```
 
@@ -75,7 +77,9 @@ All post tags appear in the tag index and as filters in Blog & notes. Some also 
 
 For example, `tags: [research, library]` makes a research post discoverable in the Library at its original post URL. It can also carry a topic tag such as `lean`. If `type` or `reading_time` is omitted, the template uses `Note` and `5 min`.
 
-Post creation time, latest modification time, and revision history come from Git automatically. You do not need to put a date in the filename.
+Post lists sort by `event_time`. It accepts a calendar day or a timestamp such as `"2026-07-19T09:30:00+08:00"`. For a course with only a known semester, use `term: "2026 Spring"`. A post without an event date or recognized semester falls back to its original publication date. Use `date_label` to display a range or other wording. Changing it leaves the sort order intact.
+
+Set `modified_time` to show when you last revised the content, or leave it empty to use the latest Git change. Git history supplies the original publication date for ordinary posts. You can change the event and modification dates without renaming the file or moving its public URL. The [metadata reference](https://linmuidanya.github.io/help/#post-metadata-reference) also covers authors, source links, summaries, series, reading time, comments and permalinks.
 
 The current course website checkout is intentionally separate from this folder.
 
@@ -91,7 +95,7 @@ Use `$x^2$` for inline mathematics and `$$…$$` for a displayed equation. **Mar
 
 ### Talks, lectures and teaching
 
-Talks, lectures and courses are Markdown posts in `resources/posts/`. In the writer, enter a title and body and select `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** in **Item options → Academic term** adds a course to `/teaching/`, `/talks/` and `/cv/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Optional talk metadata includes `venue`, `date_label` for the displayed date, and an ISO `event_date` for chronological ordering.
+Talks, lectures and courses are Markdown posts in `resources/posts/`. In the writer, enter a title and body and select `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** in the academic term field adds a course to `/teaching/`, `/talks/` and `/cv/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `event_time` for the first day of the talk, `date_label` for a range, and `venue` for its location.
 
 ### Comments
 

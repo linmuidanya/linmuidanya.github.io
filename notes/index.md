@@ -22,15 +22,16 @@ permalink: /notes/
     {% for group in tag_groups %}{% assign tag = group[0] %}<button class="filter-button" type="button" data-filter="{{ tag | slugify }}" aria-pressed="false">{{ tag | escape }}</button>{% endfor %}
   </div>
   <div class="archive-entries">
-  {% for post in site.posts %}
+  {% assign event_posts = site.posts | sort: 'event_sort_key' %}
+  {% for post in event_posts %}
     {% capture tag_values %}{% for tag in post.tags %}{{ tag | slugify }} {% endfor %}{% endcapture %}
     <article class="math-blog-entry" data-post-card data-tags="{{ tag_values | strip }}">
-      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time>
+      {% include event-time.html post=post %}
       <div>
         <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
         <p>{{ post.description | default: post.excerpt | strip_html | truncate: 160 | escape }}</p>
         <div class="entry-links">
-          <span>{{ post.type | default: "Note" | escape }}{% if post.term %} · {{ post.term | escape }}{% endif %}</span>
+          <span>{{ post.type | default: "Note" | escape }}{% if post.term and post.term != post.event_label %} · {{ post.term | escape }}{% endif %}</span>
           {% for tag in post.tags %}<a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}
           {% include comments.html post=post link=true %}
         </div>

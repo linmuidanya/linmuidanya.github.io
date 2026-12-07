@@ -1,0 +1,17 @@
+<fieldset class="post-time-fields editor-wide" data-post-time-fields data-post-field>
+  <legend>Dates and times</legend>
+  <p class="inline-edit-help">The event date orders the item in lists. Its default comes from the recorded event date, academic term, or first commit. The modified date shows the latest update and defaults to the latest commit. Clocks use Shanghai time. Leave a clock empty to show only the date. <a href="{{ '/help/#choose-the-dates' | relative_url }}">Writing help</a></p>
+  <div class="editor-meta-grid">
+    {% assign timestamps = 'event_time,modified_time' | split: ',' %}
+    {% for key in timestamps %}
+      {% if key == 'event_time' %}{% assign caption = 'Event' %}{% else %}{% assign caption = 'Modified' %}{% endif %}
+      <label><span>{{ caption }} date</span><input type="date" data-date-for="{{ key }}" aria-describedby="{{ include.key }}-{{ key }}-help"></label>
+      <label><span>{{ caption }} time (optional)</span><input type="time" step="any" data-clock-for="{{ key }}" aria-describedby="{{ include.key }}-{{ key }}-help"></label>
+      <div class="editor-wide" data-time-note="{{ key }}" hidden>
+        <small id="{{ include.key }}-{{ key }}-help" data-time-hint="{{ key }}"></small>
+        <button class="text-button" type="button" data-clear-time="{{ key }}">Clear {{ caption | downcase }} date and time</button>
+      </div>
+    {% endfor %}
+    <label class="editor-wide"><span>Event date label (optional)</span><input type="text" data-date-label placeholder="19–20 July 2026"><small>Shown in place of the event date. The event date still determines the order.</small></label>
+  </div>
+</fieldset>

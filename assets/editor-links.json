@@ -2,7 +2,7 @@
 layout: null
 ---
 {
-  "Writing": [{% for entry in site.posts %}{% capture label %}{{ entry.title }}{% if entry.term %} · {{ entry.term }}{% endif %}{% endcapture %}
+  {% assign event_posts = site.posts | sort: 'event_sort_key' %}"Writing": [{% for entry in event_posts %}{% capture label %}{{ entry.title }}{% if entry.term %} · {{ entry.term }}{% endif %}{% endcapture %}
     {"title": {{ label | jsonify }}, "url": {{ entry.url | relative_url | jsonify }}}{% unless forloop.last %},{% endunless %}
   {% endfor %}],
   "Library files": [{% for entry in site.resource_previews %}{% assign target = entry.file_path %}{% if entry.kind == 'markdown' %}{% assign target = entry.url %}{% endif %}

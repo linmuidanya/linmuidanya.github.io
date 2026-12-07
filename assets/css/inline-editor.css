@@ -9,6 +9,15 @@
 .inline-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-block: 1rem; }
 .inline-field-label, .inline-preview-column h3 { margin: 0 0 .4rem; font: 650 .94rem/1.5 var(--sans); }
 .inline-edit-help { margin: .3rem 0 .6rem; font-size: .86rem; color: var(--ink-soft); }
+.inline-post-details { margin: .8rem 0; }
+.inline-post-details summary { cursor: pointer; color: var(--link); font-weight: 650; }
+.inline-post-details > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.inline-post-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .7rem 1rem; }
+.inline-post-fields label { display: flex; flex-direction: column; gap: .25rem; min-width: 0; font-size: .85rem; }
+.inline-post-fields input, .inline-post-fields select, .inline-post-fields textarea { width: 100%; margin-top: auto; padding: .45rem; font: inherit; }
+.inline-post-fields input[readonly] { color: var(--ink-soft); }
+.inline-post-wide { grid-column: 1 / -1; }
+.inline-post-details [role=status]:empty { display: none; }
 .inline-source-column textarea, .inline-preview { display: block; width: 100%; min-height: 14rem; max-height: 32rem; overflow: auto; border: 1px solid var(--line); border-radius: .25rem; padding: .8rem; }
 .inline-source-column textarea { resize: vertical; font: .91rem/1.5 var(--mono); color: var(--ink); }
 .inline-preview { overflow-wrap: anywhere; }

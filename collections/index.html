@@ -12,7 +12,7 @@ permalink: /collections/
   {% for group in grouped_posts %}{% if group.name != '' %}
   <section class="math-blog-section">
     <h2>{{ group.name | escape }}</h2>
-    {% assign series_posts = group.items | sort: 'series_order' %}
+    {% assign series_posts = group.items | sort: 'series_sort_key' %}
     <ol>{% for post in series_posts %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ol>
   </section>{% endif %}{% endfor %}
   <section class="math-blog-section">

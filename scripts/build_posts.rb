@@ -9,13 +9,15 @@ require "fileutils"
 require "open3"
 require "pathname"
 require "time"
+require "uri"
 require_relative "editor_source"
 require_relative "post_source"
+require_relative "post_times"
 
 ROOT = Pathname.new(__dir__).parent
 SOURCE_DIR = ROOT.join("resources", "posts")
 POSTS_DIR = ROOT.join("_posts")
-TERM_MONTH = { "winter" => "01", "spring" => "03", "summer" => "06", "fall" => "09", "autumn" => "09" }.freeze
+SITE_ZONE = YAML.safe_load_file(ROOT.join("_config.yml")).fetch("timezone", "UTC")
 
 def git_history(path)
   relative = path.relative_path_from(ROOT).to_s
@@ -44,17 +46,14 @@ def timestamp(value, fallback)
   Time.parse(value.to_s).iso8601
 end
 
-def academic_date(metadata, created_at)
-  return Date.iso8601(metadata["event_date"].to_s).iso8601 if metadata["event_date"]
-
-  words = metadata["term"].to_s.downcase.split(/[\s-]+/).sort
-  year, season = words
-  if words.size == 2 && year.match?(/\A\d{4}\z/) && TERM_MONTH.key?(season)
-    return "#{year}-#{TERM_MONTH[season]}-01"
-  end
-  created_at[0, 10]
-rescue Date::Error
-  created_at[0, 10]
+def public_source_url(value)
+  return unless value.is_a?(String)
+  text = value.strip
+  return unless text.match?(%r{\Ahttps?://}i) && !text.match?(/[\\\x00-\x20\x7f]/)
+  url = URI.parse(URI::DEFAULT_PARSER.escape(text, /[^\x00-\x7f]/))
+  url.to_s if url.is_a?(URI::HTTP) && !url.host.to_s.empty? && !url.userinfo && url.port.between?(0, 65_535)
+rescue URI::Error, ArgumentError
+  nil
 end
 
 FileUtils.rm_rf(POSTS_DIR)
@@ -78,7 +77,8 @@ sources.each do |source_name|
   metadata["created_at"] = created_at
   metadata["updated_at"] = updated_at
   metadata["source_path"] = source.relative_path_from(ROOT).to_s
-  metadata["academic_sort_key"] = "#{academic_date(metadata, created_at)}/#{source.basename}"
+  PostTimes.apply!(metadata, metadata["source_path"], created_at, updated_at, SITE_ZONE)
+  metadata["source_url"] = public_source_url(metadata["source_url"]) if metadata.key?("source_url")
   bytes = source.binread
   metadata["editor_content"] = Base64.strict_encode64(bytes)
   metadata["editor_base_sha"] = EditorSource.blob_sha(bytes)

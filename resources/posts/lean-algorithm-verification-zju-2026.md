@@ -5,7 +5,7 @@ type: Talk
 tags: [talk, lecture, lean]
 venue: AI4Math Summer School, Zhejiang University
 date_label: 19–20 July 2026
-event_date: 2026-07-19
+event_time: "2026-07-19"
 reading_time: null
 ---
 

@@ -14,7 +14,8 @@
     <button class="manager-review" type="button" data-review disabled>Review deletion</button>
   </div>
   <ul id="published-items" class="manager-items" aria-label="Published posts and library files">
-    {% for post in site.posts %}
+    {% assign event_posts = site.posts | sort: 'event_sort_key' %}
+    {% for post in event_posts %}
       {% include published-content-row.html item=post file=post.source_path kind="Blog post" %}
     {% endfor %}
     {% for resource in site.resource_previews %}

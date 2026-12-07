@@ -40,7 +40,8 @@ permalink: /resources/
   {% endif %}
 
   <div class="resource-grid resource-grid-all" aria-label="All resources">
-    {% for post in site.posts %}
+    {% assign event_posts = site.posts | sort: 'event_sort_key' %}
+    {% for post in event_posts %}
       {% for tag in post.tags %}
         {% assign normalized_tag = tag | strip | downcase %}
         {% if normalized_tag == 'library' %}

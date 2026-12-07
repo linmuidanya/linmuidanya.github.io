@@ -18,13 +18,21 @@
   const tagGroup = form.querySelector("[data-suggested-tags]");
   const recovery = form.querySelector("[data-draft-recovery]");
   const conflict = form.querySelector("[data-editor-conflict]");
+  const timeKeys = ["event_time", "modified_time", "date_label", "event_date"];
+  let timeValues = {};
+  const timeControls = window.PostTimes.bind(form.querySelector("[data-post-time-fields]"), (name, value) => {
+    timeValues[name] = value;
+    scheduleUpdate();
+  });
+  const detailFields = ["authors", "venue", "reading_time", "source_url", "permalink"];
   const fields = Object.fromEntries(
-    ["destination", "filename", "title", "description", "type", "tags", "category", "term", "series", "series_order", "comments", "body"].map((name) => [
+    ["destination", "filename", "title", "description", "type", "tags", ...detailFields, "category", "term", "series", "series_order", "comments", "body"].map((name) => [
       name,
       form.elements.namedItem(name),
     ])
   );
   const repository = editor.dataset.repository;
+  const usedPaths = new Set(JSON.parse(editor.dataset.usedPaths));
   const params = new URLSearchParams(window.location.search);
   const requestedPath = params.get("path") || "";
   const templates = JSON.parse(editor.dataset.templates);
@@ -98,7 +106,7 @@
     const blob = new Blob([`blob ${bytes.length}\0`, bytes]);
     const digest = await crypto.subtle.digest("SHA-1", await blob.arrayBuffer());
     const sha = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    return { source: new TextDecoder().decode(bytes), sha };
+    return { source: new TextDecoder("utf-8", {ignoreBOM: true}).decode(bytes), sha };
   };
 
   const unquote = (value) => {
@@ -114,11 +122,7 @@
     return trimmed;
   };
 
-  const splitTags = (value) => (value.match(/(?:^|,)\s*("(?:\\.|[^"\\])*"|'(?:''|[^'])*'(?=\s*(?:,|$))|[^,]*)/gu) || [])
-    .map((tag) => unquote(tag.replace(/^,/, ""))).filter(Boolean);
-  const displayTags = (tags) => tags.map((tag) => /[,"']/.test(tag) ? JSON.stringify(tag) : tag).join(", ");
-  const normalizeTag = (tag) => tag.trim().toLowerCase().normalize("NFC");
-  const tagValues = (value) => [...new Set(splitTags(value).map(normalizeTag).filter(Boolean))];
+  const {splitTags, displayTags, normalizeTag, tagValues} = window.PostFields;
   const syncTagButtons = () => {
     const active = new Set(tagValues(fields.tags.value));
     for (const button of tagGroup.querySelectorAll("[data-tag]")) {
@@ -126,12 +130,12 @@
     }
   };
 
-  const metadataFields = ["title", "description", "type", "tags", "category", "term", "series", "series_order", "comments"];
+  const metadataFields = ["title", "description", "type", "tags", ...detailFields, "category", "term", "series", "series_order", "comments"];
   const yamlField = /^(["']?)([a-zA-Z_][\w-]*)\1[ \t]*:[ \t]*(.*)$/;
-  const parseMarkdown = (source, editableFields = metadataFields) => {
+  const parseMarkdown = (source, editableFields = [...metadataFields, ...timeKeys]) => {
     const lineEnding = source.includes("\r\n") ? "\r\n" : "\n";
     source = source.replace(/\r\n/g, "\n");
-    const match = source.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)([\s\S]*)$/);
+    const match = source.match(/^\uFEFF?---\s*\n([\s\S]*?)\n---\s*(?:\n|$)([\s\S]*)$/);
     if (!match) return { body: source, lineEnding };
 
     const metadata = {};
@@ -155,7 +159,24 @@
       const sequence = tags.lines.slice(1).map((line) => /^\s*-\s+(.+)/.exec(line)?.[1]).filter(Boolean);
       tags.value = displayTags(sequence.length ? sequence.map(unquote) : splitTags(tags.value.replace(/^\[|\]$/g, "")));
     }
-    for (const [name, field] of Object.entries(sourceFields)) metadata[name] = field.value;
+    // Read semantic values for controls while retaining the author's original YAML lines.
+    let parsed;
+    try {
+      parsed = window.PostSourceFields.load(match[1]);
+    } catch (_) { /* Keep the original field text if the YAML cannot be interpreted. */ }
+    for (const [name, field] of Object.entries(sourceFields)) {
+      const value = parsed?.[name];
+      if (name === "authors" && Array.isArray(value)) {
+        field.value = value.filter(author => typeof author === "string").map(author => author.replace(/\s*\n\s*/g, " ").trim()).join("; ");
+      } else if (name === "tags" && Array.isArray(value)) {
+        field.value = displayTags(value.map(String));
+      } else if (value === null) {
+        field.value = "";
+      } else if (value !== undefined && typeof value !== "object" && name !== "tags") {
+        field.value = String(value).replace(/\s*\n\s*/g, " ").trim();
+      }
+      metadata[name] = field.value;
+    }
     return { ...metadata, extraFrontMatter: passthrough, sourceFields, lineEnding, body: match[2].replace(/^\n+/, "") };
   };
 
@@ -177,9 +198,52 @@
   };
   const destinationPath = () => `${fields.destination.value}/${fileName()}`;
   const quoteYaml = (value) => JSON.stringify(value.trim());
+  const authorNames = () => fields.authors.value.split(";").map(author => author.trim()).filter(Boolean);
 
-  const completeMarkdown = () => {
+  function validateDetails() {
+    const isPost = fields.destination.value === "resources/posts";
+    const url = fields.source_url.value.trim();
+    fields.source_url.setCustomValidity(isPost && url && !window.PostTimes.safeLink(url) ? "Enter a full http:// or https:// address." : "");
+    const path = fields.permalink.value.trim();
+    let error = "";
+    if (isPost && !requestedPath && path) {
+      if (!/^\/(?:[\p{L}\p{N}][\p{L}\p{M}\p{N}_-]*\/)+$/u.test(path)) {
+        error = "Use a site path with a leading and trailing slash, such as /talks/example/.";
+      } else if (usedPaths.has(path) || /^\/(?:assets|resources|page-content|publisher)(?:\/|$)/i.test(path)) {
+        error = "That address is already in use or reserved. Choose another permalink.";
+      }
+    }
+    fields.permalink.setCustomValidity(error);
+  }
+
+  function editOriginalPost() {
+    let source = original.source;
+    for (const name of [...metadataFields, ...timeKeys]) {
+      if (name === "permalink" || name === "event_date") continue;
+      const input = timeKeys.includes(name) ? timeValues[name] || "" : fields[name].value;
+      if (input === (original[name] ?? "")) continue;
+      // Older drafts can show a scalar's original spelling or inline comment in a control.
+      const saved = sourceFields[name], fetched = original.sourceFields?.[name];
+      if (saved && fetched && input === saved.value && saved.lines.join("\n") === fetched.lines.join("\n")) continue;
+      let value = input.trim() || null;
+      if (name === "authors") value = authorNames().length ? authorNames() : null;
+      if (name === "tags") value = tagValues(input);
+      if (name === "comments" && value !== null) value = value === "true";
+      if (name === "series_order" && value !== null) value = Number(value);
+      source = window.PostSourceFields.update(source, name, value);
+    }
+    if (fields.body.value !== original.body) {
+      const header = /^\uFEFF?---[^\S\r\n]*\r?\n[\s\S]*?^---[^\S\r\n]*(?:\r?\n|$)(?:[ \t]*\r?\n)*/m.exec(source);
+      if (!header || header.index !== 0) throw new Error("Open Edit page on the post to edit its Markdown.");
+      source = header[0] + (header[0].endsWith("\n") ? "" : original.lineEnding) + fields.body.value.replace(/\n/g, original.lineEnding);
+    }
+    return source;
+  }
+
+  const completeMarkdown = (useOriginal = true) => {
+    if (useOriginal && original && folder === "resources/posts") return editOriginalPost();
     const tags = tagValues(fields.tags.value).map(quoteYaml).join(", ");
+    const authors = authorNames();
     const includeField = (name, output) => {
       const saved = sourceFields[name];
       return saved && saved.value === fields[name].value ? saved.lines : output;
@@ -190,12 +254,22 @@
       ...includeField("description", [`description: ${quoteYaml(fields.description.value)}`]),
       ...includeField("type", [`type: ${quoteYaml(fields.type.value)}`]),
       ...includeField("tags", [`tags: [${tags}]`]),
+      ...includeField("authors", authors.length ? [`authors: ${JSON.stringify(authors)}`] : []),
+      ...includeField("venue", fields.venue.value.trim() ? [`venue: ${quoteYaml(fields.venue.value)}`] : []),
+      ...includeField("reading_time", fields.reading_time.value.trim() ? [`reading_time: ${quoteYaml(fields.reading_time.value)}`] : []),
+      ...includeField("source_url", fields.source_url.value.trim() ? [`source_url: ${quoteYaml(fields.source_url.value)}`] : []),
+      ...(requestedPath ? sourceFields.permalink?.lines || [] : includeField("permalink", fields.permalink.value.trim() ? [`permalink: ${quoteYaml(fields.permalink.value)}`] : [])),
       ...includeField("category", fields.category.value ? [`category: ${quoteYaml(fields.category.value)}`] : []),
       ...includeField("term", fields.term.value.trim() ? [`term: ${quoteYaml(fields.term.value)}`] : []),
       ...includeField("series", fields.series.value.trim() ? [`series: ${quoteYaml(fields.series.value)}`] : []),
       ...includeField("series_order", fields.series.value && /^[1-9][0-9]*$/.test(fields.series_order.value)
         ? [`series_order: ${fields.series_order.value}`] : []),
       ...includeField("comments", ["true", "false"].includes(fields.comments.value) ? [`comments: ${fields.comments.value}`] : []),
+      ...timeKeys.flatMap(name => {
+        const value = timeValues[name] || "";
+        if (sourceFields[name]?.value === value) return sourceFields[name].lines;
+        return value ? [`${name}: ${quoteYaml(value)}`] : [];
+      }),
       ...extraFrontMatter,
       "---",
       "",
@@ -242,6 +316,7 @@
       label.hidden = fields.destination.value !== "resources/posts";
     });
     syncTagButtons();
+    timeControls.set({...timeValues, term: fields.term.value});
     pathLabel.textContent = requestedPath || destinationPath();
     if (!window.SiteMarkdown) {
       preview.textContent = "The preview could not load. You can still edit and download your Markdown.";
@@ -257,9 +332,33 @@
     const term = document.createElement("p");
     term.className = "math-blog-meta";
     term.textContent = fields.term.value.trim();
+    const eventLabel = timeValues.date_label?.trim() || window.PostTimes.format(timeValues.event_time || timeValues.event_date);
+    const modifiedLabel = window.PostTimes.format(timeValues.modified_time);
+    const byline = authorNames().join(", ");
     const layout = (body) => {
       previewHeader.replaceChildren(type, title);
+      for (const text of [byline && "By " + byline, fields.venue.value, fields.reading_time.value]) {
+        if (!text.trim()) continue;
+        const detail = document.createElement("p");
+        detail.className = "math-blog-meta";
+        detail.textContent = text;
+        previewHeader.append(detail);
+      }
+      const url = fields.source_url.value.trim() && window.PostTimes.safeLink(fields.source_url.value);
+      if (url) {
+        const link = document.createElement("a");
+        link.textContent = "Source";
+        link.href = url;
+        previewHeader.append(link);
+      }
       if (term.textContent) previewHeader.append(term);
+      for (const label of [eventLabel, modifiedLabel && "Modified " + modifiedLabel]) {
+        if (!label) continue;
+        const date = document.createElement("p");
+        date.className = "math-blog-meta";
+        date.textContent = label;
+        previewHeader.append(date);
+      }
       if (description.textContent) previewHeader.append(description);
       previewHeader.classList.toggle("site-tex", /[$\\]/.test(previewHeader.textContent));
       previewContent.replaceChildren(body);
@@ -281,12 +380,15 @@
     lineEnding,
     extraFrontMatter,
     sourceFields,
+    ...timeValues,
+    pendingTimes: timeControls.pending(),
     destination: fields.destination.value,
     filename: fields.filename.value,
     title: fields.title.value,
     description: fields.description.value,
     type: fields.type.value,
     tags: fields.tags.value,
+    ...Object.fromEntries(detailFields.map(name => [name, fields[name].value])),
     category: fields.category.value,
     term: fields.term.value,
     series: fields.series.value,
@@ -299,13 +401,14 @@
     lineEnding = data.lineEnding === "\r\n" ? "\r\n" : "\n";
     extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
     sourceFields = data.sourceFields || {};
-    if (data.term === undefined) {
-      // The old parser kept a quoted term with the preceding field or with unknown YAML.
+    // Earlier writers kept newer metadata inside an adjacent YAML field or in extraFrontMatter.
+    const missing = [...metadataFields, ...timeKeys].filter(name => data[name] === undefined);
+    if (missing.length) {
       const oldLines = Object.values(sourceFields).flatMap(field => field.lines || []).concat(extraFrontMatter);
-      if (oldLines.some(line => yamlField.exec(line)?.[2] === "term")) {
+      if (oldLines.some(line => missing.includes(yamlField.exec(line)?.[2]))) {
         const header = ["---", ...oldLines, "---", ""].join("\n");
-        const recovered = parseMarkdown(header, [...Object.keys(sourceFields), "term"]);
-        fields.term.value = recovered.term;
+        const recovered = parseMarkdown(header, [...Object.keys(sourceFields), ...missing]);
+        data = {...recovered, ...data};
         sourceFields = recovered.sourceFields;
         extraFrontMatter = recovered.extraFrontMatter;
       }
@@ -313,6 +416,9 @@
     Object.entries(data).forEach(([name, value]) => {
       if (fields[name] && typeof value === "string") fields[name].value = value;
     });
+    timeValues = Object.fromEntries(timeKeys.map(name => [name, data[name] ?? ""]));
+    timeControls.set({...timeValues, term: fields.term.value}, true);
+    timeControls.restorePending(data.pendingTimes);
   };
 
   const clearMatchingLegacy = () => {
@@ -415,6 +521,12 @@
 
   const initialize = async () => {
     applyDefaults();
+    for (const name of detailFields) fields[name].disabled = folder !== "resources/posts";
+    form.querySelector("[data-type-field]").hidden = !requestedPath && !sidecar && folder !== "resources/posts";
+    fields.permalink.readOnly = Boolean(requestedPath);
+    if (requestedPath) {
+      form.querySelector("[data-permalink-help]").textContent = "The public address stays fixed when editing a published post.";
+    }
     const restored = restoreDraft();
     if (template && !restored && readStorage(draftKey) === null) {
       openUnifiedWriter();
@@ -473,13 +585,14 @@
       original = {
         title: filename, type: folder === "resources/posts" ? "Note" : "Markdown",
         description: "", tags: "", series: "", category: "", term: "", series_order: "", comments: "",
-        ...parseMarkdown(source), filename, destination: folder,
+        ...parseMarkdown(source), filename, destination: folder, source,
       };
       if (!restored) {
         baseSha = sha;
         applyData(original);
         saveStatus.textContent = "Published version";
-      } else if (baseSha !== sha && source === completeMarkdown()) {
+      } else if (baseSha === null && source === completeMarkdown(false)) {
+        // Verify old, unversioned drafts independently of the just-fetched source.
         baseSha = sha;
         scheduleUpdate();
       } else if (baseSha !== sha) {
@@ -543,7 +656,8 @@
   });
 
   publishButton.addEventListener("click", async () => {
-    if (publishButton.disabled || !form.reportValidity()) return;
+    validateDetails();
+    if (publishButton.disabled || !timeControls.validate() || !form.reportValidity()) return;
     const saved = writeStorage(draftKey, JSON.stringify(draftData()));
     if (!saved) {
       message.textContent = "This browser could not save the draft for your return from review. Download your Markdown before leaving.";
@@ -565,7 +679,10 @@
   });
 
   downloadButton.addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([completeMarkdown()], { type: "text/markdown;charset=utf-8" }));
+    let content;
+    try { content = completeMarkdown(); }
+    catch (error) { message.textContent = error.message; return; }
+    const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = fileName();
@@ -587,6 +704,8 @@
     extraFrontMatter = [];
     sourceFields = {};
     form.reset();
+    timeValues = {};
+    timeControls.set({}, true);
     if (original) {
       applyData(original);
       baseSha = publishedSha;

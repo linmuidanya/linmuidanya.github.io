@@ -14,6 +14,9 @@
   const submit = control("prepare-submit");
   const conflict = control("edit-conflict");
   const sources = new Map();
+  const detailsGroup = control("post-details");
+  const postDetails = detailsGroup && window.PostDetails && window.PostTimes && window.PostSourceFields
+    ? window.PostDetails.bind(detailsGroup, editPostField) : null;
 
   for (const node of document.querySelectorAll("[data-edit-source]")) {
     const { path, label, baseSha, mode, source64, raw } = node.dataset;
@@ -68,7 +71,7 @@
     if (!window.jsyaml) return { body, error: "The YAML reader could not load. Reload this page to check the metadata before submitting." };
     try {
       const yaml = rest.slice(0, closing.index);
-      const metadata = window.jsyaml.load(yaml) ?? {};
+      const metadata = (postDetails ? window.PostSourceFields.load(yaml) : window.jsyaml.load(yaml)) ?? {};
       if (Object.prototype.toString.call(metadata) !== "[object Object]") {
         return { body, error: "Write the YAML header as named fields, such as title: My note." };
       }
@@ -91,18 +94,38 @@
     if (metadata) {
       add(previewMetadata, "p", metadata.type, "eyebrow");
       add(previewMetadata, "h2", metadata.title);
-      add(previewMetadata, "p", metadata.term, "math-blog-meta");
-      let dateLabel = typeof metadata.date_label === "string" ? metadata.date_label.trim() : "";
-      if (!dateLabel && metadata.event_date) {
-        const value = metadata.event_date;
-        let date = value;
-        if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) date = new Date(value);
-        if (date instanceof Date && Number.isFinite(date.getTime())) {
-          dateLabel = date.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });
+      const authors = Array.isArray(metadata.authors) ? metadata.authors.filter(name => typeof name === "string").join(", ") : metadata.authors;
+      add(previewMetadata, "p", authors, "math-blog-meta");
+      if (postDetails) {
+        const term = typeof metadata.term === "string" ? metadata.term.trim() : "";
+        const knownTerm = /^(?:\d{4}[\s-]+(?:spring|summer|fall|autumn|winter)|(?:spring|summer|fall|autumn|winter)[\s-]+\d{4})$/i.test(term);
+        const custom = typeof metadata.date_label === "string" ? metadata.date_label.trim() : "";
+        const date = custom || window.PostTimes.format(metadata.event_time) || window.PostTimes.format(metadata.event_date);
+        if (term && (date || !knownTerm)) add(previewMetadata, "p", term, "math-blog-meta");
+        add(previewMetadata, "p", metadata.venue, "math-blog-meta");
+        const event = date || (knownTerm ? term : detailsGroup.dataset.createdLabel);
+        const modified = window.PostTimes.format(metadata.modified_time) || detailsGroup.dataset.modifiedLabel;
+        if (event) add(previewMetadata, "p", "Event date " + event, "math-blog-meta");
+        if (modified) add(previewMetadata, "p", "Last modified " + modified, "math-blog-meta");
+        add(previewMetadata, "p", metadata.reading_time, "math-blog-meta");
+        if (typeof metadata.series === "string" && metadata.series) {
+          add(previewMetadata, "p", metadata.series + (metadata.series_order ? " · Part " + metadata.series_order : ""), "math-blog-meta");
         }
+        const url = window.PostFields.safeLink(metadata.source_url);
+        if (url) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.textContent = "Source";
+          previewMetadata.append(link);
+        }
+      } else {
+        add(previewMetadata, "p", metadata.term, "math-blog-meta");
+        let date = metadata.event_date;
+        if (date instanceof Date && Number.isFinite(date.getTime())) date = date.toISOString().slice(0, 10);
+        const dateLabel = metadata.date_label || window.PostTimes?.format(date);
+        const details = [metadata.venue, dateLabel].filter(value => typeof value === "string" && value.trim());
+        if (details.length) add(previewMetadata, "p", details.join(" · "), "math-blog-meta");
       }
-      const eventDetails = [metadata.venue, dateLabel].filter(value => typeof value === "string" && value.trim());
-      if (eventDetails.length) add(previewMetadata, "p", eventDetails.join(" · "), "math-blog-meta");
       add(previewMetadata, "p", metadata.description);
       const list = document.createElement("div");
       list.className = "tag-list";
@@ -207,9 +230,25 @@
     return false;
   }
 
-  function refresh() {
+  function editPostField(key, value, input) {
+    try {
+      const content = window.PostSourceFields.update(draft.content, key, value);
+      if (content === draft.content) return;
+      draft = { content, baseSha: draft.baseSha };
+      text.value = content;
+      status.textContent = storeDraft() ? "Draft saved in this browser." : "Draft held in this tab.";
+      refresh(input);
+    } catch (error) {
+      refresh(null, true);
+      postDetails.error(error.message);
+    }
+  }
+
+  function refresh(edited, force = false) {
     const stale = draft.baseSha !== active.sha && draft.content !== active.source;
-    const { metadata, body, error } = previewParts(draft.content);
+    const { metadata, body, error: parseError } = previewParts(draft.content);
+    const error = parseError || (metadata && postDetails && window.PostDetails.metadataProblem(metadata));
+    if (postDetails) postDetails.set(metadata, parseError, edited, force);
     conflict.hidden = !stale;
     control("current-source").textContent = stale ? active.source : "";
     metadataError.textContent = error || "";
@@ -238,12 +277,13 @@
     if (draft.content === active.source) draft.baseSha = active.sha;
     control("metadata-help").hidden = !active.hasMetadata;
     control("edit-title").hidden = !active.hasMetadata;
+    if (postDetails) detailsGroup.hidden = false;
     if (active.hasMetadata) text.setAttribute("aria-describedby", "inline-metadata-help");
     else text.removeAttribute("aria-describedby");
     text.value = draft.content;
     text.scrollTop = text.scrollLeft = 0;
     status.textContent = draft.content === active.source ? "" : "Local draft restored.";
-    refresh();
+    refresh(null, true);
   }
 
   function open() {
@@ -273,7 +313,7 @@
       const quoted = /^"((?:\\.|[^"\\])*)"(?:[ \t]+#.*)?[ \t]*$/.exec(raw) ||
         /^'((?:''|[^'])*)'(?:[ \t]+#.*)?[ \t]*$/.exec(raw);
       const plain = raw.replace(/[ \t]+#.*$/, "").trimEnd();
-      if (quoted || (typeof metadata.title === "string" && metadata.title === plain)) {
+      if (quoted || (typeof metadata?.title === "string" && metadata.title === plain)) {
         start += line[0].length - raw.length + (quoted ? 1 : 0);
         end = start + (quoted ? quoted[1] : plain).length;
       }
@@ -300,10 +340,10 @@
     storeDraft();
     text.value = draft.content;
     status.textContent = "Published text restored.";
-    refresh();
+    refresh(null, true);
   });
   submit.addEventListener("click", () => {
-    if (submit.disabled || draft.baseSha !== active.sha) return;
+    if (submit.disabled || draft.baseSha !== active.sha || (postDetails && !postDetails.valid())) return;
     try {
       storeDraft();
       if (!window.SiteSubmit) throw new Error("Submission could not load. Your draft is still open.");

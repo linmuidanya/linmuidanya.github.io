@@ -8,7 +8,19 @@ module PostSource
     match = contents.match(/\A---\s*\n(.*?)\n---\s*(?:\n|\z)(.*)\z/m)
     raise "#{path} needs YAML front matter" unless match
 
-    metadata = YAML.safe_load(match[1], permitted_classes: [Date, Time], aliases: true) || {}
+    yaml = match[1]
+    metadata = YAML.safe_load(yaml, permitted_classes: [Date, Time], aliases: true) || {}
+    # Psych resolves a bare timestamp without retaining whether the author supplied
+    # a zone. Preserve its written value so site-local timestamps work identically
+    # with or without YAML quotes.
+    temporal_keys = %w[event_time modified_time event_date].select { |key| metadata[key].is_a?(Time) }
+    unless temporal_keys.empty?
+      YAML.parse(yaml).root.children.each_slice(2) do |key, value|
+        if temporal_keys.include?(key.value) && value.is_a?(Psych::Nodes::Scalar)
+          metadata[key.value] = value.value
+        end
+      end
+    end
     [metadata, match[2]]
   end
 

@@ -9,7 +9,9 @@ permalink: /write/
   <p data-editor-context hidden></p>
 </section>
 
-<section class="shell editor" data-writing-surface data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}">
+{% assign page_paths = site.pages | map: 'url' %}
+{% assign post_paths = site.posts | map: 'url' %}
+<section class="shell editor" data-writing-surface data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}" data-used-paths="{{ page_paths | concat: post_paths | jsonify | escape }}">
   <noscript><p>Enable JavaScript to use the preview editor, or <a href="https://github.com/{{ site.repository }}/tree/main/resources/posts">edit your posts on GitHub</a>.</p></noscript>
   {% include writing-tools.html key="new" %}
   <form class="editor-fields" data-editor-form inert>
@@ -46,15 +48,22 @@ permalink: /write/
     <details class="editor-options" data-editor-options>
       <summary>Item options</summary>
       <div class="editor-meta-grid">
+        {% include post-time-fields.html key="writer" %}
         <label><span>Filename</span><input name="filename" type="text" placeholder="Generated from title" spellcheck="false"><small>.md is added automatically</small></label>
         <label class="editor-wide"><span>Description</span><input name="description" type="text"></label>
-        <label data-existing-field hidden><span>Type</span><input name="type" type="text" value="Note"></label>
+        <label data-type-field><span>Type</span><input name="type" type="text" value="Note" placeholder="Note, Talk, Preprint…"><small>Type is the displayed label. Tags determine which indexes list the post.</small></label>
+        <label data-post-field><span>Authors</span><input name="authors" type="text"><small>Separate names with semicolons.</small></label>
+        <label data-post-field><span>Venue</span><input name="venue" type="text"></label>
+        <label data-post-field><span>Reading time</span><input name="reading_time" type="text" placeholder="8 min"></label>
+        <label data-post-field><span>Source URL</span><input name="source_url" type="url" placeholder="https://…" spellcheck="false"></label>
+        <label data-post-field><span>Custom permalink</span><input name="permalink" type="text" placeholder="/talks/example/" spellcheck="false"><small data-permalink-help>Optional. Choose the public path when creating the post.</small></label>
         <label data-existing-field hidden><span>Existing category</span><input name="category" type="text"></label>
         <label data-post-field><span>Academic term</span><input name="term" type="text" placeholder="2026 Fall"></label>
         <label data-post-field><span>Series</span><input name="series" type="text" placeholder="Extremal graph theory"></label>
         <label data-post-field><span>Part number</span><input name="series_order" type="number" min="1" step="1"></label>
         <label data-post-field><span>Comments</span><select name="comments"><option value="">Site default</option><option value="false">Off for this post</option><option value="true">Use configured comments for this post</option></select></label>
       </div>
+      <a href="{{ '/help/' | relative_url }}#post-metadata-reference">Post metadata reference</a>
     </details>
 
     <details data-editor-conflict hidden>

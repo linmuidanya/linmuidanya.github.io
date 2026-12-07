@@ -21,7 +21,7 @@ tags: [research, library]
 ---
 ```
 
-Write the post below the closing `---`, commit, and push. The build reads Git history for its creation and modification dates, generates the Jekyll post, and publishes it automatically. The filename does not need a date.
+Write the post below the closing `---`, commit, and push. Set `event_time` to choose the post’s chronological position and `date_label` to display wording such as a two-day range. Set `modified_time` to give a revision date, or leave it empty to use the latest Git change. The filename does not need a date. [Writing help](/help/#choose-the-dates)
 
 ## Upload an attachment
 

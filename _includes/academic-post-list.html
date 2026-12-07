@@ -11,7 +11,7 @@
     {% endif %}
   {% endfor %}
 {% endfor %}
-{% assign records = records | sort: 'academic_sort_key' | reverse %}
+{% assign records = records | sort: 'event_sort_key' %}
 {% if records.size == 0 %}
   <p>{% if include.kind == 'teaching' %}No courses listed yet.{% else %}No talks or lectures listed yet.{% endif %}</p>
 {% elsif include.kind == 'teaching' %}
@@ -19,7 +19,11 @@
     <thead><tr><th scope="col">Year</th><th scope="col">Course</th></tr></thead>
     <tbody>
       {% for record in records %}
-      <tr><td>{{ record.term | default: '—' | escape }}</td><td><a href="{{ record.url | relative_url | escape }}">{{ record.title | escape }}</a></td></tr>
+      {% assign explicit_event = record.event_time | default: record.event_date | default: record.date_label %}
+      <tr>
+        <td>{% if record.term %}{{ record.term | escape }}{% elsif explicit_event %}{% include event-time.html post=record %}{% else %}—{% endif %}</td>
+        <td><a href="{{ record.url | relative_url | escape }}">{{ record.title | escape }}</a></td>
+      </tr>
       {% endfor %}
     </tbody>
   </table>
