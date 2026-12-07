@@ -6,17 +6,19 @@
   const panel = document.getElementById("page-edit-panel");
   const picker = control("edit-part");
   const text = control("edit-text");
-  const preview = control("edit-preview");
+  const previewDocument = control("preview-document");
+  const previewBody = control("preview-body");
+  const previewMetadata = control("preview-metadata");
+  const metadataError = control("metadata-error");
   const status = control("edit-status");
   const submit = control("prepare-submit");
-  const full = control("full-source");
   const conflict = control("edit-conflict");
   const sources = new Map();
 
   for (const node of document.querySelectorAll("[data-edit-source]")) {
     const { path, label, baseSha, mode, source64, raw } = node.dataset;
     if (!path || sources.has(path)) continue;
-    const source = source64 === undefined ? raw : new TextDecoder().decode(
+    const source = source64 === undefined ? raw : new TextDecoder("utf-8", { ignoreBOM: true }).decode(
       Uint8Array.from(atob(source64), (character) => character.charCodeAt(0))
     );
     if (typeof source !== "string") continue;
@@ -32,8 +34,96 @@
   let active, draft, timer;
   const unsaved = new Map();
   const storageKey = (path) => "page-markdown-draft:" + path;
-  const header = (value) => value.match(/^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/)?.[0] || "";
-  const bodyOf = (value) => active.hasMetadata ? value.slice(header(value).length) : value;
+  const pageParts = [];
+  if (sources.size > 1) {
+    const headings = new Set();
+    for (const block of document.querySelectorAll("main .page-markdown[data-edit-source]")) {
+      const section = block.closest("section,article");
+      const heading = section?.querySelector(":scope > :is(h1,h2,h3,h4,h5,h6)");
+      if (heading && !headings.has(heading) && (heading.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        const label = heading.textContent.trim().replace(/[\\`*_\[\]<>]/g, "\\$&");
+        pageParts.push({ heading: "#".repeat(Number(heading.tagName.slice(1))) + " " + label });
+        headings.add(heading);
+      }
+      if (sources.has(block.dataset.path)) pageParts.push({ path: block.dataset.path });
+    }
+  }
+
+  function composedBody(body) {
+    if (pageParts.length < 2 || !pageParts.some(part => part.path === active.path)) return body;
+    return pageParts.map(part => part.heading ?? (part.path === active.path ? body : sources.get(part.path).source)).join("\n\n");
+  }
+
+  function previewParts(source) {
+    if (!active.hasMetadata) return { body: source };
+    const opening = /^\uFEFF?---[ \t]*(?:\r?\n|$)/.exec(source);
+    if (!opening) return {
+      body: source,
+      error: active.path.startsWith("resources/posts/") ? "Start this post with a YAML header between two lines of three dashes (---)." : "",
+    };
+    const rest = source.slice(opening[0].length);
+    const closing = /^---[ \t]*(?:\r?\n|$)/m.exec(rest);
+    if (!closing) return { body: "", error: "Finish the YAML header with a line containing three dashes (---)." };
+    const body = rest.slice(closing.index + closing[0].length);
+    if (!window.jsyaml) return { body, error: "The YAML reader could not load. Reload this page to check the metadata before submitting." };
+    try {
+      const yaml = rest.slice(0, closing.index);
+      const metadata = window.jsyaml.load(yaml) ?? {};
+      if (Object.prototype.toString.call(metadata) !== "[object Object]") {
+        return { body, error: "Write the YAML header as named fields, such as title: My note." };
+      }
+      return { body, metadata, yaml, headerStart: opening[0].length };
+    } catch (error) {
+      const where = error.mark ? ` on line ${error.mark.line + 2}, column ${error.mark.column + 1}` : "";
+      return { body, error: `YAML error${where}: ${error.reason || "Check the header syntax."}` };
+    }
+  }
+
+  function renderMetadata(metadata) {
+    previewMetadata.replaceChildren();
+    function add(parent, tag, value, className) {
+      if (value == null || typeof value === "object" || value === "") return;
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = value;
+      parent.append(element);
+    }
+    if (metadata) {
+      add(previewMetadata, "p", metadata.type, "eyebrow");
+      add(previewMetadata, "h2", metadata.title);
+      add(previewMetadata, "p", metadata.description);
+      const list = document.createElement("div");
+      list.className = "tag-list";
+      list.setAttribute("aria-label", "Tags");
+      const tags = Array.isArray(metadata.tags) ? metadata.tags : [metadata.tags];
+      for (const tag of tags) add(list, "span", tag, "tag");
+      if (list.childElementCount) previewMetadata.append(list);
+    }
+    previewMetadata.hidden = !previewMetadata.childElementCount;
+    // Metadata is plain text. Let MathJax process its TeX alongside the Markdown body.
+    previewMetadata.classList.toggle("site-tex", /[$\\]/.test(previewMetadata.textContent));
+  }
+
+  function editedSource(previous, input) {
+    // Textareas expose LF even when Git stores CRLF. Preserve the original bytes
+    // outside the changed text, including a mixture of line endings.
+    if (!previous.includes("\r")) return input;
+    const normalized = previous.replace(/\r\n?/g, "\n");
+    if (normalized === input) return previous;
+    let start = 0;
+    const limit = Math.min(normalized.length, input.length);
+    while (start < limit && normalized[start] === input[start]) start++;
+    let tail = 0;
+    while (tail < limit - start && normalized[normalized.length - tail - 1] === input[input.length - tail - 1]) tail++;
+    function originalOffset(offset) {
+      let i = 0;
+      for (let n = 0; n < offset; n++, i++) if (previous.startsWith("\r\n", i)) i++;
+      return i;
+    }
+    const ending = previous.match(/\r\n|\r|\n/)[0];
+    const newText = input.slice(start, input.length - tail).replace(/\n/g, ending);
+    return previous.slice(0, originalOffset(start)) + newText + previous.slice(originalOffset(normalized.length - tail));
+  }
 
   function showEarlierAboutDrafts() {
     if (!sources.has("page-content/about-page.md")) return;
@@ -107,15 +197,26 @@
 
   function refresh() {
     const stale = draft.baseSha !== active.sha && draft.content !== active.source;
+    const { metadata, body, error } = previewParts(draft.content);
     conflict.hidden = !stale;
     control("current-source").textContent = stale ? active.source : "";
-    submit.disabled = stale || draft.content === active.source;
+    metadataError.textContent = error || "";
+    metadataError.hidden = !error;
+    submit.disabled = Boolean(error) || stale || draft.content === active.source;
     control("restore-source").disabled = draft.content === active.source;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const content = bodyOf(draft.content);
-      if (window.SiteMarkdown) window.SiteMarkdown.render(preview, content).catch(() => { preview.textContent = content; });
-      else preview.textContent = content;
+      const content = composedBody(body);
+      const layout = fragment => {
+        renderMetadata(metadata);
+        previewBody.replaceChildren(fragment);
+        const page = document.createDocumentFragment();
+        page.append(previewMetadata, previewBody);
+        return page;
+      };
+      const plain = () => previewDocument.replaceChildren(layout(document.createTextNode(content)));
+      if (window.SiteMarkdown) window.SiteMarkdown.render(previewDocument, content, layout).catch(plain);
+      else plain();
     }, 140);
   }
 
@@ -123,9 +224,12 @@
     active = sources.get(picker.value);
     draft = loadDraft();
     if (draft.content === active.source) draft.baseSha = active.sha;
-    full.checked = false;
-    control("full-toggle").hidden = !active.hasMetadata;
-    text.value = bodyOf(draft.content);
+    control("metadata-help").hidden = !active.hasMetadata;
+    control("edit-title").hidden = !active.hasMetadata;
+    if (active.hasMetadata) text.setAttribute("aria-describedby", "inline-metadata-help");
+    else text.removeAttribute("aria-describedby");
+    text.value = draft.content;
+    text.scrollTop = text.scrollLeft = 0;
     status.textContent = draft.content === active.source ? "" : "Local draft restored.";
     refresh();
   }
@@ -147,10 +251,28 @@
   openButton.addEventListener("click", () => panel.hidden ? open() : close());
   control("close-edit").addEventListener("click", close);
   picker.addEventListener("change", selectPart);
-  full.addEventListener("change", () => { text.value = full.checked ? draft.content : bodyOf(draft.content); });
+  control("edit-title").addEventListener("click", () => {
+    const { yaml = "", metadata, headerStart = 0 } = previewParts(text.value);
+    const line = /^(?:title|"title"|'title')[ \t]*:[ \t]*(.*)$/m.exec(yaml);
+    let start = headerStart + (line?.index || 0);
+    let end = start;
+    if (line) {
+      const raw = line[1];
+      const quoted = /^"((?:\\.|[^"\\])*)"(?:[ \t]+#.*)?[ \t]*$/.exec(raw) ||
+        /^'((?:''|[^'])*)'(?:[ \t]+#.*)?[ \t]*$/.exec(raw);
+      const plain = raw.replace(/[ \t]+#.*$/, "").trimEnd();
+      if (quoted || (typeof metadata.title === "string" && metadata.title === plain)) {
+        start += line[0].length - raw.length + (quoted ? 1 : 0);
+        end = start + (quoted ? quoted[1] : plain).length;
+      }
+    }
+    text.dispatchEvent(new CustomEvent("site-editor-write", { bubbles: true }));
+    text.focus();
+    text.setSelectionRange(start, end);
+    status.textContent = end > start ? "Title selected in the Markdown." : "Edit the title in the YAML header.";
+  });
   text.addEventListener("input", () => {
-    const prefix = active.hasMetadata && !full.checked ? header(draft.content) : "";
-    draft = { content: prefix + text.value, baseSha: draft.baseSha };
+    draft = { content: editedSource(draft.content, text.value), baseSha: draft.baseSha };
     status.textContent = storeDraft() ? "Draft saved in this browser." : "Draft held in this tab.";
     refresh();
   });
@@ -164,7 +286,7 @@
     if (!window.confirm("Replace this local draft with the published Markdown?")) return;
     draft = { content: active.source, baseSha: active.sha };
     storeDraft();
-    text.value = full.checked ? draft.content : bodyOf(draft.content);
+    text.value = draft.content;
     status.textContent = "Published text restored.";
     refresh();
   });

@@ -1,10 +1,9 @@
-# The Pages build fills in missing IDs after Giscus is installed.
+# Public identifiers from the Giscus configurator.
 enabled: true
 repo: "linmuidanya/linmuidanya.github.io"
 category: "Announcements"
-fallback_category: "general"
-repo_id: ""
-category_id: ""
+repo_id: "R_kgDOThArfw"
+category_id: "DIC_kwDOThArf84DMy85"
 
 # Keep this identity stable for both GitHub and Giscus. The marker is SHA-1 of the term.
 feedback:

@@ -1,18 +1,21 @@
+---
+layout: null
+permalink: /submit/
+---
+{%- assign publisher_origin = site.publisher_url | default: '' | strip -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <!-- Keep the CSP and integrity digests in sync with these scripts. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ob5sr1CcQzYF7YAdYSHt8LeeXb0FO6H+Nl23pr0MqaU=' 'sha256-shcTxPT0R7Ddu9Fl7nhikDIE5ZzEkE+stvF7ONM3Cc4=' 'sha256-nO1pWEfjxzuHODgPJPpvH9JLex0TOx8nAhu9XWk2dvk=' 'sha256-I6GFvg6S8XgtIuqRxgVOAUCj5aM63J7mJG/tNj0pr70=' https://linmuidanya.github.io/assets/js/prepare-submit.js https://linmuidanya.github.io/assets/js/submit-account.js https://linmuidanya.github.io/assets/js/submit.js https://linmuidanya.github.io/assets/js/submit-fallback.js; style-src 'self'; connect-src https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/ https://api.github.com/user; base-uri 'none'; object-src 'none'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ob5sr1CcQzYF7YAdYSHt8LeeXb0FO6H+Nl23pr0MqaU=' 'sha256-uv9qb2wxnIMm/wppwRV/EgehtrRol1L6lWKh/IeRN8c=' https://linmuidanya.github.io/assets/js/prepare-submit.js https://linmuidanya.github.io/assets/js/submit.js; style-src 'self'; connect-src https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/ https://api.github.com/user; base-uri 'none'; object-src 'none'; form-action {% if publisher_origin != empty %}{{ publisher_origin | escape }}{% else %}'none'{% endif %}">
+  <meta name="referrer" content="{% if publisher_origin != empty %}strict-origin{% else %}no-referrer{% endif %}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Review submission · Mathematical Notes</title>
-  <link rel="stylesheet" href="/assets/css/submit.css?v=4b760ee9fda3">
+  <link rel="stylesheet" href="/assets/css/submit.css?v=60c31c8e022f">
   <script defer src="/assets/js/prepare-submit.js?v=a1be6caf509c" integrity="sha256-ob5sr1CcQzYF7YAdYSHt8LeeXb0FO6H+Nl23pr0MqaU="></script>
-  <script defer src="/assets/js/submit-account.js?v=b21713c4f4f4" integrity="sha256-shcTxPT0R7Ddu9Fl7nhikDIE5ZzEkE+stvF7ONM3Cc4="></script>
-  <script defer src="/assets/js/submit.js?v=9ced695847e3" integrity="sha256-nO1pWEfjxzuHODgPJPpvH9JLex0TOx8nAhu9XWk2dvk="></script>
-  <script defer src="/assets/js/submit-fallback.js?v=23a185be0e92" integrity="sha256-I6GFvg6S8XgtIuqRxgVOAUCj5aM63J7mJG/tNj0pr70="></script>
+  <script defer src="/assets/js/submit.js?v=baff6a6f6c31" integrity="sha256-uv9qb2wxnIMm/wppwRV/EgehtrRol1L6lWKh/IeRN8c="></script>
 </head>
 <body>
   <main>
@@ -29,54 +32,30 @@
       <pre tabindex="0" aria-label="Exact file contents"><code id="content"></code></pre>
     </section>
     <div id="authorization"></div>
+    {% if publisher_origin != empty %}
+    <form id="publisher-handoff" method="post" hidden data-origin="{{ publisher_origin | escape }}">
+      <p>Continue to <strong id="publisher-host"></strong> to review this draft and publish with your GitHub account.</p>
+      <button type="submit">Continue to publisher</button>
+    </form>
+    {% endif %}
     <template id="credentials">
       <form method="post" autocomplete="off">
-        <h2>GitHub authorization</h2>
-        <p>The default public repository access is read-only. Give your fine-grained token access to this repository with these settings.</p>
-        <ul class="token-settings">
-          <li><strong>Resource owner</strong> &mdash; <code>linmuidanya</code></li>
-          <li><strong>Only select repositories</strong> &mdash; <code>linmuidanya.github.io</code></li>
-          <li><strong>Repository permissions → Contents</strong> &mdash; Read and write</li>
-        </ul>
-        <p><a href="https://github.com/settings/personal-access-tokens/new?target_name=linmuidanya&amp;contents=write&amp;name=Mathematical+Notes&amp;expires_in=30" target="_blank" rel="noopener noreferrer">Create a token on GitHub</a> or <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">check an existing token’s settings</a>.</p>
-        <div id="account-fields" hidden>
-          <label for="account-name">GitHub username</label>
-          <input id="account-name" name="username" autocomplete="off" autocapitalize="none" spellcheck="false">
-        </div>
+        <h2>Publish to GitHub</h2>
         <label for="token">Fine-grained GitHub token</label>
         <input id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="token-help">
-        <p id="token-help">Submitting sends the token directly to GitHub to create a public commit on <code>main</code>. If GitHub denies write access, this page can also use the token to check which GitHub account it belongs to.</p>
+        <p id="token-help">Use a token for this submission. Your browser sends it directly to GitHub.</p>
         <button type="submit">Submit to GitHub</button>
-        <details id="account-manager" hidden>
-          <summary>Use a password manager</summary>
-          <p>Verify the token with GitHub, then save it as the password for this site. Your password manager handles storage and sync. This site can remember your GitHub username.</p>
-          <div class="web-actions">
-            <button id="save-token" type="button">Verify &amp; save token</button>
-            <button id="fill-token" type="button">Fill saved token</button>
-            <button id="forget-account" type="button" hidden>Forget username here</button>
-          </div>
-          <p id="account-feedback" role="status"></p>
+        <details id="token-settings">
+          <summary>Token setup</summary>
+          <p>Under <strong>linmuidanya</strong>, select only <strong>linmuidanya.github.io</strong> and give <strong>Contents</strong> read and write access. Default public repository access is read-only.</p>
+          <p><a href="https://github.com/settings/personal-access-tokens/new?target_name=linmuidanya&amp;contents=write&amp;name=Mathematical+Notes&amp;expires_in=30" target="_blank" rel="noopener noreferrer">Create a token</a> or <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">check an existing token</a>.</p>
+          <p>If GitHub denies the write, the editor may use the token once to identify its GitHub account.</p>
         </details>
       </form>
     </template>
     <p id="status" role="status" aria-live="polite"></p>
     <a id="commit" hidden target="_blank" rel="noopener noreferrer">View commit on GitHub</a>
     <a id="history" hidden target="_blank" rel="noopener noreferrer">Check file history on GitHub</a>
-    <details id="web-editor" hidden>
-      <summary>Use GitHub’s web editor</summary>
-      <p>Copy your Markdown, then open the file in GitHub with your usual login. Review the file, paste your changes, and choose <strong>Commit changes</strong>.</p>
-      <p class="web-uncertain">The earlier submission may have succeeded. <a id="web-file-history" target="_blank" rel="noopener noreferrer">Check the file history first</a> to see whether your change is already on GitHub.</p>
-      <p class="web-conflict">Check the latest version of the file on GitHub and reconcile any changes before committing.</p>
-      <div class="web-actions">
-        <button id="web-copy" type="button">Copy Markdown</button>
-        <a id="web-edit-link" target="_blank" rel="noopener noreferrer">Open GitHub editor</a>
-      </div>
-      <div id="web-manual-copy" hidden>
-        <label for="web-source">Markdown to copy</label>
-        <textarea id="web-source" rows="5" readonly></textarea>
-      </div>
-      <p id="web-copy-status" role="status"></p>
-    </details>
   </main>
 </body>
 </html>

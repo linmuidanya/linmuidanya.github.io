@@ -206,7 +206,7 @@
 
   const latest = new WeakMap();
 
-  function render(container, rawMarkdown) {
+  function render(container, rawMarkdown, layout) {
     const revision = {};
     latest.set(container, revision);
     const operation = pending.catch(() => {}).then(async () => {
@@ -214,7 +214,7 @@
       const fragment = parse(String(rawMarkdown ?? ""));
       previews.get(container)?.doc.clearMathItemsWithin([container]);
       container.classList.add("math-markdown");
-      container.replaceChildren(fragment);
+      container.replaceChildren(layout ? layout(fragment) : fragment);
       if (!container.querySelector(".site-tex") || !window.MathJax?.typesetPromise) return;
       // Each preview starts a fresh set of definitions and equation numbers.
       const { doc, input } = previewDocument(container);

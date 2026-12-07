@@ -8,11 +8,17 @@
 .inline-part select { max-width: 100%; padding: .4rem; color: inherit; font: inherit; }
 .inline-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-block: 1rem; }
 .inline-field-label, .inline-preview-column h3 { margin: 0 0 .4rem; font: 650 .94rem/1.5 var(--sans); }
-.inline-field-label label + label { font-size: .8rem; font-weight: 400; }
+.inline-edit-help { margin: .3rem 0 .6rem; font-size: .86rem; color: var(--ink-soft); }
 .inline-source-column textarea, .inline-preview { display: block; width: 100%; min-height: 14rem; max-height: 32rem; overflow: auto; border: 1px solid var(--line); border-radius: .25rem; padding: .8rem; }
 .inline-source-column textarea { resize: vertical; font: .91rem/1.5 var(--mono); color: var(--ink); }
 .inline-preview { overflow-wrap: anywhere; }
 .inline-preview > :first-child { margin-top: 0; }
+.inline-preview-metadata { margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+.inline-preview-metadata h2 { margin: .35rem 0; }
+.inline-preview-metadata p { margin: .45rem 0; }
+.inline-preview-metadata .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.inline-preview [data-metadata-error] { padding: .55rem; background: #fff5db; color: var(--ink); }
+.inline-preview [data-preview-body] > :first-child { margin-top: 0; }
 .inline-controls [role="status"] { font-size: .86rem; color: var(--ink-soft); }
 .inline-recovery { margin-top: .8rem; }
 .inline-recovery select { max-width: 100%; }

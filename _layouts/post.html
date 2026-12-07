@@ -1,10 +1,13 @@
 ---
 layout: default
 ---
-<article class="shell article">
+{% assign has_outline = false %}
+{% if content contains '<h2' or content contains '<h3' %}{% assign has_outline = true %}{% endif %}
+<article class="shell article{% unless has_outline %} article-reading{% endunless %}">
   <header class="article-header">
+    <a class="back-link" href="{{ '/notes/' | relative_url }}"><span aria-hidden="true">←</span> All writing</a>
     <p class="eyebrow">{{ page.type | default: "Note" }}</p>
-    <h1>{{ page.title }}</h1>
+    <h1>{{ page.title | escape }}</h1>
     {% if page.description %}<p class="article-dek">{{ page.description }}</p>{% endif %}
     <div class="article-meta-strip">
       <span>Created {{ page.created_at | default: page.date | date: "%d %B %Y" }}</span>
@@ -17,26 +20,24 @@ layout: default
     <div>
       <div class="prose" id="post-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</div>
       {% if page.editor_content %}
-        <div id="edit-markdown">{% include inline-source.html path=page.source_path source64=page.editor_content base_sha=page.editor_base_sha mode="frontmatter" label="Edit post" %}</div>
+        <div id="edit-markdown">{% include inline-source.html path=page.source_path source64=page.editor_content base_sha=page.editor_base_sha mode="frontmatter" label="Post" %}</div>
       {% endif %}
-      {% include comments.html post=page %}
-    </div>
-    <aside class="article-aside">
-      <a class="back-link" href="{{ '/notes/' | relative_url }}"><span aria-hidden="true">←</span> All writing</a>
-      <p class="aside-label">Source</p>
-      <div class="post-source-actions">
-        {% include content-edit-actions.html item=page %}
-        {% if page.source_path %}{% include delete-file-link.html path=page.source_path label="Delete post on GitHub" %}{% endif %}
-      </div>
-      <nav class="content-outline" data-outline data-outline-target="post-content" aria-label="On this page"></nav>
       {% if page.history.size > 0 %}
-        <p class="aside-label">Revision history</p>
+      <details class="post-revisions">
+        <summary>Revision history</summary>
         <ol class="revision-list">
           {% for revision in page.history %}
             <li><a href="https://github.com/{{ site.repository }}/commit/{{ revision.commit }}" target="_blank" rel="noreferrer"><time datetime="{{ revision.date }}">{{ revision.date | date: "%d %b %Y" }}</time><span>{{ revision.message }}</span></a></li>
           {% endfor %}
         </ol>
+      </details>
       {% endif %}
+      {% include comments.html post=page %}
+    </div>
+    {% if has_outline %}
+    <aside class="article-aside">
+      <nav class="content-outline" data-outline data-outline-target="post-content" aria-label="On this page"></nav>
     </aside>
+    {% endif %}
   </div>
 </article>

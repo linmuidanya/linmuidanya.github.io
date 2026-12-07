@@ -67,8 +67,8 @@ layout: default
           <div class="prose" id="resource-readable-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</div>
         </section>
       {% endif %}
-      {% assign edit_label = "Add file details" %}
-      {% if page.kind == "markdown" %}{% assign edit_label = "Edit note" %}{% elsif page.editor_content %}{% assign edit_label = "Edit file details" %}{% endif %}
+      {% assign edit_label = "File details" %}
+      {% if page.kind == "markdown" %}{% assign edit_label = "Note" %}{% endif %}
       {% assign edit_source = page.editor_content | default: page.editor_initial %}
       <div id="edit-markdown">{% include inline-source.html path=page.editor_path source64=edit_source base_sha=page.editor_base_sha mode="frontmatter" label=edit_label %}</div>
     </div>
@@ -76,7 +76,7 @@ layout: default
       {% if page.kind == "markdown" %}
         <nav class="markdown-library" aria-label="Markdown resources">
           <p class="outline-label">Markdown library</p>
-          {% for item in site.data.resources.markdown %}<a href="{{ item.preview_path | relative_url }}"{% if item.preview_path == page.preview_path %} class="is-active"{% endif %}>{{ item.title }}</a>{% endfor %}
+          {% for item in site.data.resources.markdown %}<a href="{{ item.preview_path | relative_url }}"{% if item.preview_path == page.preview_path %} class="is-active"{% endif %}>{{ item.title | escape }}</a>{% endfor %}
           <a class="markdown-library-new" href="{{ '/write/' | relative_url }}">Create new item</a>
         </nav>
       {% endif %}

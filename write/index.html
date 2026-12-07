@@ -9,8 +9,9 @@ permalink: /write/
   <p data-editor-context hidden></p>
 </section>
 
-<section class="shell editor" data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}">
+<section class="shell editor" data-writing-surface data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}">
   <noscript><p>Enable JavaScript to use the preview editor, or <a href="https://github.com/{{ site.repository }}/tree/main/resources/posts">edit your posts on GitHub</a>.</p></noscript>
+  {% include writing-tools.html key="new" %}
   <form class="editor-fields" data-editor-form inert>
     <input type="hidden" name="destination" value="resources/posts">
     <div class="editor-meta-card">

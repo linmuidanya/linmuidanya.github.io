@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mathematical-notes-publisher",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "PUBLISHER_ORIGIN": "",
+    "GH_APP_CLIENT_ID": ""
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SESSIONS", "class_name": "PublisherState" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PublisherState"] }
+  ]
+}

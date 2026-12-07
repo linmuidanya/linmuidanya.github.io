@@ -45,6 +45,8 @@ jobs:
         with:
           source: .
           destination: ./_site
+      - name: Check that the publisher is excluded from the public site
+        run: test ! -e _site/publisher
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
 

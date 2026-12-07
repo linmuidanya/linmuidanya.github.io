@@ -1,17 +1,27 @@
-<div class="giscus"></div>
-<script src="https://giscus.app/client.js"
-  data-repo="{{ site.data.comments.repo | escape }}"
-  data-repo-id="{{ site.data.comments.repo_id | escape }}"
-  data-category="{{ include.category | escape }}"
-  data-category-id="{{ include.category_id | escape }}"
-  data-mapping="{{ include.mapping | escape }}"
-  {% if include.term %}data-term="{{ include.term | escape }}"{% endif %}
-  data-strict="1"
-  data-reactions-enabled="1"
-  data-emit-metadata="0"
-  data-input-position="top"
-  data-theme="light"
-  data-lang="en"
-  data-loading="lazy"
-  crossorigin="anonymous"
-  async></script>
+{% if site.data.comments.repo_id.size > 0 and include.category_id.size > 0 %}
+<div data-comments-widget>
+  <p>Anyone can read the comments. Sign in with GitHub in the form below to reply here.</p>
+  <noscript><p>Enable JavaScript to read or write comments here.</p></noscript>
+  <div role="status" data-comments-status></div>
+  <button type="button" class="text-button" data-comments-retry hidden>Retry loading comments</button>
+  <div class="giscus" id="comment-thread"></div>
+  <script defer src="{{ '/assets/js/discussion.js' | relative_url }}"></script>
+  <script src="https://giscus.app/client.js"
+    data-repo="{{ site.data.comments.repo | escape }}"
+    data-repo-id="{{ site.data.comments.repo_id | escape }}"
+    data-category="{{ include.category | escape }}"
+    data-category-id="{{ include.category_id | escape }}"
+    data-mapping="{{ include.mapping | escape }}"
+    {% if include.term %}data-term="{{ include.term | escape }}"{% endif %}
+    data-strict="1"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="light"
+    data-lang="en"
+    crossorigin="anonymous"
+    defer></script>
+</div>
+{% else %}
+<p>Comments are temporarily unavailable.</p>
+{% endif %}

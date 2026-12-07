@@ -15,6 +15,7 @@ homepage_styles: true
   <div class="desk-create">
     <a class="button button-primary" href="{{ '/write/' | relative_url }}">Create new item</a>
     <a class="home-link" href="{{ '/upload/' | relative_url }}">Upload files</a>
+    <a class="home-link" href="{{ '/help/' | relative_url }}">Writing help</a>
   </div>
 
   {% include published-content-manager.html %}
@@ -32,17 +33,14 @@ homepage_styles: true
         </ul>
       </section>
       <section>
-        <h3>Post comments</h3>
-    {% assign comments = site.data.comments %}
-    {% if comments.enabled and comments.repo_id.size > 0 and comments.category_id.size > 0 %}
-    <p>Giscus comments are available on posts. Moderate replies in GitHub Discussions.</p>
-    <a class="home-link" href="https://github.com/{{ comments.repo }}/discussions">Manage discussions</a>
-    {% elsif comments.enabled %}
-    <p>Posts link to GitHub Discussions. To embed the comment form, install Giscus for this repository, then run <strong>Deploy site</strong> on <code>main</code>.</p>
-    <div class="home-actions"><a class="home-link" href="https://github.com/{{ comments.repo }}/discussions">Open Discussions</a><a class="home-link" href="https://github.com/apps/giscus">Giscus app</a><a class="home-link" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Deploy site</a></div>
-    {% else %}
-    <p>Post comments are switched off in the site configuration.</p>
-    {% endif %}
+        <h3>Comments</h3>
+        {% assign comments = site.data.comments %}
+        {% if comments.enabled %}
+        <p>Readers sign in with GitHub to comment on posts or leave site feedback. Moderate replies in GitHub Discussions.</p>
+        <a class="home-link" href="https://github.com/{{ comments.repo | escape }}/discussions">Moderate discussions</a>
+        {% else %}
+        <p>Comments are switched off in the site configuration.</p>
+        {% endif %}
       </section>
     </div>
   </details>

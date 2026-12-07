@@ -3,6 +3,8 @@ description: Notes, projects, and things worth sharing.
 url: https://linmuidanya.github.io
 baseurl: ""
 repository: linmuidanya/linmuidanya.github.io
+# Set the exact HTTPS origin after deploying and authorizing the GitHub App publisher.
+publisher_url: ""
 timezone: Asia/Shanghai
 markdown: kramdown
 permalink: /notes/:year/:month/:day/:title/
@@ -11,6 +13,7 @@ collections:
   resource_previews:
     output: true
 exclude:
+  - publisher
   - scripts
   - lakefile.lean
   - lake-manifest.json

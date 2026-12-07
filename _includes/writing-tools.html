@@ -1,0 +1,35 @@
+<div class="writing-tools" data-writing-tools hidden>
+  <div class="writing-views" role="group" aria-label="Editor view">
+    <button type="button" data-view="write" aria-pressed="false">Write</button>
+    <button type="button" data-view="split" aria-pressed="true">Split</button>
+    <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+  </div>
+  <div class="writing-format" role="group" aria-label="Format Markdown">
+    <button type="button" data-format="heading" title="Section heading" aria-label="Section heading">H₂</button>
+    <button type="button" data-format="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+    <button type="button" data-format="italic" title="Italic" aria-label="Italic"><i>I</i></button>
+    <button type="button" data-format="list" title="Bulleted list">List</button>
+    <button type="button" data-format="link">Link</button>
+    <button type="button" data-format="image">Image</button>
+    <button type="button" data-format="math" title="Inline LaTeX">Math</button>
+  </div>
+  <a class="writing-help" href="{{ '/help/' | relative_url }}" target="_blank" rel="noopener">Writing help</a>
+  <span class="writing-status" role="status" data-format-status></span>
+  <dialog class="writing-dialog" aria-labelledby="insert-heading-{{ include.key }}">
+    <h3 id="insert-heading-{{ include.key }}" data-insert-title>Insert link</h3>
+    <label>Pages and files on this site
+      <select data-insert-picker data-catalog="{{ '/assets/editor-links.json' | relative_url }}?v={{ site.data.content_revision | escape }}">
+        <option value="">Enter an address below</option>
+        <optgroup label="Pages">
+          <option value="/">About</option><option value="/cv/">Curriculum vitae</option>
+          <option value="/publications/">Publications and preprints</option>
+          <option value="/talks/">Talks and lectures</option><option value="/notes/">Blog and notes</option>
+          <option value="/resources/">Library</option><option value="/help/">Writing help</option>
+        </optgroup>
+      </select>
+    </label>
+    <label><span data-insert-label>Link text</span><input type="text" data-insert-text></label>
+    <label>Address<input type="text" inputmode="url" data-insert-url placeholder="/cv/" spellcheck="false" required></label>
+    <div class="writing-dialog-actions"><button type="button" data-insert-cancel>Cancel</button><button class="button button-primary" type="button" data-insert-confirm>Insert</button></div>
+  </dialog>
+</div>

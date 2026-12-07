@@ -1,0 +1,22 @@
+# GitHub publisher for Mathematical Notes
+
+The Pages editor can hand a Markdown draft to this Cloudflare Worker. The Worker opens as a top-level page, signs the owner in with GitHub, shows the exact file and content, and creates one commit on `main` when the owner chooses **Publish to GitHub**. The same browser can reuse its publisher session for up to eight hours. GitHub Pages receives no OAuth credential.
+
+The integration is off while `publisher_url` in the root `_config.yml` is empty. The existing one-time token form works in that configuration.
+
+## Activate
+
+1. Choose a dedicated HTTPS Worker origin that you control, such as `https://mathematical-notes-publisher.YOUR-SUBDOMAIN.workers.dev`. Replace the example throughout. Keep the origin distinct from the public website. A custom hostname also works when it is routed to this Worker.
+2. While signed in to GitHub as `linmuidanya`, register a **GitHub App** under **Settings → Developer settings → GitHub Apps → New GitHub App**. Set its homepage to `https://linmuidanya.github.io/`. Set its **Callback URL** to the exact publisher origin followed by `/callback`, for example `https://mathematical-notes-publisher.YOUR-SUBDOMAIN.workers.dev/callback`. Use an exact callback, enable expiring user access tokens, turn off the webhook, and select **Only on this account**. Grant **Repository permissions → Contents → Read and write**. GitHub includes metadata read permission. This service uses the app's web authorization flow and requires no installation private key. [GitHub App registration](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app)
+3. In the app settings, choose **Install App**, select the owner’s account, and grant access only to `linmuidanya.github.io`. Copy the public **Client ID** and generate a **client secret** for the app.
+4. From this repository run `cd publisher` and `npm ci` with Node.js 22.13 or later. Edit the public settings in `wrangler.jsonc`. Set `PUBLISHER_ORIGIN` to the HTTPS origin without a trailing slash and `GH_APP_CLIENT_ID` to the public Client ID. The Worker name in the configuration must match the chosen Cloudflare deployment.
+5. Run `npx wrangler login` in your terminal to authorize deployment to your Cloudflare account. Run `npm test`, `npm run check:build`, and `npm run deploy`. Deployment provisions the SQLite Durable Object binding. Run `npx wrangler secret put GH_APP_CLIENT_SECRET` and enter the secret at the private prompt. Keep it out of source control, Pages configuration and chat. The Worker declines requests until its configuration and secret are available. [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+6. Open `https://YOUR-PUBLISHER-HOST/review`. It should show **GitHub publisher** and a link back to the website. Set `publisher_url` in the site's `_config.yml` to the verified HTTPS origin and publish the Pages configuration. Open an intended edit on the site, continue to the publisher, and sign in with the owner’s GitHub account. Review the repository, branch, filename, and Markdown before confirming the first commit.
+
+## What is stored
+
+An initial handoff expires after five minutes. The publisher keeps one draft per session for up to one hour. Markdown is limited to 64 KiB of UTF-8. Each review is bound to a fresh nonce. Updating an existing file also requires the original Git blob SHA. A stale, repeated, or uncertain submission must be reviewed again. The publisher shows the resulting commit or links to the file history.
+
+Server-side Durable Object storage holds the draft, the short-lived authorization state, and the verified GitHub user access token. The browser receives opaque, host-only, Secure, HttpOnly, SameSite=Lax cookies. OAuth state and S256 PKCE bind sign-in to the same browser. The publisher verifies the GitHub owner and repository by their numeric IDs and checks the installation's repository grant. It discards refresh tokens and caps sessions at eight hours or the GitHub token's earlier expiry. The site limits writes to supported Markdown paths in the fixed repository.
+
+**Sign out** ends this publisher session and discards its server-side credentials. To revoke the GitHub App authorization itself, use GitHub **Settings → Applications → Authorized GitHub Apps**. To return the site to one-time token publishing, clear `publisher_url` and rebuild Pages. Remove the Worker or uninstall the GitHub App separately if retiring the service.

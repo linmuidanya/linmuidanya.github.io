@@ -36,7 +36,6 @@
       link.href = `https://github.com/${repo}/commit/${commit}`;
       link.hidden = false;
     } else {
-      find("web-editor").open = true;
       status.textContent = stage === "conflict"
         ? "GitHub rejected this revision or filename. Check the latest file, then reopen the editor to reconcile your draft or choose a new filename."
         : "The result of the submission is unconfirmed. Check the file history on GitHub before preparing another submission. Your draft is available in the editor.";
@@ -64,6 +63,41 @@
   if (draft.stage !== "ready") {
     showOutcome(draft.stage, draft.commit);
     return;
+  }
+  const handoff = find("publisher-handoff");
+  if (handoff) {
+    let origin;
+    try {
+      const configured = handoff.dataset.origin;
+      const target = new URL(configured);
+      if (target.protocol === "https:" && [target.origin, target.origin + "/"].includes(configured) &&
+          target.origin !== location.origin) origin = target.origin;
+    } catch { /* Keep one-time publishing available if the configured URL is invalid. */ }
+    if (origin) {
+      handoff.action = origin + "/draft";
+      find("publisher-host").textContent = new URL(origin).host;
+      handoff.hidden = false;
+      handoff.addEventListener("submit", event => {
+        const bytes = new TextEncoder().encode(draft.content);
+        if (bytes.length > 65536) {
+          event.preventDefault();
+          status.textContent = "The GitHub publisher accepts up to 64 KiB of Markdown. Your draft is available in the editor.";
+          return;
+        }
+        if (handoff.querySelector("input")) { event.preventDefault(); return; }
+        const fields = {path: draft.path, baseSha: draft.baseSha || "", content: encodeContent(draft.content), returnUrl: draft.returnUrl};
+        for (const [name, value] of Object.entries(fields)) {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          input.value = value;
+          handoff.append(input);
+        }
+        // The top-level POST carries only the draft. The publisher independently authenticates and confirms the commit.
+      });
+      return;
+    }
+    status.textContent = "The publisher URL is unavailable. You can publish with a one-time token below.";
   }
   const authorization = find("authorization");
   authorization.append(find("credentials").content.cloneNode(true));
@@ -106,7 +140,7 @@
       message = "GitHub rate-limited this request. Wait before trying again.";
     } else if (reason.includes("protected branch") || reason.includes("repository rule") ||
         reason.includes("pull request") || reason.includes("gh006") || reason.includes("gh013")) {
-      message = "GitHub requires a different commit or branch workflow. Open the draft on GitHub to review its branch and pull request options.";
+      message = "GitHub requires a different commit or branch workflow. Check the branch or pull request requirements before submitting again.";
     } else if (code === 403 && (/\bsaml\b|\bsso\b|single[- ]sign[- ]on/.test(reason) ||
         response.headers.get("X-GitHub-SSO")?.startsWith("required"))) {
       message = "GitHub requires single sign-on authorization for this request. Check the token’s authorization on GitHub.";
@@ -123,7 +157,7 @@
         ? "GitHub reported a conflict with this filename or branch. Check the file on GitHub before choosing a filename."
         : "The file or branch changed. Compare your draft with the current file on GitHub before submitting again.";
     } else {
-      message = "GitHub rejected the file submission. Check the filename and contents, or review the draft in GitHub’s editor.";
+      message = "GitHub rejected the file submission. Check the filename and contents in the editor.";
     }
 
     return {stage, checkAccount, message: `${message} ${reference(response)}`};
@@ -143,11 +177,11 @@
     try {
       const login = await tokenLogin(headers, signal);
       if (login?.toLowerCase() === "linmuidanya") {
-        return `GitHub authenticated @${login}. Check this token’s selected repository and Contents permission in the settings above.`;
+        return `GitHub authenticated @${login}. Check this token’s selected repository and Contents permission under Token setup.`;
       }
       if (login) return `GitHub authenticated @${login}. For this personal repository, create a token while signed in as @linmuidanya.`;
     } catch { /* Keep the original write refusal if the account check is unavailable. */ }
-    return "The token account could not be checked. Verify the account and token settings above.";
+    return "The token account could not be checked. Verify the account and the settings under Token setup.";
   }
 
   function rememberRejection(stage) {
@@ -213,8 +247,6 @@
         if (!denied) saved = rememberRejection(rejection.stage);
         if (rejection.stage === "conflict") {
           showOutcome("conflict");
-        } else {
-          find("web-editor").open = true;
         }
         let message = rejection.message;
         if (rejection.checkAccount) {
@@ -253,5 +285,4 @@
     }
     showOutcome("attempted");
   });
-  window.SiteSubmitAccount?.(form, tokenLogin);
 })();

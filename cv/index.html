@@ -14,22 +14,20 @@ academic_styles: true
   </header>
 
   <section class="academic-records">
-    <h2>Publications and preprints</h2>
+    {% include page-block.html id="cv-publications-heading" label="Publications heading" %}
     {% include page-block.html id="publications" %}
   </section>
 
   <section class="academic-records">
-    <h2>Talks and lectures</h2>
+    {% include page-block.html id="cv-talks-heading" label="Talks heading" %}
     {% include page-block.html id="talks" %}
   </section>
 
   <section class="academic-records">
-    <h2>Seminar participation</h2>
     {% include page-block.html id="participation" %}
   </section>
 
   <section class="academic-teaching">
-    <h2>Teaching</h2>
     {% include page-block.html id="teaching" %}
   </section>
 </article>

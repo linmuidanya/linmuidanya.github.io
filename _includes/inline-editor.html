@@ -1,11 +1,14 @@
 <div class="shell inline-editor" data-inline-editor hidden>
   <div class="inline-editor-bar"><button type="button" class="content-edit-button" data-open-edit aria-expanded="false" aria-controls="page-edit-panel">Edit page</button></div>
-  <section id="page-edit-panel" class="inline-panel" aria-labelledby="page-edit-title" hidden>
+  <section id="page-edit-panel" data-writing-surface class="inline-panel" aria-labelledby="page-edit-title" hidden>
     <header class="inline-edit-heading">
       <h2 id="page-edit-title">Edit page</h2>
       <button class="text-button" type="button" data-close-edit>Close editor</button>
     </header>
-    <label class="inline-part" data-part-picker>Section <select data-edit-part></select></label>
+    <div data-part-picker>
+      <label class="inline-part">Section <select data-edit-part></select></label>
+      <p class="inline-edit-help">Review and submit the selected section. The preview shows it with the other published sections.</p>
+    </div>
     <details class="inline-recovery" data-about-recovery hidden>
       <summary>Recover earlier About drafts</summary>
       <p>Copy the passages you want to keep into the About page’s Markdown editor.</p>
@@ -17,12 +20,25 @@
       <details><summary>Current published Markdown</summary><pre data-current-source></pre></details>
       <button type="button" class="content-edit-button" data-accept-base>Use my draft with this version</button>
     </div>
+    {% include writing-tools.html key="page" %}
     <div class="inline-columns">
       <div class="inline-source-column">
-        <div class="inline-field-label"><label for="page-edit-text">Markdown</label><label data-full-toggle hidden><input type="checkbox" data-full-source> Include file metadata</label></div>
+        <div class="inline-field-label"><label for="page-edit-text">Markdown</label></div>
+        <p class="inline-edit-help" id="inline-metadata-help" data-metadata-help hidden>Edit the title, tags, and description between the two <code>---</code> lines. Write the page text below them.</p>
         <textarea id="page-edit-text" data-edit-text spellcheck="true"></textarea>
       </div>
-      <div class="inline-preview-column"><h3>Preview</h3><div class="prose inline-preview" data-edit-preview></div></div>
+      <div class="inline-preview-column">
+        <div class="inline-field-label">
+          <h3>Preview</h3><button class="text-button" type="button" data-edit-title hidden>Edit title</button>
+        </div>
+        <div class="prose inline-preview" data-edit-preview>
+          <p data-metadata-error role="status" hidden></p>
+          <div data-preview-document>
+            <header class="inline-preview-metadata" data-preview-metadata hidden></header>
+            <div data-preview-body></div>
+          </div>
+        </div>
+      </div>
     </div>
     {% include math-examples.html %}
     <div class="inline-controls">

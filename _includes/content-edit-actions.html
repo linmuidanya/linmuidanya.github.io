@@ -1,20 +1,12 @@
 {% assign document = include.item %}
 {% if include.compact %}
   <a class="content-edit-button" href="{{ document.url | relative_url | escape }}#edit-markdown" aria-label="Edit {{ document.title | escape }}">Edit</a>
-{% else %}
-  <a class="content-edit-button" href="#edit-markdown">
-    {% if document.kind == "markdown" %}Edit note{% elsif document.file_path and document.editor_content %}Edit details{% elsif document.file_path %}Add details{% else %}Edit post{% endif %}
-  </a>
-  {% if document.editor_content %}
-    <a class="text-link" href="{{ '/write/' | relative_url }}?path={{ document.source_path | url_encode }}&amp;source=github">Edit fields</a>
-  {% endif %}
-  {% if document.file_path and document.kind != "markdown" %}
-    {% if document.kind == "source" %}
-      <a class="content-edit-button" href="https://github.com/{{ site.repository }}/edit/main{{ document.file_path | escape }}">Edit source</a>
-    {% else %}
-      <a class="content-edit-button" aria-describedby="replace-file-help" href="https://github.com/{{ site.repository }}/upload/main/resources/{{ document.category | escape }}">
-        Replace {% if document.kind == "pdf" %}PDF{% elsif document.kind == "image" %}image{% else %}file{% endif %}
-      </a>
-    {% endif %}
+{% elsif document.file_path and document.kind != "markdown" %}
+  {% if document.kind == "source" %}
+    <a class="content-edit-button" href="https://github.com/{{ site.repository }}/edit/main{{ document.file_path | escape }}">Edit source</a>
+  {% else %}
+    <a class="content-edit-button" aria-describedby="replace-file-help" href="https://github.com/{{ site.repository }}/upload/main/resources/{{ document.category | escape }}">
+      Replace {% if document.kind == "pdf" %}PDF{% elsif document.kind == "image" %}image{% else %}file{% endif %}
+    </a>
   {% endif %}
 {% endif %}

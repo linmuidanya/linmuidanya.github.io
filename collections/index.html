@@ -15,7 +15,8 @@ permalink: /collections/
     {% assign series_posts = group.items | sort: 'series_order' %}
     <ol>{% for post in series_posts %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ol>
   </section>{% endif %}{% endfor %}
-  <section class="math-blog-section"><h2>Standalone notes</h2>
+  <section class="math-blog-section">
+    {% include page-block.html id="standalone-notes-heading" label="Standalone notes heading" %}
     <ul>
     {% for note in site.data.resources.markdown %}<li><a href="{{ note.preview_path | relative_url }}">{{ note.title | escape }}</a></li>{% endfor %}
     {% for doc in site.data.resources.documents %}{% unless doc.kind != 'pdf' %}<li><a href="{{ doc.preview_path | relative_url }}">{{ doc.title | escape }}</a> <span class="math-blog-meta">PDF</span></li>{% endunless %}{% endfor %}

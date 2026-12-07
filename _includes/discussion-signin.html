@@ -1,5 +1,0 @@
-{% if site.data.comments.repo_id.size > 0 and include.category_id.size > 0 %}
-<p>Anyone can read the comments. Sign in with GitHub in the comment form to reply.</p>
-{% else %}
-<p>Anyone can read the comments. <a href="https://github.com/login?return_to={{ include.search | url_encode }}">Sign in with GitHub</a> to reply. GitHub remembers your sign-in in this browser.</p>
-{% endif %}
