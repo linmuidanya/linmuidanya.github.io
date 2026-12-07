@@ -2,6 +2,12 @@
 
 To change a published item, open it and choose **Edit page**. To start a post, choose [Create new item](/write/). The new-item form puts the title and tags into the file for you. Use its **Content** box for the body.
 
+## Add a jump link
+
+Use a normal Markdown link. For example, `[Teaching assistantships](/teaching/)` opens another page. To jump to a section, use its heading anchor: `[Choose the dates](#choose-the-dates)` jumps to the “Choose the dates” heading on this page. Use the full page path with the anchor, such as `/help/#choose-the-dates`, when linking from another page.
+
+The link lists on Talks & lectures, Blog & notes, and the homepage editor are editable Markdown blocks. Use **Edit page** and select the named links block to change its labels and destinations.
+
 ## Edit the title and metadata
 
 On a published post, choose **Edit page** and open **Post details**. For a new post, choose [Create new item](/write/) and open **Item options**. Fill in the details you know. In an existing post you can also edit the YAML *front matter* between the two `---` lines. Both methods change the same Markdown file. The article begins below the second line.

@@ -6,11 +6,7 @@ permalink: /notes/
 ---
 <section class="shell page-intro">
   {% include page-block.html id="notes" %}
-  <nav class="section-links" aria-label="Browse writing">
-    <a href="{{ '/write/' | relative_url }}">Create new item</a>
-    <a href="{{ '/collections/' | relative_url }}">All series and collections</a>
-    <a href="{{ '/tags/' | relative_url }}">Tag index</a>
-  </nav>
+  {% include markdown-nav.html id="notes-links" label="Browse writing" %}
 </section>
 
 {% assign blog_labels = 'blog,blogs,note,notes' | split: ',' %}

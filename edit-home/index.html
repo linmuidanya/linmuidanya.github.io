@@ -15,9 +15,6 @@ academic_styles: true
     <p>Copy the text you want to keep into your About draft.</p>
     <dl></dl>
   </details>
-  <nav class="section-links" aria-label="Related pages">
-    <a href="{{ '/' | relative_url }}">View homepage</a>
-    <a href="{{ '/cv/' | relative_url }}">Curriculum vitae</a>
-  </nav>
+  {% include markdown-nav.html id="edit-home-links" label="Homepage editor links" %}
 </div>
 <script src="{{ '/assets/js/home-editor.js' | relative_url }}" defer></script>

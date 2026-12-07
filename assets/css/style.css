@@ -158,7 +158,8 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .page-intro { padding-block: clamp(2rem, 6vw, 4rem) 2rem; }
 .page-intro h1 { max-width: 720px; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 680; letter-spacing: -.035em; }
 .page-intro > p:last-child, .page-intro > h1 + p { max-width: 560px; margin: 28px 0 0; color: var(--ink-soft); font-size: 1.08rem; }
-.section-links { display: flex; flex-wrap: wrap; gap: .45rem 1.5rem; margin-top: 1rem; }
+.section-links { margin-top: 1rem; }
+.section-links > .page-markdown > ul { display: flex; flex-wrap: wrap; gap: .45rem 1.5rem; list-style: none; margin: 0; padding: 0; }
 .section-links a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
 .writing-archive > .page-markdown h2 { margin: 0 0 1rem; font-size: 1.2rem; }
 .page-intro-short { min-height: 55vh; }

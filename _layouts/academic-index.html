@@ -13,7 +13,7 @@ academic_tags:
       {% include page-block.html id="talks" label="Talks introduction" %}
       {% include academic-post-list.html kind="talks" %}
     </div>
-    <nav class="section-links" aria-label="Related pages"><a href="{{ '/teaching/' | relative_url }}">Teaching assistantships</a></nav>
+    {% include markdown-nav.html id="talks-links" label="Talks & lectures links" %}
   {% else %}
     {% capture listing_html %}{% include page-block.html id=page.post_category %}{% endcapture %}
     <div class="academic-records academic-listing">{{ listing_html }}</div>
