@@ -1,6 +1,6 @@
 ## Papers & Preprints
 
-1. **[Exact Anti-Ramsey Numbers for kP₄ ∪ tP₂ via Matchings](https://arxiv.org/abs/2612.03588)**
+1. **[Exact Anti-Ramsey Numbers for kP₄ ∪ tP₂ via Matchings](/publications/anti-ramsey-numbers-via-matchings/)**
 
     Ali Ghalavand and Duo-Lei Wang · arXiv:2612.03588, 2026 (preprint)
 

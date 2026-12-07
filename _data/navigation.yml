@@ -3,6 +3,7 @@
   sections: [about, cv]
 - label: Publications & preprints
   url: /publications/
+  sections: [publications]
 - label: Talks & lectures
   url: /talks/
   sections: [lectures]

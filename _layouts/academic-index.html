@@ -7,10 +7,13 @@ academic_tags:
 <div class="shell math-blog-page">
   {% assign heading_block = page.post_category | append: '-heading' %}
   <header class="math-blog-header">{% include page-block.html id=heading_block %}</header>
-  <div class="academic-records academic-listing">{% include page-block.html id=page.post_category %}</div>
+  {% capture listing_html %}{% include page-block.html id=page.post_category %}{% endcapture %}
+  <div class="academic-records academic-listing">{{ listing_html }}</div>
   {% assign listing_text = site.data.page_text[page.post_category].source | strip %}
   {% assign index_tags = layout.academic_tags[page.post_category] %}
   {% capture related_posts %}{% for post in site.posts %}
+    {% capture listed_link %}href="{{ post.url | relative_url | escape }}"{% endcapture %}
+    {% if listing_html contains listed_link %}{% continue %}{% endif %}
     {% assign labels = post.tags | concat: post.categories %}
     {% for label in labels %}
       {% assign key = label | strip | downcase %}
