@@ -22,7 +22,11 @@ Let $M$ be a matching in a graph $G$.
 
 Quote a title that contains a colon followed by a space. Tags can include your own topics. The tags `preprint` or `publication` list a post under [Publications & preprints](/publications/), `talk` or `lecture` under [Talks & lectures](/talks/), and `library` in the [Library](/resources/). Posts with the same `series` appear together in [Collections](/collections/), ordered by the number in `series_order`. Omit both series fields for a standalone post.
 
-The optional `type: Preprint` displays “Preprint” above the article title. Add `reading_time: 8 min` to show a reading estimate. Set `comments: false` to close comments on one post. For LaTeX inside a YAML title, use single quotes to keep backslashes literal, for example `title: 'Matchings in $G \cup H$'`.
+The optional `type: Preprint` displays “Preprint” above the article title. Add `reading_time: 8 min` to show a reading estimate. Set `comments: false` to close comments on one post. In the **Create new item** title box, type the formula between dollar signs, as in `Matchings in $G \cup H$`. In **Edit page**, use single quotes around the YAML title to keep backslashes literal. For example:
+
+```yaml
+title: 'Exact Anti-Ramsey Numbers for $kP_4 \cup tP_2$ via Matchings'
+```
 
 Keep the filename and any existing `permalink` when editing a published post. Its links, feed entry, and comment thread use that address. For [About](/), edit the headings and paragraphs directly. On [CV](/cv/), select the section you want to change. Those pages use plain Markdown.
 

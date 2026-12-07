@@ -245,14 +245,19 @@
     title.textContent = fields.title.value || "Untitled document";
     const description = document.createElement("p");
     description.textContent = fields.description.value;
-    previewHeader.replaceChildren(type, title);
-    if (description.textContent) previewHeader.append(description);
-
-    if (!preview.contains(previewContent)) preview.replaceChildren(previewHeader, previewContent);
+    const layout = (body) => {
+      previewHeader.replaceChildren(type, title);
+      if (description.textContent) previewHeader.append(description);
+      previewHeader.classList.toggle("site-tex", /[$\\]/.test(previewHeader.textContent));
+      previewContent.replaceChildren(body);
+      const page = document.createDocumentFragment();
+      page.append(previewHeader, previewContent);
+      return page;
+    };
     try {
-      await window.SiteMarkdown.render(previewContent, fields.body.value);
+      await window.SiteMarkdown.render(preview, fields.body.value, layout);
     } catch (_) {
-      previewContent.textContent = "Preview unavailable. Your Markdown is still in the editor.";
+      preview.replaceChildren(layout(document.createTextNode("Preview unavailable. Your Markdown is still in the editor.")));
     }
     updateOutline(previewContent);
   };
