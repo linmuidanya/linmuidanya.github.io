@@ -90,7 +90,9 @@ Use `$x^2$` for inline mathematics and `$$…$$` for a displayed equation. **Mar
 
 Use **Edit page** on About, CV, Publications, or Talks & lectures to edit the corresponding Markdown records. Talks and lectures share one list at `/talks/` and the original `/lectures/` address. Tagged posts appear under **Related posts** and retain their existing URLs. CV and Talks & lectures share the teaching table. About keeps its own copy that you can edit independently.
 
-### Post comments
+### Comments
+
+The main menu’s **Comments** link opens `/comments/` for general site feedback. Its GitHub links and Giscus form use the General category and a fixed thread identity from `feedback` in `_data/comments.yml`. The prefilled first discussion includes the hidden SHA-1 marker that Giscus searches for. Keep that marker in the discussion body. The page introduction is editable in `page-content/comments.md`.
 
 Discussions is enabled. Each post links to discussions about its permalink and lets readers start one on GitHub. To embed the reply form on the post, install the Giscus GitHub app for this repository and run **Actions → Deploy site → Run workflow** on `main`. The build resolves the IDs for the category in `_data/comments.yml`. Giscus threads use strict pathname matching, so keep published post URLs stable.
 

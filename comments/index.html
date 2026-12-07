@@ -1,0 +1,27 @@
+---
+layout: default
+title: Comments
+description: General feedback and suggestions for Mathematical Notes.
+permalink: /comments/
+---
+<article class="shell math-blog-page">
+  <header class="math-blog-header">{% include page-block.html id="comments" %}</header>
+  {% assign config = site.data.comments %}
+  {% if config.enabled %}
+    {% assign feedback = config.feedback %}
+    {% assign discussions = config.repo | prepend: 'https://github.com/' | append: '/discussions' %}
+    {% capture query %}in:body "{{ feedback.marker }}"{% endcapture %}
+    {% capture starter %}Website feedback for {{ page.url | absolute_url }}
+
+<!-- sha1: {{ feedback.marker }} -->{% endcapture %}
+    <div class="math-blog-section">
+      <p><a href="{{ discussions }}?discussions_q={{ query | url_encode }}">Read or reply to site feedback on GitHub</a></p>
+      <p>If the thread hasn’t been started, <a href="{{ discussions }}/new?category={{ feedback.category | slugify | url_encode }}&amp;title={{ feedback.term | url_encode }}&amp;body={{ starter | url_encode }}">start the feedback discussion</a>.</p>
+      {% if config.repo_id.size > 0 and feedback.category_id.size > 0 %}
+        {% include giscus.html category=feedback.category category_id=feedback.category_id mapping="specific" term=feedback.term %}
+      {% endif %}
+    </div>
+  {% else %}
+    <p>Comments are closed.</p>
+  {% endif %}
+</article>

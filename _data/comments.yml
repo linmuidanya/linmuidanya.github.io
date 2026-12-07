@@ -5,3 +5,10 @@ category: "Announcements"
 fallback_category: "general"
 repo_id: ""
 category_id: ""
+
+# Keep this identity stable for both GitHub and Giscus. The marker is SHA-1 of the term.
+feedback:
+  term: "Mathematical Notes website feedback"
+  marker: "8ccf34f29eda31aae5c8b67e21e98c46782fdf07"
+  category: "General"
+  category_id: "DIC_kwDOThArf84DMy86"
