@@ -37,6 +37,9 @@
             <header class="inline-preview-metadata" data-preview-metadata hidden></header>
             <div data-preview-body></div>
           </div>
+          {% if page.is_academic_home or page.url == '/edit-home/' %}
+            {% include recent-writing.html heading_id="recent-writing-preview-heading" %}
+          {% endif %}
         </div>
       </div>
     </div>

@@ -1,6 +1,9 @@
 ---
 layout: default
 ---
-<article class="academic-page about-page">
-  {% include page-block.html id="about-page" label="About" %}
-</article>
+<div class="academic-page">
+  <article class="about-page">
+    {% include page-block.html id="about-page" label="About" %}
+  </article>
+  {% include recent-writing.html %}
+</div>

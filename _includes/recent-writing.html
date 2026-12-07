@@ -1,0 +1,22 @@
+{% assign heading_id = include.heading_id | default: 'recent-writing-heading' %}
+<section class="math-blog-section recent-writing" aria-labelledby="{{ heading_id }}">
+  <header class="writing-heading">
+    <h2 id="{{ heading_id }}">Recent notes &amp; blogs</h2>
+    <a href="{{ '/notes/' | relative_url }}">All writing</a>
+  </header>
+  {% if site.posts.size > 0 %}
+  <ul class="recent-writing-list">
+    {% for post in site.posts limit:3 %}
+    <li class="math-blog-entry">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time>
+      <div>
+        <h3><a href="{{ post.url | relative_url | escape }}">{{ post.title | escape }}</a></h3>
+        <span class="math-blog-meta">{{ post.type | default: "Note" | escape }}{% if post.term %} · {{ post.term | escape }}{% endif %}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No posts yet.</p>
+  {% endif %}
+</section>

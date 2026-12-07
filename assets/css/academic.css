@@ -30,6 +30,8 @@
 .about-page .page-markdown > :is(ol, ul) { padding-left:1.5rem; }
 .about-page li > p { margin:.35rem 0; }
 .about-page .page-markdown > p:has(> a[id]:only-child) { margin:0; }
+.recent-writing .writing-heading { padding:0; }
+.recent-writing-list { margin:0; padding:0; list-style:none; overflow-wrap:anywhere; }
 @media(max-width:480px) {
   .academic-nav a { display:inline-flex; align-items:center; min-height:44px; }
   .academic-header { padding-bottom:1.45rem; }
