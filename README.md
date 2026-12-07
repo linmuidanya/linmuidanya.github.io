@@ -46,6 +46,8 @@ GitHub Pages rebuilds automatically when a commit reaches `main`. The Actions wo
 
 Drafts are saved in the browser. Typing, previewing, closing the editor and opening **Review submission** leave GitHub untouched. On the final screen, check the source file and authorize **Submit to GitHub** with a fine-grained personal access token limited to this repository with **Contents → Read and write**. The site sends the token directly to GitHub for that submission and never saves it. A successful commit triggers the Pages build. If a file changed after the draft started, compare the newer version and reapply the edit before submitting again. [GitHub token settings](https://github.com/settings/personal-access-tokens)
 
+To reuse your working token, open **Use a password manager** on the review screen. **Verify & save token** checks the account with GitHub. Save the token in your password manager for `linmuidanya.github.io`. On later edits, use **Fill saved token** where your browser offers a credential chooser, or use your password manager’s AutoFill. Only **Submit to GitHub** creates a commit. You can forget the remembered username on the site and remove the saved token in your password manager.
+
 You can also use your normal GitHub sign-in. On the review screen, copy the Markdown, open the linked GitHub editor, paste your draft, and choose **Commit changes**. If the site reports an unconfirmed submission, check the linked file history first.
 
 ## Post metadata
@@ -94,6 +96,6 @@ Use **Edit page** on About, CV, Publications, or Talks & lectures to edit the co
 
 The main menu’s **Comments** link opens `/comments/` for general site feedback. Its GitHub links and Giscus form use the General category and a fixed thread identity from `feedback` in `_data/comments.yml`. The prefilled first discussion includes the hidden SHA-1 marker that Giscus searches for. Keep that marker in the discussion body. The page introduction is editable in `page-content/comments.md`.
 
-Discussions is enabled. Each post links to discussions about its permalink and lets readers start one on GitHub. To embed the reply form on the post, install the Giscus GitHub app for this repository and run **Actions → Deploy site → Run workflow** on `main`. The build resolves the IDs for the category in `_data/comments.yml`. Giscus threads use strict pathname matching, so keep published post URLs stable.
+Discussions is enabled. Anyone can read public comments. To post or reply, readers sign in with their own GitHub account. GitHub remembers the session in that browser until it expires or the reader signs out. Each post links to its own discussion. To embed the reply form, install the Giscus GitHub app for this repository and run **Actions → Deploy site → Run workflow** on `main`. Readers authorize Giscus on their first embedded reply. The build resolves the IDs for the category in `_data/comments.yml`. Giscus threads use strict pathname matching, so keep published post URLs stable.
 
 Use `comments: false` in a post’s front matter to close comments on that post, or `enabled: false` in `_data/comments.yml` to disable comments sitewide. IDs can also be supplied explicitly from the Giscus configurator.

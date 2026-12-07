@@ -69,7 +69,7 @@
   authorization.append(find("credentials").content.cloneNode(true));
   const form = authorization.querySelector("form");
   const token = find("token");
-  const button = form.querySelector("button");
+  const button = form.querySelector('button[type="submit"]');
   window.addEventListener("pagehide", () => { token.value = ""; });
 
   function encodeContent(content) {
@@ -129,21 +129,23 @@
     return {stage, checkAccount, message: `${message} ${reference(response)}`};
   }
 
+  async function tokenLogin(headers, signal) {
+    const response = await fetch("https://api.github.com/user", {
+      method: "GET", credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer",
+      headers, signal
+    });
+    if (!response.ok) return null;
+    const {login} = await response.json();
+    return typeof login === "string" && /^[a-z\d][a-z\d-]{0,38}$/i.test(login) ? login : null;
+  }
+
   async function checkTokenAccount(headers, signal) {
     try {
-      const response = await fetch("https://api.github.com/user", {
-        method: "GET", credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer",
-        headers, signal
-      });
-      if (response.ok) {
-        const {login} = await response.json();
-        if (typeof login === "string" && /^[a-z\d][a-z\d-]{0,38}$/i.test(login)) {
-          if (login.toLowerCase() === "linmuidanya") {
-            return `GitHub authenticated @${login}. Check this token’s selected repository and Contents permission in the settings above.`;
-          }
-          return `GitHub authenticated @${login}. For this personal repository, create a token while signed in as @linmuidanya.`;
-        }
+      const login = await tokenLogin(headers, signal);
+      if (login?.toLowerCase() === "linmuidanya") {
+        return `GitHub authenticated @${login}. Check this token’s selected repository and Contents permission in the settings above.`;
       }
+      if (login) return `GitHub authenticated @${login}. For this personal repository, create a token while signed in as @linmuidanya.`;
     } catch { /* Keep the original write refusal if the account check is unavailable. */ }
     return "The token account could not be checked. Verify the account and token settings above.";
   }
@@ -251,4 +253,5 @@
     }
     showOutcome("attempted");
   });
+  window.SiteSubmitAccount?.(form, tokenLogin);
 })();

@@ -24,6 +24,11 @@ button:disabled { opacity: .65; cursor: wait; }
 #web-editor p { max-width: 62ch; }
 .web-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.15rem; }
 .web-actions button { background: #ecf0f5; color: #263750; }
+#account-manager { margin-top: 1rem; }
+#account-manager summary { color: #164bb6; cursor: pointer; }
+#account-manager p { margin-block: .65rem; }
+#account-manager button { padding: .45rem .7rem; }
+#account-feedback:empty, body[data-submit-state="submitting"] #account-manager { display: none; }
 #web-manual-copy { margin-top: 1rem; }
 #web-manual-copy textarea { width: 100%; padding: .6rem; font: .9rem monospace; }
 #web-copy-status:empty, .web-uncertain, .web-conflict,

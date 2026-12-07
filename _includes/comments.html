@@ -6,9 +6,11 @@
     {%- assign post_url = include.post.url | absolute_url -%}
     {%- capture search_query -%}in:body "{{ post_url }}"{%- endcapture -%}
     {%- capture discussions -%}https://github.com/{{ config.repo | escape }}/discussions{%- endcapture -%}
+    {%- capture thread_search -%}{{ discussions }}?discussions_q={{ search_query | url_encode }}{%- endcapture -%}
     <section id="comments" class="math-blog-comments" aria-labelledby="comments-heading">
       <h2 id="comments-heading">Comments</h2>
-      <p><a href="{{ discussions }}?discussions_q={{ search_query | url_encode }}">Read discussions about this post on GitHub</a></p>
+      {% include discussion-signin.html search=thread_search category_id=config.category_id %}
+      <p><a href="{{ thread_search | escape }}">Read discussions about this post on GitHub</a></p>
       {% if config.repo_id.size > 0 and config.category_id.size > 0 %}
       {% include giscus.html category=config.category category_id=config.category_id mapping="pathname" %}
       {% else %}
