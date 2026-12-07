@@ -21,3 +21,6 @@ button:disabled { opacity: .65; cursor: wait; }
 #token-settings { margin-block: 1rem; }
 #token-settings summary { color: #164bb6; cursor: pointer; }
 #token-settings p { margin-block: .6rem; }
+#batch-files { list-style: none; padding: 0; }
+#batch-files li { padding: .7rem 0; border-bottom: 1px solid #d4dce6; overflow-wrap: anywhere; }
+#batch-files p { margin: .2rem 0 0; color: #485769; font-size: .9rem; }

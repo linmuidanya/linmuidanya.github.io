@@ -1,9 +1,12 @@
-import { MAX_BODY_BYTES, SITE_ORIGIN, parseDraft } from "./policy.js";
+import { MAX_BODY_BYTES, MAX_BATCH_BODY_BYTES, SITE_ORIGIN, parseBatchForm, parseDraft } from "./policy.js";
 import { errorPage, reviewPage } from "./ui.js";
-import { authorizeURL, confirmRepository, exchange, putDraft, secret } from "./github.js";
+import { authorizeURL, confirmRepository, exchange, publishBatch, putDraft, secret } from "./github.js";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const CHUNK = 128 * 1024; // ASCII base64 characters per SQLite row
+const STAGED_UPLOAD_LIMIT = 32 * 1024 * 1024;
+const ACTIVE_UPLOAD_LIMIT = 64 * 1024 * 1024;
 const COOKIE = "__Host-publisher";
 const HANDOFF = "__Host-publisher-handoff";
 const ID = /^[A-Za-z0-9_-]{43}$/;
@@ -48,29 +51,44 @@ function matches(a, b) {
   return diff === 0;
 }
 
-async function readForm(request, limit) {
-  const type = request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
-  if (type !== "application/x-www-form-urlencoded") throw new Problem(415, "Send a URL-encoded form.");
+async function readForm(request, limit, multipart = false) {
+  const header = request.headers.get("Content-Type") || "";
+  const type = header.split(";")[0].trim().toLowerCase();
+  if (type !== (multipart ? "multipart/form-data" : "application/x-www-form-urlencoded")) {
+    throw new Problem(415, "Open this form from the website.");
+  }
   const length = Number(request.headers.get("Content-Length"));
   if (!request.body || length > limit) throw new Problem(413, "The submission is missing or too large.");
-  const reader = request.body.getReader();
   // Stream the actual bytes. Content-Length is optional and is not the limit.
-  const chunks = [];
   let size = 0;
-  for (;;) {
-    const {done, value} = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > limit) {
-      await reader.cancel();
-      throw new Problem(413, "The submission is too large.");
+  const deadline = multipart ? AbortSignal.timeout(120_000) : undefined;
+  const bounded = request.body.pipeThrough(new TransformStream({
+    transform(chunk, stream) {
+      size += chunk.byteLength;
+      if (size > limit) throw new Problem(413, "The submission is too large.");
+      stream.enqueue(chunk);
     }
-    chunks.push(value);
+  }), {signal: deadline});
+  const data = new Response(bounded, {headers: {"Content-Type": header}});
+  try {
+    return multipart ? await data.formData() : new URLSearchParams(await data.text());
+  } catch {
+    if (size > limit) throw new Problem(413, "The submission is too large.");
+    if (deadline?.aborted) throw new Problem(408, "Receiving the batch timed out. Reopen it from the website.");
+    throw new Problem(400, "The submission form was incomplete.");
   }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
-  return new URLSearchParams(new TextDecoder().decode(bytes));
+}
+
+async function uploadReceipt(draft) {
+  const files = [];
+  for (const file of draft.files) {
+    const binary = atob(file.content);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    files.push({path: file.path, bytes: bytes.length, digest: Array.from(digest, n => n.toString(16).padStart(2, "0")).join("")});
+  }
+  return {kind: "upload", baseRevision: draft.baseRevision, returnUrl: draft.returnUrl, uploadId: secret(), files};
 }
 
 function configured(env, origin) {
@@ -110,6 +128,9 @@ export class PublisherState {
       busyUntil INTEGER, commitSha TEXT, message TEXT NOT NULL DEFAULT ''
     )`);
     this.sql.exec("CREATE TABLE IF NOT EXISTS handoffs (id TEXT PRIMARY KEY, expires INTEGER NOT NULL, draft TEXT NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS uploads (id TEXT PRIMARY KEY, bytes INTEGER NOT NULL, claimed INTEGER NOT NULL)");
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS upload_chunks (upload TEXT NOT NULL, file INTEGER NOT NULL,
+      part INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(upload, file, part))`);
   }
 
   one(query, ...args) { return this.sql.exec(query, ...args).toArray()[0]; }
@@ -121,6 +142,64 @@ export class PublisherState {
     this.sql.exec("UPDATE sessions SET oauthState=NULL, verifier=NULL, oauthUntil=NULL, exchangeAttempt=NULL WHERE oauthUntil <= ?", now);
     this.sql.exec(`UPDATE sessions SET draft=NULL, draftUntil=NULL, incoming=NULL, nonce=NULL, stage='ready', busyUntil=NULL,
       commitSha=NULL, message='The publisher draft expired. Reopen it from the website editor.' WHERE draftUntil <= ?`, now);
+    this.pruneUploads();
+  }
+
+  pruneUploads() {
+    // Opaque payloads are reachable only from an unexpired handoff or an active review.
+    this.sql.exec(`DELETE FROM uploads WHERE id NOT IN (
+      SELECT json_extract(draft,'$.uploadId') FROM handoffs WHERE json_type(draft,'$.uploadId')='text'
+      UNION ALL SELECT json_extract(draft,'$.uploadId') FROM sessions
+        WHERE stage NOT IN ('done','conflict') AND json_type(draft,'$.uploadId')='text')`);
+    this.sql.exec("DELETE FROM upload_chunks WHERE upload NOT IN (SELECT id FROM uploads)");
+  }
+
+  stageUpload(draft, receipt) {
+    const size = receipt.files.reduce((total, file) => total + file.bytes, 0);
+    const staged = this.one("SELECT coalesce(sum(bytes),0) AS n FROM uploads WHERE claimed=0").n;
+    if (staged + size > STAGED_UPLOAD_LIMIT) throw new Problem(429, "Upload staging is full. Try again after the pending reviews expire.");
+    this.sql.exec("INSERT INTO uploads VALUES (?,?,0)", receipt.uploadId, size);
+    draft.files.forEach(({content}, file) => {
+      for (let pos = 0; pos < content.length; pos += CHUNK) {
+        this.sql.exec("INSERT INTO upload_chunks VALUES (?,?,?,?)", receipt.uploadId, file, pos / CHUNK, content.slice(pos, pos + CHUNK));
+      }
+    });
+  }
+
+  batchForPublish(draft) {
+    if (draft.kind === "delete") return globalThis.SiteBatch.validate({kind: draft.kind, baseRevision: draft.baseRevision, items: draft.items});
+    if (!this.one("SELECT 1 AS found FROM uploads WHERE id=? AND claimed=1", draft.uploadId)) throw new Error("Upload expired.");
+    const files = draft.files.map(({path, bytes}, index) => {
+      const parts = this.sql.exec("SELECT data FROM upload_chunks WHERE upload=? AND file=? ORDER BY part", draft.uploadId, index);
+      const content = parts.toArray().map(part => part.data).join("");
+      if (content.length !== 4 * Math.ceil(bytes / 3)) throw new Error("Upload incomplete.");
+      return {path, content};
+    });
+    return globalThis.SiteBatch.validate({kind: "upload", baseRevision: draft.baseRevision, files});
+  }
+
+  async handoff(request) {
+    const multipart = /^multipart\/form-data(?:;|$)/i.test(request.headers.get("Content-Type") || "");
+    if (multipart && this.batchBusy) throw new Problem(429, "Another batch is in progress. Try again shortly.");
+    if (multipart) this.batchBusy = true;
+    try {
+      const fields = await readForm(request, multipart ? MAX_BATCH_BODY_BYTES : MAX_BODY_BYTES, multipart);
+      let draft;
+      try { draft = multipart ? parseBatchForm(fields) : parseDraft(fields); }
+      catch { throw new Problem(400, "The submission contains an invalid path, revision, return address, or file. Reopen it in the website editor."); }
+      const receipt = draft.kind === "upload" ? await uploadReceipt(draft) : draft;
+      const handoff = secret();
+      const incoming = secret(); // A separate HttpOnly cookie authorizes consumption of this public correlation label.
+      this.storage.transactionSync(() => {
+        if (this.one("SELECT count(*) AS n FROM handoffs").n >= 64) throw new Problem(429, "The publisher is busy. Try again in five minutes.");
+        if (draft.kind === "upload") this.stageUpload(draft, receipt);
+        this.sql.exec("INSERT INTO handoffs VALUES (?, ?, ?)", handoff + "." + incoming, Date.now() + 5 * MINUTE, JSON.stringify(receipt));
+      });
+      // Bind to the owner's first-party session only after the cross-site POST.
+      return redirect("/review?incoming=" + incoming, [cookie(HANDOFF, handoff, 300)]);
+    } finally {
+      if (multipart) this.batchBusy = false;
+    }
   }
 
   async alarm() {
@@ -138,19 +217,7 @@ export class PublisherState {
       const url = new URL(request.url);
       const path = url.pathname;
       if (path === "/") return redirect();
-      if (path === "/draft") {
-        const fields = await readForm(request, MAX_BODY_BYTES);
-        let draft;
-        try { draft = parseDraft(fields); }
-        catch { throw new Problem(400, "The draft, filename, return link or original revision was invalid. Reopen it in the website editor."); }
-        if (this.one("SELECT count(*) AS n FROM handoffs").n >= 64) throw new Problem(429, "The publisher is busy. Try again in five minutes.");
-        const handoff = secret();
-        const incoming = secret(); // Public correlation label; only the separate HttpOnly cookie can claim the draft.
-        this.sql.exec("INSERT INTO handoffs VALUES (?, ?, ?)", handoff + "." + incoming, Date.now() + 5 * MINUTE, JSON.stringify(draft));
-        // A cross-site POST may omit an existing SameSite=Lax login. Do not replace
-        // its cookie here. A first-party GET consumes this single-use draft handoff.
-        return redirect("/review?incoming=" + incoming, [cookie(HANDOFF, handoff, 300)]);
-      }
+      if (path === "/draft") return await this.handoff(request);
       const sessionID = cookieID(request, COOKIE);
       if (path === "/review") return this.review(sessionID, cookieID(request, HANDOFF), url.searchParams.get("incoming"));
       if (path === "/callback") return await this.callback(sessionID, url.searchParams);
@@ -163,6 +230,7 @@ export class PublisherState {
       }
       if (path === "/logout") {
         this.sql.exec("DELETE FROM sessions WHERE id=?", sessionID);
+        this.pruneUploads();
         return redirect("/review", [cookie(COOKIE, "", 0), cookie(HANDOFF, "", 0)]);
       }
       if (path === "/login") {
@@ -192,6 +260,16 @@ export class PublisherState {
       if (!handoff) throw new Problem(409, "This draft handoff expired or another tab opened a different draft. Reopen the intended draft from its editor.");
       cookies.push(cookie(HANDOFF, "", 0));
       if (row?.busyUntil > now) throw new Problem(409, "A submission is still in progress. Return to review in a moment.");
+      const uploadId = JSON.parse(handoff.draft).uploadId;
+      if (uploadId) {
+        const upload = this.one("SELECT bytes FROM uploads WHERE id=? AND claimed=0", uploadId);
+        if (!upload) throw new Problem(409, "This upload expired. Reopen it from the website.");
+        const active = this.one("SELECT coalesce(sum(bytes),0) AS n FROM uploads WHERE claimed=1").n;
+        const priorId = row?.draft && JSON.parse(row.draft).uploadId;
+        const prior = priorId ? this.one("SELECT bytes FROM uploads WHERE id=?", priorId)?.bytes || 0 : 0;
+        if (active + upload.bytes - prior > ACTIVE_UPLOAD_LIMIT) throw new Problem(429, "The publisher is at its upload storage limit. Try again later.");
+        this.sql.exec("UPDATE uploads SET claimed=1 WHERE id=?", uploadId);
+      }
       if (!row) {
         if (this.one("SELECT count(*) AS n FROM sessions").n >= 64) throw new Problem(429, "The publisher has reached its session limit. Try again later.");
         sessionID = secret();
@@ -201,6 +279,7 @@ export class PublisherState {
       this.sql.exec(`UPDATE sessions SET draft=?,draftUntil=?,incoming=?,nonce=?,stage='ready',
         busyUntil=NULL,commitSha=NULL,message='' WHERE id=?`, handoff.draft, now + HOUR, incoming, secret(), sessionID);
       this.sql.exec("DELETE FROM handoffs WHERE id=?", key);
+      this.pruneUploads();
       return this.one("SELECT * FROM sessions WHERE id=?", sessionID);
     });
     return response(reviewPage({
@@ -246,7 +325,8 @@ export class PublisherState {
       throw new Problem(409, "This review changed or was already submitted. Open the current review.");
     }
     const draft = JSON.parse(session.draft);
-    const unknown = "The result is unconfirmed. Check the file history on GitHub before preparing another submission.";
+    const unknown = draft.kind ? "The batch result is unconfirmed. Check the main branch history on GitHub before preparing another submission." :
+      "The result is unconfirmed. Check the file history on GitHub before preparing another submission.";
     // Claim the nonce durably before any upstream write. A crash, reload, or
     // duplicate submit leaves the review locked until the owner checks history.
     this.sql.exec("UPDATE sessions SET stage='attempted', busyUntil=?, message=? WHERE id=?", now + MINUTE, unknown, session.id);
@@ -262,9 +342,40 @@ export class PublisherState {
       update("ready", "The repository could not be verified. Sign in again before publishing.", null, true);
       return redirect();
     }
-    const live = this.one("SELECT id FROM sessions WHERE id=? AND expires>? AND nonce=? AND stage='attempted' AND token IS NOT NULL",
-      session.id, Date.now(), nonce);
-    if (!live) throw new Problem(409, "The session expired or changed. Open the review again.");
+    const checkSession = () => {
+      const now = Date.now();
+      const live = this.one(`SELECT id FROM sessions WHERE id=? AND expires>? AND draftUntil>? AND nonce=?
+        AND stage='attempted' AND token IS NOT NULL`, session.id, now, now, nonce);
+      if (!live) throw new Problem(409, "The session expired or changed. Open the review again.");
+      this.sql.exec("UPDATE sessions SET busyUntil=? WHERE id=?", now + MINUTE, session.id);
+    };
+    checkSession();
+    if (draft.kind) {
+      const upload = draft.kind === "upload";
+      if (upload && this.batchBusy) {
+        update("ready", "Another batch is in progress. Review the files again in a moment.", null);
+        return redirect();
+      }
+      if (upload) this.batchBusy = true;
+      try {
+        const batch = this.batchForPublish(draft);
+        const commit = await publishBatch(session.token, batch, checkSession);
+        if (!/^[a-f0-9]{40}$/.test(commit || "")) throw new Error("Unconfirmed commit.");
+        update("done", "GitHub committed the batch. The website updates after its Pages build.", commit);
+      } catch (error) {
+        if (error.stage === "conflict") {
+          update("conflict", "The branch, files or published selection changed. Reopen the website and review a fresh selection.", null);
+        } else if (error.stage === "ready") {
+          const auth = error.status === 401 || error.status === 403;
+          update("ready", auth ? "Sign in again and check the app's repository access and branch rules." :
+            "GitHub did not apply this batch. Check the repository and review the files before trying again.", null, auth);
+        } else {
+          update("attempted", unknown, null);
+        }
+      } finally { if (upload) this.batchBusy = false; }
+      this.pruneUploads();
+      return redirect();
+    }
     try {
       const result = await putDraft(session.token, draft);
       if (result.status === 200 || result.status === 201) {

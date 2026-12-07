@@ -42,12 +42,12 @@ TEXT_EXTENSIONS = %w[
 ].freeze
 
 def read_markdown(path)
-  contents = path.read
+  contents = path.read(encoding: "bom|utf-8").scrub
   match = contents.match(/\A---\s*\n(.*?)\n---\s*(?:\n|\z)(.*)\z/m)
   return [{}, contents] unless match
 
   metadata = YAML.safe_load(match[1], permitted_classes: [Date, Time], aliases: true) || {}
-  [metadata, match[2]]
+  [metadata.is_a?(Hash) ? metadata : {}, match[2]]
 rescue Psych::Exception => error
   warn "Could not read #{path}: #{error.message.lines.first.strip}"
   [{}, contents]
@@ -154,7 +154,7 @@ CATEGORIES.each do |name, config|
       relative_path = attachment.relative_path_from(ROOT).to_s
       source_path = (sidecar || attachment).relative_path_from(ROOT).to_s
       kind = preview_kind(attachment, name)
-      title = metadata["title"] || display_title(stem)
+      title = metadata["title"].is_a?(String) ? metadata["title"] : display_title(stem)
       preview_name = "#{name}-#{slugify(stem)}"
       if used_previews[preview_name]
         preview_name = "#{preview_name}-#{Digest::SHA1.hexdigest(relative_path)[0, 10]}"
@@ -165,15 +165,16 @@ CATEGORIES.each do |name, config|
 
       entry = {
         "title" => title,
-        "description" => metadata["description"] || "",
-        "type" => metadata["type"] || attachment.extname.delete(".").upcase,
+        "description" => metadata["description"].is_a?(String) ? metadata["description"] : "",
+        "type" => metadata["type"].is_a?(String) ? metadata["type"] : attachment.extname.delete(".").upcase,
         "kind" => kind,
         "category" => name,
         "path" => raw_path,
         "size" => format_size(attachment.size),
         "preview_path" => preview_path
       }
-      entry["tags"] = metadata["tags"] if metadata["tags"]
+      tags = Array(metadata["tags"]).select { |tag| tag.is_a?(String) && !tag.strip.empty? }
+      entry["tags"] = tags unless tags.empty?
       entry["pinned"] = true if metadata["pinned"] == true || metadata["pinned"].to_s.downcase == "true"
       if entry["pinned"]
         entry["pin_weight"] = Integer(metadata.fetch("pin_weight", 100), exception: false) || 100
@@ -181,22 +182,34 @@ CATEGORIES.each do |name, config|
       entries << entry
 
       bytes = sidecar&.binread
+      editor_sha = bytes && EditorSource.blob_sha(bytes)
+      deletion_files = []
+      unless attachment.symlink? || sidecar&.symlink?
+        if sidecar == attachment
+          deletion_files << { "role" => "markdown", "path" => source_path, "baseSha" => editor_sha }
+        else
+          deletion_files << { "role" => "attachment", "path" => relative_path, "baseSha" => EditorSource.file_blob_sha(attachment) }
+          deletion_files << { "role" => "metadata", "path" => source_path, "baseSha" => editor_sha } if sidecar
+        end
+      end
       preview_metadata = entry.merge(
         "layout" => "resource",
+        "resource_body" => body,
         "permalink" => preview_path,
         "file_path" => raw_path,
         "source_path" => source_path,
         "editor_path" => sidecar ? source_path : "#{relative_path}.md",
         "editor_content" => bytes && Base64.strict_encode64(bytes),
-        "editor_base_sha" => bytes && EditorSource.blob_sha(bytes)
+        "editor_base_sha" => editor_sha,
+        "deletion_files" => deletion_files
       )
       unless sidecar
         fields = { "title" => title, "type" => entry["type"], "tags" => [], "attachment" => attachment.basename.to_s }
         preview_metadata["editor_initial"] = Base64.strict_encode64("#{YAML.dump(fields)}---\n\n")
       end
-      PREVIEWS_DIR.join("#{preview_name}.md").write(
-        "#{YAML.dump(preview_metadata)}---\n\n#{body.lstrip}"
-      )
+      # Keep uploaded Markdown out of the Liquid template. The layout escapes it
+      # for the static page, then the reader renders it with the site’s sanitizer.
+      PREVIEWS_DIR.join("#{preview_name}.md").write("#{YAML.dump(preview_metadata)}---\n")
     end
   end
 

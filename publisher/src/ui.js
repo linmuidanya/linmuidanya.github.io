@@ -16,20 +16,44 @@ ${nonce ? `<input type="hidden" name="nonce" value="${escape(nonce)}">` : ""}
 <button${secondary ? ' class="secondary"' : ""}>${escape(label)}</button></form>`;
 }
 
+function batchReview(draft) {
+  if (draft.kind === "upload") {
+    return `<h2>Upload ${draft.files.length} ${draft.files.length === 1 ? "file" : "files"}</h2>
+<ul>${draft.files.map(file => `<li><code>${escape(file.path)}</code> · ${file.bytes} bytes
+<details><summary>SHA-256 checksum</summary><code>${escape(file.digest)}</code></details></li>`).join("")}</ul>`;
+  }
+  const items = draft.items.map(item => {
+    const files = item.files.map(file => {
+      const path = file.path.split("/").map(encodeURIComponent).join("/");
+      return `<li>${escape(file.role)} · <a href="https://github.com/${REPO}/blob/${escape(draft.baseRevision)}/${escape(path)}"><code>${escape(file.path)}</code></a>
+<details><summary>Original Git blob</summary><code>${escape(file.baseSha)}</code></details></li>`;
+    });
+    return `<li>${escape(item.title)}<ul>${files.join("")}</ul></li>`;
+  });
+  return `<h2>Delete ${items.length} published ${items.length === 1 ? "item" : "items"}</h2><ul>${items.join("")}</ul>`;
+}
+
 export function reviewPage({draft, login, csrf, nonce, stage = "ready", message, commit}) {
   const back = draft?.returnUrl || `${SITE_ORIGIN}/manage/`;
   const parts = [`<a href="${escape(back)}">Back to website</a><h1>GitHub publisher</h1>`];
   if (login) parts.push(`<p>Signed in as <strong>@${escape(login)}</strong></p>`);
   if (message) parts.push(`<p role="status">${escape(message)}</p>`);
   if (draft) {
-    parts.push(`<dl><dt>Repository</dt><dd><code>${REPO}</code></dd><dt>Branch</dt><dd><code>main</code></dd>
-<dt>${draft.baseSha === null ? "Create" : "Update"}</dt><dd><code>${escape(draft.path)}</code></dd></dl>
+    parts.push(`<dl><dt>Repository</dt><dd><code>${REPO}</code></dd><dt>Branch</dt><dd><code>main</code></dd>`);
+    if (draft.kind) {
+      parts.push(`<dt>Reviewed revision</dt><dd><code>${escape(draft.baseRevision)}</code></dd></dl>`, batchReview(draft));
+    } else {
+      parts.push(`<dt>${draft.baseSha === null ? "Create" : "Update"}</dt><dd><code>${escape(draft.path)}</code></dd></dl>
 <h2>File contents</h2><pre tabindex="0"><code>${escape(draft.content)}</code></pre>`);
+    }
     if (stage === "ready") {
-      parts.push(login ? action("/publish", "Publish to GitHub", csrf, nonce)
+      const label = draft.kind === "delete" ? "Delete selected files" : draft.kind === "upload" ? "Publish uploads" : "Publish to GitHub";
+      parts.push(login ? action("/publish", label, csrf, nonce)
         : action("/login", "Sign in with GitHub", csrf));
     } else if (stage === "done" && /^[a-f0-9]{40}$/i.test(commit || "")) {
       parts.push(`<p><a href="https://github.com/${REPO}/commit/${commit}">View commit on GitHub</a></p>`);
+    } else if (draft.kind) {
+      parts.push(`<p><a href="https://github.com/${REPO}/commits/main/">Check main branch history on GitHub</a></p>`);
     } else {
       const path = draft.path.split("/").map(encodeURIComponent).join("/");
       parts.push(`<p><a href="https://github.com/${REPO}/commits/main/${escape(path)}">Check file history on GitHub</a></p>`);

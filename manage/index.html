@@ -49,4 +49,4 @@ homepage_styles: true
     {% include page-block.html id="manage-terminal" %}
   </details>
 </div>
-<script src="{{ '/assets/js/content-manager.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/content-manager.js' | relative_url }}?v={{ site.data.content_revision | escape }}" defer></script>

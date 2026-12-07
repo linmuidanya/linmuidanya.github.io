@@ -84,6 +84,9 @@ sources.each do |source_name|
   bytes = source.binread
   metadata["editor_content"] = Base64.strict_encode64(bytes)
   metadata["editor_base_sha"] = EditorSource.blob_sha(bytes)
+  metadata["deletion_files"] = source.symlink? ? [] : [
+    { "role" => "post", "path" => metadata["source_path"], "baseSha" => metadata["editor_base_sha"] }
+  ]
   metadata["history"] = history
 
   date_prefix = Time.parse(route_time).strftime("%Y-%m-%d")

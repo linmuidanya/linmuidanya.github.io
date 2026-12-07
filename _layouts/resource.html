@@ -6,22 +6,22 @@ layout: default
     <a class="back-link" href="{{ '/resources/' | relative_url }}"><span aria-hidden="true">←</span> All resources</a>
     <div class="resource-title-meta">
       <div>
-        <p class="eyebrow">{{ page.type }} / {{ page.category }}</p>
+        <p class="eyebrow">{{ page.type | escape }} / {{ page.category | escape }}</p>
         <h1>{{ page.title | escape }}</h1>
       </div>
       <aside class="resource-meta-card" aria-label="File information">
-        {% if page.description %}<p class="resource-description">{{ page.description }}</p>{% endif %}
+        {% if page.description %}<p class="resource-description">{{ page.description | escape }}</p>{% endif %}
         <dl class="resource-meta-panel">
-          <div><dt>Format</dt><dd>{{ page.type }}</dd></div>
-          <div><dt>Size</dt><dd>{{ page.size }}</dd></div>
-          <div><dt>Folder</dt><dd>{{ page.category }}</dd></div>
+          <div><dt>Format</dt><dd>{{ page.type | escape }}</dd></div>
+          <div><dt>Size</dt><dd>{{ page.size | escape }}</dd></div>
+          <div><dt>Folder</dt><dd>{{ page.category | escape }}</dd></div>
         </dl>
       </aside>
     </div>
     {% if page.tags %}
       <nav class="resource-tag-strip" aria-label="Tags">
         <span class="resource-tag-label">Tags</span>
-        {% for tag in page.tags %}<a class="tag" href="{{ '/resources/' | relative_url }}?tag={{ tag | slugify }}">{{ tag }}</a>{% endfor %}
+        {% for tag in page.tags %}<a class="tag" href="{{ '/resources/' | relative_url }}?tag={{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}
       </nav>
     {% endif %}
     <div class="resource-actions" id="edit-file">
@@ -58,13 +58,11 @@ layout: default
         </section>
       {% endif %}
 
-      {% assign notes = content | strip %}
-      {% if page.kind == "markdown" %}
-        <section class="resource-notes prose resource-markdown" id="resource-readable-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</section>
-      {% elsif notes != "" %}
-        <section class="resource-notes">
-          <h2>Notes</h2>
-          <div class="prose" id="resource-readable-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</div>
+      {% assign notes = page.resource_body | strip %}
+      {% if page.kind == "markdown" or notes != "" %}
+        <section class="resource-notes{% if page.kind == 'markdown' %} resource-markdown{% endif %}">
+          {% unless page.kind == 'markdown' %}<h2>Notes</h2>{% endunless %}
+          <div class="prose" id="resource-readable-content" data-resource-markdown><pre class="resource-markdown-source">{{ page.resource_body | escape }}</pre></div>
         </section>
       {% endif %}
       {% assign edit_label = "File details" %}

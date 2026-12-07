@@ -1,5 +1,6 @@
 <li class="manager-item">
-  <input type="checkbox" data-select-item data-file="{{ include.file | escape }}" data-source="{{ include.item.source_path | escape }}" aria-label="Select {{ include.item.title | escape }}{% if include.item.term %}, {{ include.item.term | escape }}{% endif %}" hidden>
+  {% capture deletion_item %}{% include deletion-item.json item=include.item %}{% endcapture %}
+  <input type="checkbox" data-select-item data-file="{{ include.file | escape }}" data-source="{{ include.item.source_path | escape }}" data-delete-item="{{ deletion_item | strip | escape }}" aria-label="Select {{ include.item.title | escape }}{% if include.item.term %}, {{ include.item.term | escape }}{% endif %}" hidden>
   <div class="manager-item-details">
     <a class="manager-item-title" href="{{ include.item.url | relative_url }}">{{ include.item.title | escape }}</a>
     <span class="manager-item-meta">{{ include.kind | escape }}{% if include.item.term %} · {{ include.item.term | escape }}{% endif %} · {{ include.file | split: '/' | last | escape }}{% if include.item.tags.size > 0 %} · {{ include.item.tags | join: ', ' | escape }}{% endif %}</span>

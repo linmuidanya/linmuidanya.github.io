@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {MAX_DRAFT_BYTES, parseDraft, SITE_ORIGIN} from "../src/policy.js";
+import {MAX_DRAFT_BYTES, parseBatchForm, parseDraft, SITE_ORIGIN} from "../src/policy.js";
 import {reviewPage} from "../src/ui.js";
 
 const encoded = text => Buffer.from(text, "utf8").toString("base64");
@@ -55,4 +55,24 @@ test("review escapes draft text, requires a verified login to publish, and locks
   for (const stage of ["attempted", "conflict", "done"]) {
     assert.doesNotMatch(reviewPage({...model, login: "linmuidanya", stage}), /action="\/publish"/);
   }
+});
+
+test("multipart handoffs validate batch data server-side and reject ambiguous fields and return origins", () => {
+  const make = (path = "resources/documents/notes.pdf", content = encoded("%PDF-1.7\n"), url = SITE_ORIGIN + "/upload/") => {
+    const form = new FormData();
+    form.append("batch", JSON.stringify({kind: "upload", baseRevision: "f".repeat(40), files: [{path, content}]}));
+    form.append("returnUrl", url);
+    return form;
+  };
+  assert.equal(parseBatchForm(make()).files[0].path, "resources/documents/notes.pdf");
+  for (const bad of [make("../x.pdf"), make("page-content/draft.md"), make("resources/documents/notes.pdf", encoded("not PDF")),
+    make("resources/documents/notes.pdf", encoded("%PDF-1.7\n"), "https://elsewhere.example/")]) {
+    assert.throws(() => parseBatchForm(bad));
+  }
+  const duplicate = make();
+  duplicate.append("batch", duplicate.get("batch"));
+  assert.throws(() => parseBatchForm(duplicate));
+  const file = make();
+  file.set("batch", new Blob(["{}"]), "upload.json");
+  assert.throws(() => parseBatchForm(file));
 });

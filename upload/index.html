@@ -1,17 +1,45 @@
 ---
 layout: default
-title: Upload a file
-description: Add documents, images, Markdown, and source files to the library.
+title: Upload files
+description: Add documents, images, Markdown, and source files to the Library.
 permalink: /upload/
 homepage_styles: true
 ---
-<section class="shell manage-intro">
+<link rel="stylesheet" href="{{ '/assets/css/upload.css' | relative_url }}?v={{ site.data.content_revision | escape }}">
+<section class="shell library-upload">
   {% include page-block.html id="upload" %}
-  <div class="home-actions">
-    <a class="button button-primary" href="https://github.com/{{ site.repository }}/upload/main/resources/documents">Upload documents</a>
-    <a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/images">Upload images</a>
-    <a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/markdown">Upload Markdown</a>
-    <a class="home-link" href="https://github.com/{{ site.repository }}/upload/main/resources/source">Upload source code</a>
-    <a class="home-link" href="{{ '/manage/' | relative_url }}">Back to publishing desk</a>
-  </div>
+  {% assign file_urls = site.resource_previews | map: "file_path" %}
+  {% assign source_paths = site.resource_previews | map: "source_path" %}
+  <form data-upload data-revision="{{ site.data.content_revision | escape }}" data-file-urls="{{ file_urls | jsonify | escape }}" data-source-paths="{{ source_paths | jsonify | escape }}">
+    <fieldset data-upload-controls disabled>
+      <legend class="upload-legend">Choose files for the Library</legend>
+      <label class="upload-label" for="upload-folder">Destination</label>
+      <select id="upload-folder" data-upload-folder>
+        <option value="auto">Choose by file type</option>
+        <option value="documents">Documents</option>
+        <option value="images">Images</option>
+        <option value="markdown">Standalone Markdown</option>
+        <option value="source">Source code</option>
+      </select>
+      <div class="upload-drop" data-upload-drop>
+        <label class="upload-label" for="library-files">Choose files or drop them here</label>
+        <input id="library-files" type="file" multiple data-upload-files aria-describedby="upload-types">
+        <small id="upload-types" data-upload-types></small>
+      </div>
+      <details class="upload-formats"><summary>Supported files and Markdown details</summary>
+        <dl data-upload-formats></dl>
+        <p>For a new attachment, select its folder and add both files, for example <code>slides.pdf</code> and <code>slides.pdf.md</code>. For an existing attachment, open its <a href="{{ '/resources/' | relative_url }}">Library</a> page and choose <strong>Edit page</strong>. Use Standalone Markdown for a note that has no attachment.</p>
+      </details>
+      <div data-upload-errors class="upload-errors" role="alert"></div>
+      <h2 class="upload-selection" data-upload-summary aria-live="polite">No files selected</h2>
+      <ul class="upload-list" data-upload-list aria-label="Selected files and destinations"></ul>
+      <div class="upload-actions">
+        <button class="button button-primary" type="submit" data-review-upload disabled>Review upload</button>
+        <a href="{{ '/manage/' | relative_url }}">Back to Manage</a>
+      </div>
+    </fieldset>
+    <p class="upload-status" data-upload-status role="status">Loading the uploader…</p>
+    <noscript><p>Enable JavaScript to select and upload files.</p></noscript>
+  </form>
 </section>
+<script defer src="{{ '/assets/js/upload.js' | relative_url }}?v={{ site.data.content_revision | escape }}"></script>

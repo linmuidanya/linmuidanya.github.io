@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   "use strict";
   const find = id => document.getElementById(id);
   const status = find("status");
@@ -16,22 +16,37 @@
   }
 
   const repo = "linmuidanya/linmuidanya.github.io";
-  const encodedPath = draft.path.split("/").map(encodeURIComponent).join("/");
+  const encodedPath = draft.batchId ? "" : draft.path.split("/").map(encodeURIComponent).join("/");
   const api = `https://api.github.com/repos/${repo}/contents/${encodedPath}`;
   const history = find("history");
   history.href = `https://github.com/${repo}/commits/main/${encodedPath}`;
   find("back").href = draft.returnUrl;
-  find("back").textContent = "Back to editor";
-  find("path").textContent = draft.path;
-  find("operation").textContent = draft.baseSha === null ? "Create file" : "Update file";
-  find("content").textContent = draft.content;
+  const batchAction = draft.kind === "delete" ? "Delete selected files" : "Publish uploads";
+  find("back").textContent = draft.batchId ? "Back to selection" : "Back to editor";
+  find("path").textContent = draft.batchId ? draft.baseRevision : draft.path;
+  find("operation").textContent = draft.batchId ? "Reviewed revision" : draft.baseSha === null ? "Create file" : "Update file";
+  let batch;
+  if (draft.batchId) {
+    find("markdown-review").hidden = true;
+    find("history").textContent = "Check main branch history on GitHub";
+    if (draft.stage === "ready") {
+      try {
+        const saved = await window.SiteSubmit.readBatch();
+        if (!saved) throw new Error("Open the selection again to review its files.");
+        const {returnUrl, stage, ...payload} = saved;
+        batch = payload;
+        await renderBatch(batch);
+      } catch (error) { status.textContent = error.message; return; }
+    }
+  } else find("content").textContent = draft.content;
   find("review").hidden = false;
 
   function showOutcome(stage, commit) {
     document.body.dataset.submitState = stage;
     find("authorization").replaceChildren();
     if (stage === "done") {
-      status.textContent = "GitHub committed this file. The site will update after the Pages build.";
+      status.textContent = draft.batchId ? "GitHub committed the selected files together. The site will update after the Pages build." :
+        "GitHub committed this file. The site will update after the Pages build.";
       const link = find("commit");
       link.href = `https://github.com/${repo}/commit/${commit}`;
       link.hidden = false;
@@ -39,6 +54,8 @@
       status.textContent = stage === "conflict"
         ? "GitHub rejected this revision or filename. Check the latest file, then reopen the editor to reconcile your draft or choose a new filename."
         : "The result of the submission is unconfirmed. Check the file history on GitHub before preparing another submission. Your draft is available in the editor.";
+      if (draft.batchId) status.textContent = stage === "conflict" ? "The reviewed batch is stale. Refresh the site and review the selection again." :
+        "The result is unconfirmed. Check the main branch history on GitHub before preparing another submission.";
       history.hidden = false;
     }
   }
@@ -47,7 +64,7 @@
   window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
   // A draft left open on the old About editor still points at a shared CV/profile file.
   const returnPath = new URL(draft.returnUrl).pathname;
-  const previousAbout = ["/", "/about", "/about/", "/edit-home", "/edit-home/"].includes(returnPath) &&
+  const previousAbout = !draft.batchId && ["/", "/about", "/about/", "/edit-home", "/edit-home/"].includes(returnPath) &&
     draft.path.startsWith("page-content/") && draft.path !== "page-content/about-page.md";
   if (previousAbout && draft.stage !== "done") {
     document.body.dataset.submitState = "moved";
@@ -75,17 +92,18 @@
     } catch { /* Keep one-time publishing available if the configured URL is invalid. */ }
     if (origin) {
       handoff.action = origin + "/draft";
+      if (batch) handoff.enctype = "multipart/form-data";
       find("publisher-host").textContent = new URL(origin).host;
       handoff.hidden = false;
       handoff.addEventListener("submit", event => {
-        const bytes = new TextEncoder().encode(draft.content);
-        if (bytes.length > 65536) {
+        if (!batch && new TextEncoder().encode(draft.content).length > 65536) {
           event.preventDefault();
           status.textContent = "The GitHub publisher accepts up to 64 KiB of Markdown. Your draft is available in the editor.";
           return;
         }
         if (handoff.querySelector("input")) { event.preventDefault(); return; }
-        const fields = {path: draft.path, baseSha: draft.baseSha || "", content: encodeContent(draft.content), returnUrl: draft.returnUrl};
+        const fields = batch ? {batch: JSON.stringify(batch), returnUrl: draft.returnUrl} :
+          {path: draft.path, baseSha: draft.baseSha || "", content: encodeContent(draft.content), returnUrl: draft.returnUrl};
         for (const [name, value] of Object.entries(fields)) {
           const input = document.createElement("input");
           input.type = "hidden";
@@ -104,6 +122,7 @@
   const form = authorization.querySelector("form");
   const token = find("token");
   const button = form.querySelector('button[type="submit"]');
+  if (batch) button.textContent = batchAction;
   window.addEventListener("pagehide", () => { token.value = ""; });
 
   function encodeContent(content) {
@@ -113,6 +132,35 @@
       binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     }
     return btoa(binary);
+  }
+
+  async function renderBatch(selection) {
+    const list = find("batch-files");
+    const deleting = selection.kind === "delete";
+    find("batch-heading").textContent = deleting ? "Files to delete" : "Files to publish";
+    for (const item of deleting ? selection.items : selection.files) {
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = deleting ? item.title : item.path;
+      row.append(title);
+      if (deleting) {
+        for (const file of item.files) {
+          const detail = document.createElement("p");
+          detail.textContent = file.role + " · " + file.path + " · " + file.baseSha;
+          row.append(detail);
+        }
+      } else {
+        const binary = atob(item.content);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const detail = document.createElement("p");
+        detail.textContent = bytes.length.toLocaleString() + " bytes · SHA-256 " + Array.from(hash, n => n.toString(16).padStart(2, "0")).join("");
+        row.append(detail);
+      }
+      list.append(row);
+    }
+    find("batch-review").hidden = false;
   }
 
   function reference(response) {
@@ -202,12 +250,6 @@
       token.focus();
       return;
     }
-    const body = {
-      branch: "main",
-      message: `${draft.baseSha === null ? "Create" : "Update"} ${draft.path}`,
-      content: encodeContent(draft.content)
-    };
-    if (draft.baseSha !== null) body.sha = draft.baseSha;
     try {
       // Write this before the request. A reload or lost response must not offer a blind retry.
       draft = window.SiteSubmit.setStage(draft, "attempted");
@@ -228,9 +270,37 @@
     token.value = "";
     const controller = new AbortController();
     const abort = () => controller.abort();
-    let timeout = window.setTimeout(abort, 30000);
+    let timeout = window.setTimeout(abort, batch ? 60000 : 30000);
     window.addEventListener("pagehide", abort, {once: true});
     try {
+      if (batch) {
+        const git = "/repos/" + repo + "/git/";
+        const commit = await window.SiteBatchCommit.publish(batch, {
+          request(path, options) {
+            const read = options.method === "GET" && (path === git + "ref/heads/main" || path === git + "trees/" + batch.baseRevision + "?recursive=1");
+            if (!read && !(options.method === "POST" && path === "/graphql")) throw new Error("Unexpected GitHub operation.");
+            return fetch("https://api.github.com" + path, {...options, headers: {...headers, ...options.headers}, signal: controller.signal,
+              credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer"});
+          },
+          async manifest() {
+            const res = await fetch("/assets/published-files.json", {cache: "no-store", redirect: "error", credentials: "omit", signal: controller.signal});
+            if (!res.ok) throw new Error("The published catalogue could not be checked.");
+            return res.json();
+          },
+          beforeWrite() {
+            const current = window.SiteSubmit.read();
+            if (current.batchId !== draft.batchId || current.stage !== "attempted" || controller.signal.aborted) {
+              throw new Error("The pending selection changed or the request expired. Review it again.");
+            }
+          }
+        });
+        showOutcome("done", commit);
+        try { draft = window.SiteSubmit.setStage(draft, "done", commit); } catch { /* The confirmed commit remains visible. */ }
+        await window.SiteSubmit.forgetBatch(draft.batchId);
+        return;
+      }
+      const body = {branch: "main", message: `${draft.baseSha === null ? "Create" : "Update"} ${draft.path}`, content: encodeContent(draft.content)};
+      if (draft.baseSha !== null) body.sha = draft.baseSha;
       const response = await fetch(api, {
         method: "PUT", credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer",
         headers: {...headers, "Content-Type": "application/json"}, signal: controller.signal, body: JSON.stringify(body)
@@ -275,7 +345,17 @@
           return;
         }
       }
-    } catch {
+    } catch (error) {
+      if (batch && (error.stage === "ready" || error.stage === "conflict")) {
+        const saved = rememberRejection(error.stage);
+        if (error.stage === "conflict") showOutcome("conflict");
+        else {
+          document.body.dataset.submitState = "ready";
+          if (saved) { token.disabled = button.disabled = false; token.focus(); }
+        }
+        status.textContent = error.message + (saved ? "" : " Reopen the selection to restore this tab.");
+        return;
+      }
       // A transport error or unreadable success response can follow a completed write.
     } finally {
       window.clearTimeout(timeout);

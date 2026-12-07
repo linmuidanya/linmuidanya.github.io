@@ -30,17 +30,17 @@
 .manage-cli pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: var(--paper-deep); }
 
 .content-manager { margin-top: .65rem; }
-.manager-toolbar, .manager-dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; }
+.manager-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; }
 .manager-toolbar { padding: .8rem 0; margin-top: .75rem; border-block: 1px solid var(--line); }
 .manager-select-all { display: inline-flex; align-items: center; gap: .65rem; font-weight: 600; }
 .content-manager input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .content-manager input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .manager-count, .manager-item-meta { color: var(--ink-soft); font-size: .85rem; }
-.manager-review, .manager-dialog-actions > * { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: .25rem; padding: .45rem .8rem; font: 600 .875rem/1.35 var(--sans); cursor: pointer; }
+.manager-review { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: .25rem; padding: .45rem .8rem; font: 600 .875rem/1.35 var(--sans); cursor: pointer; }
 .manager-review { margin-inline-start: auto; border: 1px solid #c29292; background: #fff; color: #893333; }
 .manager-review:hover:enabled { background: #fff2f1; }
 .manager-review:disabled { background: var(--paper-deep); color: var(--ink-muted); border-color: var(--line); cursor: default; }
-.manager-items, .manager-review-list { margin: 0; padding: 0; list-style: none; }
+.manager-items { margin: 0; padding: 0; list-style: none; }
 .manager-item { display: flex; align-items: center; gap: .8rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
 .manager-item:has(input:checked) { background: #f2f6ff; }
 .manager-item input, .manager-item > a { flex-shrink: 0; }
@@ -48,21 +48,10 @@
 .manager-item-title { font-weight: 625; color: var(--link); }
 .manager-item-title:hover { text-decoration: underline; }
 .manager-item-meta { display: block; margin-top: .15rem; }
-.manager-dialog { width: min(36rem, calc(100vw - 2rem)); max-height: 86vh; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--line-strong); border-radius: .45rem; background: var(--paper); color: var(--ink); box-shadow: 0 1rem 5rem #13244833; }
-.manager-dialog::backdrop { background: #101a30a8; }
-.manager-dialog h2 { margin: 0; }
-.manager-review-list { margin-block: .9rem; border-block: 1px solid var(--line); max-height: 31vh; overflow-y: auto; }
-.manager-review-list li { padding: .55rem 0; }
-.manager-review-list li + li { border-top: 1px solid var(--line); }
-.manager-review-list code { display: block; overflow-wrap: anywhere; color: var(--ink-soft); }
-.manager-dialog-actions { justify-content: flex-end; margin-top: 1.15rem; }
-.manager-dialog-actions > * { border: 1px solid var(--line-strong); color: var(--ink); background: var(--paper); }
-.manager-dialog-actions [data-copy], .manager-dialog-actions [data-continue] { color: white; border-color: var(--accent); background: var(--accent); }
-.manager-dialog textarea { width: 100%; padding: .6rem; color: var(--ink); }
 .manager-feedback:empty { display: none; }
 @media (max-width: 500px) {
   .desk-settings, .manager-filter { grid-template-columns: minmax(0, 1fr); }
   .manager-toolbar { gap: .4rem .6rem; }
-  .manager-review, .manager-dialog-actions > * { min-height: 44px; }
+  .manager-review { min-height: 44px; }
   .manager-item { gap: .65rem; }
 }

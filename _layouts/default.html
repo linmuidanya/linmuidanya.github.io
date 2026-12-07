@@ -19,7 +19,8 @@
   <script defer src="{{ '/assets/lib/marked/marked.umd.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/lib/dompurify/purify.min.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/js/math-markdown.js' | relative_url }}{{ asset_revision }}"></script>
-  <script defer src="{{ '/assets/js/prepare-submit.js' | relative_url }}"></script>
+  {% if page.url == '/manage/' or page.url == '/upload/' %}<script defer src="{{ '/assets/js/site-batch.js' | relative_url }}{{ asset_revision }}"></script>{% endif %}
+  <script defer src="{{ '/assets/js/prepare-submit.js' | relative_url }}{{ asset_revision }}"></script>
   {% if page.source_path or page.editor_path or page.path == 'resources/README.md' or page.url == '/write/' %}<script defer src="{{ '/assets/lib/js-yaml/js-yaml.min.js' | relative_url }}"></script>{% endif %}
   <script defer src="{{ '/assets/js/post-times.js' | relative_url }}{{ asset_revision }}"></script>
   {% if page.collection == 'posts' or page.url == '/write/' %}

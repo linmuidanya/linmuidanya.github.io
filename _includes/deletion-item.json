@@ -1,0 +1,2 @@
+{%- capture label -%}{{ include.item.title }}{% if include.item.term %} · {{ include.item.term }}{% endif %}{%- endcapture -%}
+{"title":{{ label | jsonify }},"files":{{ include.item.deletion_files | jsonify }}}

@@ -1,4 +1,5 @@
-import { OWNER_ID, REPO, REPO_ID } from "./policy.js";
+import { OWNER_ID, REPO, REPO_ID, SITE_ORIGIN } from "./policy.js";
+import "../../assets/js/batch-commit.js";
 
 const API = "https://api.github.com";
 const API_HEADERS = {
@@ -110,4 +111,35 @@ export async function putDraft(token, draft) {
   return github("/repos/" + REPO + "/contents/" + file, token, {
     method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
   });
+}
+
+export async function publishBatch(token, batch, checkSession) {
+  const root = "/repos/" + REPO + "/git/";
+  let prepared = false;
+  let mutationSent = false;
+  const options = {
+    async manifest() {
+      const result = await fetch(SITE_ORIGIN + "/assets/published-files.json", {
+        cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(10000)
+      });
+      return json(result);
+    },
+    async beforeWrite() {
+      checkSession();
+      prepared = true;
+    },
+    async request(path, {method = "GET", body} = {}) {
+      if (method === "GET" && (path === root + "ref/heads/main" ||
+          (path.startsWith(root) && /^trees\/[a-f0-9]{40}\?recursive=1$/i.test(path.slice(root.length))))) {
+        return github(path, token);
+      }
+      if (method === "POST" && path === "/graphql" && prepared && !mutationSent) {
+        checkSession();
+        mutationSent = true;
+        return github(path, token, {method, body, headers: {"Content-Type": "application/json"}});
+      }
+      throw new Error("This request is outside the reviewed GitHub operation.");
+    }
+  };
+  return globalThis.SiteBatchCommit.publish(batch, options);
 }

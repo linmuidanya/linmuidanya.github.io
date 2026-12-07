@@ -259,6 +259,7 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .resource-viewer-source pre { margin: 0; padding: 24px; color: var(--ink); font: 0.84rem/1.65 var(--mono); white-space: pre; }
 .resource-viewer-download { padding: 22px; color: var(--ink-soft); }
 .resource-notes { max-width: 760px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 40px; }
+.resource-notes .resource-markdown-source { white-space: pre-wrap; overflow-wrap: anywhere; }
 .resource-notes h2 { margin: 0 0 18px; font: 500 2rem/1.1 var(--sans); }
 .resource-markdown { border-top: 0; padding-top: 0; }
 .content-outline { position: sticky; top: 104px; border-left: 1px solid var(--line); padding-left: 18px; }

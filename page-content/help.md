@@ -86,6 +86,14 @@ Replace these example filenames with yours. Copying the link from the Library al
 
 To pin a file in the Library, add `pinned: true` to the file’s metadata. To order several pinned files, give each a number such as `pin_weight: 10`. Lower numbers appear first.
 
+## Upload or delete files
+
+On [Upload files](/upload/), choose or drop files and check the destination beside each filename. The site can choose a folder by file type, or you can select one yourself. Choose **Review upload** to see the full list. Confirm with **Publish uploads**. The total limit is 8 MiB across up to 20 files per upload. To edit a file’s title or notes later, open its Library page and choose **Edit page**.
+
+To delete posts or attachments, select them in [Manage published content](/manage/#delete-content) and choose **Review deletion**. The review lists the exact files that will be removed, including paired Markdown details. After checking the list, confirm with **Delete selected files**. The whole selection is removed in one commit. If another edit has reached GitHub first, reload the updated site and review your selection again.
+
+On the live site, enter your fine-grained GitHub token only in the final review form. It needs **Contents → Read and write** for `linmuidanya.github.io`. The browser sends it directly to GitHub for that submission. Once the commit succeeds, the Pages build updates the public Library.
+
 ## Write mathematics
 
 Inside a sentence, `$|M| = k$` renders as $|M| = k$. For a displayed equation, put the delimiters on separate lines.

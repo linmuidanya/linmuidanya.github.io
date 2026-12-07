@@ -1,130 +1,140 @@
 (() => {
+  "use strict";
   const manager = document.querySelector("[data-content-manager]");
   if (!manager) return;
-  const items = Array.from(manager.querySelectorAll("[data-select-item]"));
-  if (!items.length) return;
+  const rows = Array.from(manager.querySelectorAll("[data-select-item]"), checkbox => {
+    const row = checkbox.closest(".manager-item");
+    const details = row.querySelector(".manager-item-details").textContent;
+    const record = JSON.parse(checkbox.dataset.deleteItem);
+    const text = normalize([details, checkbox.dataset.file, checkbox.dataset.source].join(" "));
+    return {checkbox, row, record, text};
+  });
+  if (!rows.length) return;
 
   const toolbar = manager.querySelector("[data-selection-toolbar]");
   const count = manager.querySelector("[data-selection-count]");
   const all = manager.querySelector("[data-select-all]");
   const review = manager.querySelector("[data-review]");
-  const dialog = manager.querySelector("[data-deletion-dialog]");
-  const copy = dialog.querySelector("[data-copy]");
-  const handoff = dialog.querySelector("[data-continue]");
-  const manual = dialog.querySelector("[data-manual-copy]");
-  const field = manual.querySelector("textarea");
-  const status = dialog.querySelector("[data-copy-status]");
-  const revision = manager.dataset.revision;
-  const canDelete = /^[0-9a-f]{40}$/.test(revision);
+  const feedback = manager.querySelector("[data-selection-feedback]");
   const filter = manager.querySelector("[data-filter]");
   const results = manager.querySelector("[data-results]");
-  const normalize = text => text.normalize("NFKC").toLowerCase();
-  const index = items.map(item => {
-    const row = item.closest(".manager-item");
-    const details = row.querySelector(".manager-item-details").textContent;
-    return { item, row, text: normalize([details, item.dataset.file, item.dataset.source].join(" ")) };
-  });
-  let visibleItems = items;
+  const revision = manager.dataset.revision;
+  const selectionKey = "mathematical-notes:manage-selection";
+  const canDelete = /^[0-9a-f]{40}$/.test(revision);
+  let visibleRows = rows;
+  let staging = false;
 
-  function selectedItems() {
-    return items.filter(item => item.checked);
+  function normalize(text) {
+    return text.normalize("NFKC").toLowerCase();
   }
 
   function updateSelection() {
     if (!canDelete) return;
-    const total = selectedItems().length;
-    const shown = visibleItems.filter(item => item.checked).length;
+    const total = rows.filter(({checkbox}) => checkbox.checked).length;
+    const selectable = visibleRows.filter(({checkbox}) => !checkbox.disabled);
+    const shown = selectable.filter(({checkbox}) => checkbox.checked).length;
     const hidden = total - shown;
     count.textContent = total + " selected" + (hidden ? " (" + hidden + " outside results)" : "");
-    review.disabled = total === 0;
-    all.disabled = visibleItems.length === 0;
-    all.checked = shown > 0 && shown === visibleItems.length;
-    all.indeterminate = shown > 0 && shown < visibleItems.length;
+    review.disabled = staging || total === 0;
+    all.disabled = selectable.length === 0;
+    all.checked = shown > 0 && shown === selectable.length;
+    all.indeterminate = shown > 0 && shown < selectable.length;
   }
 
   function filterItems() {
     const terms = normalize(filter.value).match(/\S+/g) || [];
-    visibleItems = [];
-    index.forEach(({ item, row, text }) => {
+    visibleRows = rows.filter(({row, text}) => {
       row.hidden = !terms.every(term => text.includes(term));
-      if (!row.hidden) visibleItems.push(item);
+      return !row.hidden;
     });
-    results.textContent = visibleItems.length
-      ? visibleItems.length + " of " + items.length + " shown"
+    results.textContent = visibleRows.length
+      ? visibleRows.length + " of " + rows.length + " shown"
       : "No matching items.";
     updateSelection();
   }
 
+  function rememberSelection(selected) {
+    const sources = selected.map(({checkbox}) => checkbox.dataset.source);
+    try {
+      sessionStorage.setItem(selectionKey, JSON.stringify({revision, sources, search: filter.value}));
+    } catch { /* Selection can still be reviewed when this optional storage is unavailable. */ }
+  }
+
+  function restoreSelection() {
+    try {
+      const raw = sessionStorage.getItem(selectionKey);
+      if (!raw) return;
+      sessionStorage.removeItem(selectionKey);
+      const saved = JSON.parse(raw);
+      if (saved.revision !== revision || !Array.isArray(saved.sources)) return;
+      const receipt = window.SiteSubmit?.read?.();
+      if (receipt?.kind === "delete" && receipt.baseRevision === revision && receipt.stage !== "ready") {
+        rows.forEach(({checkbox}) => { checkbox.checked = false; });
+        return;
+      }
+      const sources = new Set(saved.sources);
+      filter.value = typeof saved.search === "string" ? saved.search : "";
+      rows.forEach(({checkbox}) => { checkbox.checked = !checkbox.disabled && sources.has(checkbox.dataset.source); });
+    } catch { /* The published rows remain usable with a fresh selection. */ }
+  }
+
+  for (const {checkbox, record} of rows) {
+    checkbox.hidden = !canDelete;
+    checkbox.disabled = !canDelete || !record.files.length;
+  }
   manager.querySelector("[data-filter-controls]").hidden = false;
-  filter.addEventListener("input", filterItems);
-  window.addEventListener("pageshow", filterItems);
-  filterItems();
   toolbar.hidden = false;
+  filter.addEventListener("input", filterItems);
+  window.addEventListener("pageshow", event => {
+    staging = false;
+    if (event.persisted) {
+      restoreSelection();
+      feedback.textContent = "";
+    }
+    filterItems();
+  });
+  if (canDelete) restoreSelection();
+  filterItems();
   if (!canDelete) {
     all.disabled = true;
     count.textContent = "Refresh after the next site build to select files.";
     return;
   }
-  items.forEach(item => { item.hidden = false; });
 
   manager.addEventListener("change", event => {
     if (event.target === all) {
-      visibleItems.forEach(item => { item.checked = all.checked; });
+      visibleRows.forEach(({checkbox}) => { if (!checkbox.disabled) checkbox.checked = all.checked; });
     }
+    feedback.textContent = "";
     updateSelection();
   });
 
-  review.addEventListener("click", () => {
-    const selected = selectedItems();
+  review.addEventListener("click", async () => {
+    if (staging) return;
+    const selected = rows.filter(({checkbox}) => checkbox.checked && !checkbox.disabled);
     if (!selected.length) return;
-    const paths = new Set();
-    const list = dialog.querySelector("[data-review-list]");
-    list.replaceChildren();
-    selected.forEach(item => {
-      const row = document.createElement("li");
-      const title = item.closest(".manager-item").querySelector(".manager-item-title");
-      const name = document.createElement("strong");
-      name.textContent = title.textContent;
-      row.append(name);
-      for (const path of new Set([item.dataset.file, item.dataset.source])) {
-        paths.add(path);
-        const file = document.createElement("code");
-        file.textContent = path;
-        row.append(file);
-      }
-      list.append(row);
-    });
-    dialog.querySelector("[data-review-count]").textContent =
-      selected.length + (selected.length === 1 ? " item" : " items") + " · " +
-      paths.size + (paths.size === 1 ? " source file" : " source files");
-    field.value = JSON.stringify({ revision, paths: Array.from(paths) });
-    if (new TextEncoder().encode(field.value).length > 65535) {
-      count.textContent = "Selection exceeds GitHub’s size limit. Choose fewer items.";
+    const items = selected.map(({record}) => record);
+    const paths = new Set(items.flatMap(item => item.files.map(file => file.path)));
+    const shared = rows.find(({checkbox, record}) => !checkbox.checked && record.files.some(file => paths.has(file.path)));
+    if (shared) {
+      feedback.textContent = "Select “" + shared.record.title + "” as well. It uses a file in this selection.";
       return;
     }
-    manual.hidden = true;
-    handoff.hidden = true;
-    copy.hidden = false;
-    status.textContent = "";
-    dialog.showModal();
-    dialog.querySelector("h2").focus();
-  });
-
-  dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-  copy.addEventListener("click", async () => {
-    copy.disabled = true;
+    if (paths.size > 100) {
+      feedback.textContent = "Choose up to 100 source files, including attachments and their metadata.";
+      return;
+    }
+    staging = true;
+    updateSelection();
+    feedback.textContent = "Preparing the selected files for review…";
     try {
-      await navigator.clipboard.writeText(field.value);
-      if (dialog.open) window.location.assign(handoff.href);
-    } catch {
-      manual.hidden = false;
-      copy.hidden = true;
-      handoff.hidden = false;
-      field.focus();
-      field.select();
-      status.textContent = "Copy the selected text, then continue to GitHub.";
-    } finally {
-      copy.disabled = false;
+      if (!window.SiteSubmit) throw new Error("Reload Manage to load the submission review.");
+      rememberSelection(selected);
+      await window.SiteSubmit.open({kind: "delete", baseRevision: revision, items, returnUrl: location.pathname + "#delete-content"});
+    } catch (error) {
+      feedback.textContent = error.message || "The selection could not be prepared. Try again.";
+      staging = false;
+      updateSelection();
     }
   });
 })();

@@ -25,11 +25,11 @@ Write the post below the closing `---`, commit, and push. Set `event_time` to ch
 
 ## Upload an attachment
 
-Use **Upload files** for existing PDFs, images, standalone Markdown documents, or source files. Supported files appear in the Library automatically. For a custom title, description, or tags on a PDF, image, or source file, add an optional Markdown file with the same base name. [Open the attachment uploader](/upload/)
+Open **Upload files**, choose or drop the files, and review their destination folders. The review page asks for a final confirmation before committing the selection. Files appear in the Library after deployment. To add a title, description, or tags later, open the item in the Library and choose **Edit page**. You can also upload the attachment and its companion Markdown together in the same destination folder. [Open the attachment uploader](/upload/)
 
 ```text
 resources/documents/lecture-notes.pdf
-resources/documents/lecture-notes.md
+resources/documents/lecture-notes.pdf.md
 ```
 
 For example, the accompanying Markdown file can contain:
@@ -37,6 +37,7 @@ For example, the accompanying Markdown file can contain:
 ```yaml
 ---
 title: Lecture notes
+attachment: lecture-notes.pdf
 description: Notes from the formal methods course.
 type: PDF
 tags: [lean, mathematics]

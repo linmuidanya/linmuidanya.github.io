@@ -1,0 +1,14 @@
+---
+layout: null
+---
+{
+  "revision": {{ site.data.content_revision | jsonify }},
+  "items": [
+    {% assign records = site.posts | concat: site.resource_previews %}
+    {% assign emitted = false %}
+    {% for item in records %}{% if item.deletion_files.size > 0 %}
+      {% if emitted %},{% endif %}{% include deletion-item.json item=item %}
+      {% assign emitted = true %}
+    {% endif %}{% endfor %}
+  ]
+}

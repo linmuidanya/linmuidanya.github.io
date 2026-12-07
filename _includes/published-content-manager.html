@@ -2,12 +2,13 @@
 <article class="manage-card content-manager" id="delete-content" data-content-manager data-revision="{{ site.data.content_revision | escape }}">
   <h2>Published content</h2>
   {% if item_count > 0 %}
-  <p>Edit an item or select several to delete together.</p>
+  <p>Edit an item or select several to delete in one commit. Review the files before confirming.</p>
   <div class="manager-filter" data-filter-controls hidden>
     <label for="published-search">Search published content</label>
     <input id="published-search" type="search" data-filter placeholder="Title, filename, type, or tag" aria-controls="published-items">
     <span class="manager-result-count" data-results role="status"></span>
   </div>
+  <p class="manager-feedback" role="status" aria-live="polite" data-selection-feedback></p>
   <div class="manager-toolbar" data-selection-toolbar hidden>
     <label class="manager-select-all"><input type="checkbox" data-select-all> Select all shown</label>
     <span class="manager-count" data-selection-count role="status">0 selected</span>
@@ -26,22 +27,6 @@
   </ul>
   <noscript><p>Enable JavaScript for multiple selection, or <a href="https://github.dev/{{ site.repository }}">open the repository in GitHub’s web editor</a>.</p></noscript>
 
-  <dialog class="manager-dialog" data-deletion-dialog aria-labelledby="deletion-heading">
-    <h2 id="deletion-heading" tabindex="-1">Review deletion</h2>
-    <p data-review-count></p>
-    <ul class="manager-review-list" data-review-list></ul>
-    <p>On GitHub, choose <strong>Run workflow</strong> on <code>main</code>, paste the copied selection into <strong>Selection</strong>, and run the workflow to confirm.</p>
-    <div data-manual-copy hidden>
-      <label for="deletion-selection">Selection for GitHub</label>
-      <textarea id="deletion-selection" rows="3" readonly></textarea>
-    </div>
-    <div class="manager-dialog-actions">
-      <button type="button" data-cancel>Cancel</button>
-      <button type="button" data-copy>Copy &amp; continue to GitHub</button>
-      <a data-continue href="https://github.com/{{ site.repository }}/actions/workflows/delete-content.yml" hidden>Continue to GitHub</a>
-    </div>
-    <p class="manager-feedback" role="status" data-copy-status></p>
-  </dialog>
   {% else %}
   <p>Your published posts and library files will appear here.</p>
   {% endif %}

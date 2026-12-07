@@ -162,6 +162,11 @@
   }
 
   function preparePublished() {
+    for (const element of document.querySelectorAll("[data-resource-markdown]")) {
+      const fragment = parse(element.textContent);
+      element.classList.add("math-markdown");
+      element.replaceChildren(fragment);
+    }
     for (const element of document.querySelectorAll(".page-markdown[data-edit-source][data-raw], [data-math-source64]")) {
       const source = element.hasAttribute("data-math-source64") ? originalBody(element.dataset.mathSource64) : element.dataset.raw;
       if (!mathStart.test(source)) continue;

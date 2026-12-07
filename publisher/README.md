@@ -1,6 +1,6 @@
 # GitHub publisher for Mathematical Notes
 
-The Pages editor can hand a Markdown draft to this Cloudflare Worker. The Worker opens as a top-level page, signs the owner in with GitHub, shows the exact file and content, and creates one commit on `main` when the owner chooses **Publish to GitHub**. The same browser can reuse its publisher session for up to eight hours. GitHub Pages receives no OAuth credential.
+The Pages review can hand a Markdown draft, an upload selection, or a deletion selection to this Cloudflare Worker. The Worker opens as a top-level page, signs the owner in with GitHub, shows the proposed files and operation, and creates one commit on `main` when the owner confirms. The same browser can reuse its publisher session for up to eight hours. GitHub Pages receives no OAuth credential.
 
 The integration is off while `publisher_url` in the root `_config.yml` is empty. The existing one-time token form works in that configuration.
 
@@ -15,8 +15,8 @@ The integration is off while `publisher_url` in the root `_config.yml` is empty.
 
 ## What is stored
 
-An initial handoff expires after five minutes. The publisher keeps one draft per session for up to one hour. Markdown is limited to 64 KiB of UTF-8. Each review is bound to a fresh nonce. Updating an existing file also requires the original Git blob SHA. A stale, repeated, or uncertain submission must be reviewed again. The publisher shows the resulting commit or links to the file history.
+An initial handoff expires after five minutes. The publisher keeps one draft per session for up to one hour. Single-editor Markdown drafts are limited to 64 KiB of UTF-8. Uploads accept up to 20 files and 8 MiB total. Their bytes are staged in chunks while awaiting review. A deletion may include up to 100 source files, counting companion metadata. Each review is bound to a fresh nonce. Updating an existing file also requires the original Git blob SHA. A stale, repeated, or uncertain submission must be reviewed again. The publisher shows the resulting commit or links to the file history.
 
-Server-side Durable Object storage holds the draft, the short-lived authorization state, and the verified GitHub user access token. The browser receives opaque, host-only, Secure, HttpOnly, SameSite=Lax cookies. OAuth state and S256 PKCE bind sign-in to the same browser. The publisher verifies the GitHub owner and repository by their numeric IDs and checks the installation's repository grant. It discards refresh tokens and caps sessions at eight hours or the GitHub token's earlier expiry. The site limits writes to supported Markdown paths in the fixed repository.
+Server-side Durable Object storage holds the draft, the short-lived authorization state, and the verified GitHub user access token. The browser receives opaque, host-only, Secure, HttpOnly, SameSite=Lax cookies. OAuth state and S256 PKCE bind sign-in to the same browser. The publisher verifies the GitHub owner and repository by their numeric IDs and checks the installation's repository grant. It discards refresh tokens and caps sessions at eight hours or the GitHub token's earlier expiry. The review fixes the repository and branch. The publisher checks the reviewed main revision for uploads and deletions and commits the whole selection in one operation. Deletions also verify the published catalogue and each file’s Git blob SHA.
 
 **Sign out** ends this publisher session and discards its server-side credentials. To revoke the GitHub App authorization itself, use GitHub **Settings → Applications → Authorized GitHub Apps**. To return the site to one-time token publishing, clear `publisher_url` and rebuild Pages. Remove the Worker or uninstall the GitHub App separately if retiring the service.
