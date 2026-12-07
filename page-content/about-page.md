@@ -1,6 +1,6 @@
 ## Papers & Preprints
 
-1. **[Exact Anti-Ramsey Numbers for kP₄ ∪ tP₂ via Matchings](/publications/anti-ramsey-numbers-via-matchings/)**
+1. **Exact Anti-Ramsey Numbers for \( k P_4 \cup t P_2 \) via Matchings**
 
     Ali Ghalavand and Duo-Lei Wang · arXiv:2612.03588, 2026 (preprint)
 
@@ -12,5 +12,7 @@ Teaching assistantships
 
 | Year | Course |
 | --- | --- |
-| 2025 | MAT3280 · Probability Theory |
-| 2024, 2025 | MAT3250 · Introduction to Game Theory |
+| 2026 Fall | MAT2040 Linear Algebra |
+| 2026 Spring | MAT3280 Probability Theory |
+| 2025 Fall | MAT3250 Introduction to Game Theory |
+| 2024 Fall | MAT3280 Probability Theory |
