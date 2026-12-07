@@ -1,5 +1,5 @@
 ---
-title: 'Exact Anti-Ramsey Numbers for $kP_4 \cup tP_2$ via Matchings'
+title: 'Exact Anti-Ramsey Numbers $ k P_4 \cup t P_2 $ via Matchings'
 permalink: /publications/anti-ramsey-numbers-via-matchings/
 type: Preprint
 tags: [preprint]
