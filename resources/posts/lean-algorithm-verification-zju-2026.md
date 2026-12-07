@@ -1,6 +1,6 @@
 ---
 title: Functional programming and algorithm verification in Lean
-permalink: /talks/lean-algorithm-verification-zju-2026/
+permalink: /talks/2026-ai4math-zju/
 type: Talk
 tags: [talk, lecture, lean]
 venue: AI4Math Summer School, Zhejiang University
