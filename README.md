@@ -23,7 +23,7 @@ Open `http://localhost:4000`.
 Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.
 
 - **Edit a page** on About, CV, the academic indexes, or another page. On About, the editor opens the entire page from `page-content/about-page.md`. Both `/` and `/about/` display this file. You can rearrange headings, paragraphs, lists and tables and preview them together. The CV and academic indexes have separate editable sections in `page-content/`. [Edit About](https://linmuidanya.github.io/?edit=1)
-- **Create new item** opens the Markdown writer. Enter a title, write the item, and optionally add one or more comma-separated tags. You can use your own topic names. Preview the Markdown and math, then choose **Review changes** to inspect the proposed commit. Each item is one post under `resources/posts/` and appears in Blog & notes. [Open the writer](https://linmuidanya.github.io/write/)
+- **Create new item** opens the Markdown writer. Enter a title, write the item, and optionally add one or more comma-separated tags. You can use your own topic names. Preview the Markdown and math, then choose **Review changes** to inspect the proposed commit. Each item is one post under `resources/posts/` and appears in About’s Recent activity and the Library. [Open the writer](https://linmuidanya.github.io/write/)
 - **Manage published content:** search by title, filename, type, or tag and use the gray Edit control beside an item. Selections stay checked when you change the search. To delete in bulk, select the items at `/manage/#delete-content`, review the source files, and choose **Copy & continue to GitHub**. In **Delete selected content → Run workflow**, keep `main` selected, paste into **Selection**, and run it to confirm one deletion commit. Paired metadata files are included automatically. If the site has changed since your selection, reopen Manage after the latest deployment and select again.
 - **Upload files** accepts existing documents, images, standalone Markdown, and source code. Supported files appear in the Library after the next build. [Open the attachment uploader](https://linmuidanya.github.io/upload/)
 - **Optional metadata:** put a same-named Markdown file beside a document, figure, or source file. Set `title`, `description`, `type`, and optional `tags`. Use `pinned: true` and optional `pin_weight` to pin items.
@@ -60,26 +60,25 @@ title: 'A Lean proof of a matching bound'
 description: Notes and slides from the talk.
 type: Talk
 tags: [talk, lean]
-event_time: "2026-07-19"
-date_label: "19–20 July 2026"
+event_time: "2026-07-19/2026-07-20"
 venue: Zhejiang University
 ---
 ```
 
-All post tags appear in the tag index and as filters in Blog & notes. Some also place the post in another section.
+The tag index includes topics from all posts. Each subject index has its own scope.
 
 | Tags on a post | Where else the post appears |
 | --- | --- |
+| `blog` or `note` | Blog & notes |
 | `talk` or `lecture` | Talks & lectures and CV |
-| `teaching` | Teaching, Talks & lectures, and CV |
+| `teaching` | Teaching and CV |
 | `publication` or `preprint` | Publications & preprints |
-| `library` | Library |
 
-For example, `tags: [research, library]` makes a research post discoverable in the Library at its original post URL. It can also carry a topic tag such as `lean`. If `type` or `reading_time` is omitted, the template uses `Note` and `5 min`.
+About’s **Recent activity** and the Library include every published post, including untagged posts. The Library also lists uploaded files. An ordinary note can have just topic tags such as `lean`. For an academic item you also want to list as a blog, explicitly add `blog` or `note`.
 
-Post lists sort by `event_time`. It accepts a calendar day or a timestamp such as `"2026-07-19T09:30:00+08:00"`. For a course with only a known semester, use `term: "2026 Spring"`. A post without an event date or recognized semester falls back to its original publication date. Use `date_label` to display a range or other wording. Changing it leaves the sort order intact.
+Use `event_time` for a day, a timestamp, or an inclusive range. For example, `"2026-12-02"` displays **Dec 02, 2026**, and `"2026-07-19/2026-07-20"` displays **Jul 19–20, 2026**. Chronological lists use the start of the event. When only a course term is known, `2026 Spring` uses **Mar 01, 2026** and `2026 Fall` uses **Sep 01, 2026**. A post without an event or recognized semester uses its creation date.
 
-Set `modified_time` to show when you last revised the content, or leave it empty to use the latest Git change. Git history supplies the original publication date for ordinary posts. You can change the event and modification dates without renaming the file or moving its public URL. The [metadata reference](https://linmuidanya.github.io/help/#post-metadata-reference) also covers authors, source links, summaries, series, reading time, comments and permalinks.
+Git automatically sets `created_time` from the first commit for the post and `modified_time` from its latest commit. Revising a July talk in December updates the modification time and keeps its position in July. The [metadata reference](https://linmuidanya.github.io/help/#post-metadata-reference) also covers authors, source links, summaries, series, reading time, comments and permalinks.
 
 The current course website checkout is intentionally separate from this folder.
 
@@ -95,7 +94,7 @@ Use `$x^2$` for inline mathematics and `$$…$$` for a displayed equation. **Mar
 
 ### Talks, lectures and teaching
 
-Talks, lectures and courses are Markdown posts in `resources/posts/`. In the writer, enter a title and body and select `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** in the academic term field adds a course to `/teaching/`, `/talks/` and `/cv/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `event_time` for the first day of the talk, `date_label` for a range, and `venue` for its location.
+Talks, lectures and courses are Markdown posts in `resources/posts/`. In the writer, enter a title and body and select `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** in the academic term field adds a course to `/teaching/` and `/cv/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `event_time` for the talk’s date or range and `venue` for its location.
 
 ### Comments
 

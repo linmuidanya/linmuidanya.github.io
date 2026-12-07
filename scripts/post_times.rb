@@ -2,14 +2,14 @@ require "date"
 require "time"
 
 module PostTimes
-  # The season anchor is only used for ordering. A term has no exact public date.
+  # Semester records use the first day of their starting month.
   TERM_MONTH = { "winter" => 1, "spring" => 3, "summer" => 6, "fall" => 9, "autumn" => 9 }.freeze
   ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?\s*(Z|[+-]\d{2}:?\d{2})?)?\z/i
-  Moment = Struct.new(:instant, :label, :datetime)
+  Moment = Struct.new(:instant, :label, :datetime, :end_datetime)
 
   def self.describe(instant, clock:)
     local = instant.getlocal
-    day = local.strftime("%d %B %Y")
+    day = local.strftime("%b %d, %Y")
     return Moment.new(local, day, local.strftime("%Y-%m-%d")) unless clock
 
     digits = local.strftime("%N").sub(/0+\z/, "")
@@ -41,40 +41,66 @@ module PostTimes
     nil
   end
 
-  def self.explicit(metadata, key, path)
-    value = metadata[key]
-    return if value.nil? || value.to_s.strip.empty?
-    parse(value) || raise(ArgumentError, "#{path}: #{key} must be an ISO date or timestamp (e.g. 2026-07-19 or 2026-07-19T09:30:00+08:00)")
+  def self.event_time(value, path)
+    text = value.to_s.strip
+    return if text.empty?
+    return parse(text) || invalid_event!(path) unless text.include?("/")
+
+    endpoints = /\A(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})\z/.match(text)
+    invalid_event!(path) unless endpoints
+    start_day, end_day = endpoints.captures.map { |day| parse(day) }
+    invalid_event!(path) unless start_day && end_day && end_day.instant >= start_day.instant
+    return start_day if start_day.datetime == end_day.datetime
+
+    first = start_day.instant
+    last = end_day.instant
+    label = if first.year != last.year
+      "#{start_day.label} – #{end_day.label}"
+    elsif first.month != last.month
+      "#{first.strftime('%b %d')} – #{end_day.label}"
+    else
+      "#{first.strftime('%b %d')}–#{last.strftime('%d, %Y')}"
+    end
+    Moment.new(first, label, start_day.datetime, end_day.datetime)
+  end
+
+  def self.invalid_event!(path)
+    raise ArgumentError, "#{path}: event_time must be an ISO date, a timestamp, or an inclusive date range such as 2026-07-19/2026-07-20"
   end
 
   def self.term(value)
     words = value.to_s.downcase.strip.split(/[\s-]+/).sort
     year, season = words
-    if words.size == 2 && year.match?(/\A\d{4}\z/) && TERM_MONTH.key?(season)
-      Moment.new(Time.local(year.to_i, TERM_MONTH.fetch(season), 1), value.to_s.strip, nil)
+    if words.size == 2 && year.match?(/\A\d{4}\z/) && year.to_i.positive? && TERM_MONTH.key?(season)
+      describe(Time.local(year.to_i, TERM_MONTH.fetch(season), 1), clock: false)
     end
   end
 
-  def self.apply!(metadata, path, created_at, updated_at, timezone)
+  def self.apply!(metadata, path, first_commit, last_commit, timezone)
     previous_zone = ENV["TZ"]
     ENV["TZ"] = timezone
-    created = describe(Time.iso8601(created_at), clock: false)
-    updated = describe(Time.iso8601(updated_at), clock: false)
-    event = explicit(metadata, "event_time", path) || parse(metadata["event_date"]) || term(metadata["term"]) || created
-    modified = explicit(metadata, "modified_time", path) || updated
-    custom_label = metadata["date_label"].to_s.strip
-    metadata["event_label"] = custom_label.empty? ? event.label : custom_label
+    created = describe(Time.iso8601(first_commit), clock: true)
+    modified = describe(Time.iso8601(last_commit), clock: true)
+    default_event = describe(created.instant, clock: false)
+    event = event_time(metadata["event_time"], path)
+    legacy = parse(metadata["event_date"]) unless event
+    event ||= legacy || term(metadata["term"]) || default_event
+    custom_label = metadata["date_label"].to_s.strip if legacy
+    metadata["event_label"] = custom_label.to_s.empty? ? event.label : custom_label
     metadata["event_datetime"] = event.datetime
+    metadata["event_end_datetime"] = event.end_datetime
+    metadata["created_time"] = created.instant.getutc.iso8601(9)
+    metadata["modified_time"] = modified.instant.getutc.iso8601(9)
+    metadata["created_label"] = created.label
     metadata["modified_label"] = modified.label
+    metadata["created_datetime"] = created.datetime
     metadata["modified_datetime"] = modified.datetime
-    metadata["default_created_label"] = created.label
-    metadata["default_modified_label"] = updated.label
+    metadata["default_created_label"] = default_event.label
     # Ascending keys give newest first and deterministic ties across all lists.
     event_key = [-(event.instant.to_r * 1_000_000_000).to_i, path]
     metadata["event_sort_key"] = event_key
     part = Integer(metadata["series_order"].to_s, exception: false)
     metadata["series_sort_key"] = [part ? 0 : 1, part || 0, *event_key]
-    metadata["modified_atom"] = modified.instant.getutc.iso8601(9)
   ensure
     ENV["TZ"] = previous_zone
   end

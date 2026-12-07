@@ -6,10 +6,19 @@
   const typeButtons = [...root.querySelectorAll("[data-resource-filter-value]")];
   const tagButtons = [...root.querySelectorAll("[data-resource-tag-value]")];
   const empty = root.querySelector("[data-resource-filter-empty]");
-  const pinnedSection = root.querySelector("[data-pinned-resources]");
+  const count = root.querySelector("[data-resource-count]");
+  const tagControl = root.querySelector("[data-resource-tag-control]");
+  const tagSelect = root.querySelector("[data-resource-tag-filter]");
+  const populatedTypes = new Set(cards.map((card) => card.dataset.resourceKind));
 
   const knownTypes = new Set(typeButtons.map((button) => button.dataset.resourceFilterValue));
-  const knownTags = new Set(tagButtons.map((button) => button.dataset.resourceTagValue));
+  const knownTags = new Map(tagButtons.map((button) => [button.dataset.resourceTagValue, button.textContent.trim()]));
+  if (tagSelect && knownTags.size) {
+    for (const [value, label] of [...knownTags].sort((a, b) => a[1].localeCompare(b[1]))) {
+      tagSelect.add(new Option(label, value));
+    }
+    tagControl.hidden = false;
+  }
 
   const apply = (type, tag) => {
     let visible = 0;
@@ -22,7 +31,9 @@
       if (matches) visible += 1;
     });
     typeButtons.forEach((button) => {
-      const active = button.dataset.resourceFilterValue === type;
+      const value = button.dataset.resourceFilterValue;
+      const active = value === type;
+      button.hidden = !active && value !== "all" && !populatedTypes.has(value);
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
@@ -31,10 +42,11 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    if (pinnedSection) {
-      pinnedSection.hidden = ![...pinnedSection.querySelectorAll("[data-resource-card]")].some(
-        (card) => !card.hidden
-      );
+    if (tagSelect) tagSelect.value = tag;
+    if (count) {
+      const total = cards.length;
+      const quantity = type === "all" && !tag ? total : `${visible} of ${total}`;
+      count.textContent = `${quantity} ${total === 1 ? "item" : "items"}`;
     }
     if (empty) empty.hidden = visible !== 0;
   };
@@ -71,6 +83,7 @@
       select(state.type, tag, true);
     })
   );
+  tagSelect?.addEventListener("change", () => select(stateFromUrl().type, tagSelect.value, true));
   window.addEventListener("popstate", () => {
     const state = stateFromUrl();
     select(state.type, state.tag, false);

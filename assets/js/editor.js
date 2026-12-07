@@ -18,8 +18,9 @@
   const tagGroup = form.querySelector("[data-suggested-tags]");
   const recovery = form.querySelector("[data-draft-recovery]");
   const conflict = form.querySelector("[data-editor-conflict]");
-  const timeKeys = ["event_time", "modified_time", "date_label", "event_date"];
+  const timeKeys = ["event_time", "event_date", "date_label", "modified_time", "created_time"];
   let timeValues = {};
+  let previousModifiedInput;
   const timeControls = window.PostTimes.bind(form.querySelector("[data-post-time-fields]"), (name, value) => {
     timeValues[name] = value;
     scheduleUpdate();
@@ -35,6 +36,7 @@
   const usedPaths = new Set(JSON.parse(editor.dataset.usedPaths));
   const params = new URLSearchParams(window.location.search);
   const requestedPath = params.get("path") || "";
+  const publishedDates = JSON.parse(editor.dataset.gitDates || "{}")[requestedPath];
   const templates = JSON.parse(editor.dataset.templates);
   const templateId = !requestedPath && Object.hasOwn(templates, params.get("template"))
     ? params.get("template") : "";
@@ -218,9 +220,9 @@
 
   function editOriginalPost() {
     let source = original.source;
-    for (const name of [...metadataFields, ...timeKeys]) {
-      if (name === "permalink" || name === "event_date") continue;
-      const input = timeKeys.includes(name) ? timeValues[name] || "" : fields[name].value;
+    for (const name of [...metadataFields, "event_time"]) {
+      if (name === "permalink") continue;
+      const input = name === "event_time" ? timeValues.event_time || "" : fields[name].value;
       if (input === (original[name] ?? "")) continue;
       // Older drafts can show a scalar's original spelling or inline comment in a control.
       const saved = sourceFields[name], fetched = original.sourceFields?.[name];
@@ -266,7 +268,8 @@
         ? [`series_order: ${fields.series_order.value}`] : []),
       ...includeField("comments", ["true", "false"].includes(fields.comments.value) ? [`comments: ${fields.comments.value}`] : []),
       ...timeKeys.flatMap(name => {
-        const value = timeValues[name] || "";
+        if (name !== "event_time") return requestedPath ? sourceFields[name]?.lines || [] : [];
+        const value = String(timeValues[name] ?? "").trim();
         if (sourceFields[name]?.value === value) return sourceFields[name].lines;
         return value ? [`${name}: ${quoteYaml(value)}`] : [];
       }),
@@ -316,7 +319,21 @@
       label.hidden = fields.destination.value !== "resources/posts";
     });
     syncTagButtons();
-    timeControls.set({...timeValues, term: fields.term.value});
+    const history = publishedDates?.sha && publishedDates.sha === (publishedSha || baseSha) ? publishedDates : {};
+    const prior = name => original?.[name] ?? sourceFields[name]?.value ?? "";
+    const event = {
+      event_time: timeValues.event_time, term: fields.term.value, createdDay: history.createdDay,
+      event_date: requestedPath ? prior("event_date") : "", date_label: requestedPath ? prior("date_label") : "",
+    };
+    timeControls.set(event);
+    const previous = [];
+    for (const [name, label] of [["date_label", "Earlier event label"], ["modified_time", "Earlier modified time"], ["created_time", "Earlier creation time"]]) {
+      if (timeValues[name] && (!requestedPath || timeValues[name] !== prior(name))) previous.push(label + ": " + timeValues[name]);
+    }
+    if (previousModifiedInput?.some(Boolean)) previous.push("Unfinished modified date and time: " + previousModifiedInput.join(" ").trim());
+    const recovery = form.querySelector("[data-previous-dates]");
+    recovery.hidden = !previous.length;
+    recovery.querySelector("pre").textContent = previous.join("\n");
     pathLabel.textContent = requestedPath || destinationPath();
     if (!window.SiteMarkdown) {
       preview.textContent = "The preview could not load. You can still edit and download your Markdown.";
@@ -332,8 +349,7 @@
     const term = document.createElement("p");
     term.className = "math-blog-meta";
     term.textContent = fields.term.value.trim();
-    const eventLabel = timeValues.date_label?.trim() || window.PostTimes.format(timeValues.event_time || timeValues.event_date);
-    const modifiedLabel = window.PostTimes.format(timeValues.modified_time);
+    const eventLabel = window.PostTimes.eventLabel(event, history.createdDay);
     const byline = authorNames().join(", ");
     const layout = (body) => {
       previewHeader.replaceChildren(type, title);
@@ -352,7 +368,7 @@
         previewHeader.append(link);
       }
       if (term.textContent) previewHeader.append(term);
-      for (const label of [eventLabel, modifiedLabel && "Modified " + modifiedLabel]) {
+      for (const label of [eventLabel, history.created && "Created " + history.created, history.modified && "Last modified " + history.modified]) {
         if (!label) continue;
         const date = document.createElement("p");
         date.className = "math-blog-meta";
@@ -381,7 +397,7 @@
     extraFrontMatter,
     sourceFields,
     ...timeValues,
-    pendingTimes: timeControls.pending(),
+    pendingTimes: {...timeControls.pending(), ...(previousModifiedInput ? {modified_time: previousModifiedInput} : {})},
     destination: fields.destination.value,
     filename: fields.filename.value,
     title: fields.title.value,
@@ -417,6 +433,8 @@
       if (fields[name] && typeof value === "string") fields[name].value = value;
     });
     timeValues = Object.fromEntries(timeKeys.map(name => [name, data[name] ?? ""]));
+    if (!requestedPath && !timeValues.event_time && window.PostTimes.parse(timeValues.event_date)) timeValues.event_time = timeValues.event_date;
+    previousModifiedInput = Array.isArray(data.pendingTimes?.modified_time) ? data.pendingTimes.modified_time : undefined;
     timeControls.set({...timeValues, term: fields.term.value}, true);
     timeControls.restorePending(data.pendingTimes);
   };
@@ -548,7 +566,7 @@
     } else if (template || destination !== "resources/posts") {
       context.textContent = `${template?.label || "Library note"} · ${destination}`;
     } else {
-      context.textContent = "New items appear in Blog & notes. Add the library tag to list the same item in the Library.";
+      context.textContent = "Every post appears in About’s Recent activity and the Library. Use the blog or note tag for Blog & notes, or choose a tag for another subject index.";
     }
     context.hidden = !context.textContent;
     if (headingText) {
@@ -705,6 +723,7 @@
     sourceFields = {};
     form.reset();
     timeValues = {};
+    previousModifiedInput = undefined;
     timeControls.set({}, true);
     if (original) {
       applyData(original);

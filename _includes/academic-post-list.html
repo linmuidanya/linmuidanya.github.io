@@ -19,9 +19,8 @@
     <thead><tr><th scope="col">Year</th><th scope="col">Course</th></tr></thead>
     <tbody>
       {% for record in records %}
-      {% assign explicit_event = record.event_time | default: record.event_date | default: record.date_label %}
       <tr>
-        <td>{% if record.term %}{{ record.term | escape }}{% elsif explicit_event %}{% include event-time.html post=record %}{% else %}—{% endif %}</td>
+        <td>{% include event-time.html post=record %}{% if record.term and record.term != record.event_label %} · {{ record.term | escape }}{% endif %}</td>
         <td><a href="{{ record.url | relative_url | escape }}">{{ record.title | escape }}</a></td>
       </tr>
       {% endfor %}

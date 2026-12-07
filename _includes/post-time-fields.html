@@ -1,17 +1,13 @@
 <fieldset class="post-time-fields editor-wide" data-post-time-fields data-post-field>
-  <legend>Dates and times</legend>
-  <p class="inline-edit-help">The event date orders the item in lists. Its default comes from the recorded event date, academic term, or first commit. The modified date shows the latest update and defaults to the latest commit. Clocks use Shanghai time. Leave a clock empty to show only the date. <a href="{{ '/help/#choose-the-dates' | relative_url }}">Writing help</a></p>
+  <legend>Event time</legend>
+  <p class="inline-edit-help">Choose the day the event happened. Add a Shanghai time for a single day, or an end date for a range. Without an event date, the academic term or first Git commit sets the date. Git records creation and last modification automatically. <a href="{{ '/help/#choose-the-dates' | relative_url }}">Writing help</a></p>
   <div class="editor-meta-grid">
-    {% assign timestamps = 'event_time,modified_time' | split: ',' %}
-    {% for key in timestamps %}
-      {% if key == 'event_time' %}{% assign caption = 'Event' %}{% else %}{% assign caption = 'Modified' %}{% endif %}
-      <label><span>{{ caption }} date</span><input type="date" data-date-for="{{ key }}" aria-describedby="{{ include.key }}-{{ key }}-help"></label>
-      <label><span>{{ caption }} time (optional)</span><input type="time" step="any" data-clock-for="{{ key }}" aria-describedby="{{ include.key }}-{{ key }}-help"></label>
-      <div class="editor-wide" data-time-note="{{ key }}" hidden>
-        <small id="{{ include.key }}-{{ key }}-help" data-time-hint="{{ key }}"></small>
-        <button class="text-button" type="button" data-clear-time="{{ key }}">Clear {{ caption | downcase }} date and time</button>
-      </div>
-    {% endfor %}
-    <label class="editor-wide"><span>Event date label (optional)</span><input type="text" data-date-label placeholder="19–20 July 2026"><small>Shown in place of the event date. The event date still determines the order.</small></label>
+    <label><span>Event start date</span><input type="date" data-date-for="event_time" aria-describedby="{{ include.key }}-event-time-help"></label>
+    <label><span>Event time (optional)</span><input type="time" step="any" data-clock-for="event_time" aria-describedby="{{ include.key }}-event-time-help"></label>
+    <label><span>Event end date (optional)</span><input type="date" data-end-for="event_time" aria-describedby="{{ include.key }}-event-time-help"></label>
+    <div class="editor-wide" data-time-note="event_time" hidden>
+      <small id="{{ include.key }}-event-time-help" data-time-hint="event_time"></small>
+      <button class="text-button" type="button" data-clear-time="event_time">Clear event time</button>
+    </div>
   </div>
 </fieldset>

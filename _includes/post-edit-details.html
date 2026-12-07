@@ -1,4 +1,4 @@
-<details class="inline-post-details" data-post-details data-created-label="{{ page.default_created_label | escape }}" data-modified-label="{{ page.default_modified_label | escape }}" hidden>
+<details class="inline-post-details" data-post-details data-default-event-label="{{ page.default_created_label | escape }}" hidden>
   <summary>Post details</summary>
   <p class="inline-edit-help">These fields and the Markdown editor change the same file. The type appears above the title. Tags determine which indexes list the post. <a href="{{ '/help/#post-metadata-reference' | relative_url }}">Post metadata reference</a></p>
   <fieldset data-post-details-fields>
@@ -19,5 +19,9 @@
     </div>
     {% include post-time-fields.html key="inline" %}
   </fieldset>
+  <dl class="post-history-times">
+    <div><dt>Created time</dt><dd><time data-created-time datetime="{{ page.created_datetime | escape }}">{{ page.created_label | escape }}</time></dd></div>
+    <div><dt>Modified time</dt><dd><time data-modified-time datetime="{{ page.modified_datetime | escape }}">{{ page.modified_label | escape }}</time></dd></div>
+  </dl>
   <p class="inline-edit-help" role="status" data-post-details-status></p>
 </details>

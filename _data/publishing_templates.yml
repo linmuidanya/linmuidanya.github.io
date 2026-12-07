@@ -23,7 +23,7 @@ research-note:
     ## References
 talk:
   label: Talk or lecture
-  hint: Talks & lectures · Blog & notes
+  hint: Talks & lectures
   destination: resources/posts
   filename: talk-notes
   title: Untitled talk
@@ -41,7 +41,7 @@ talk:
     ## Slides and recordings
 preprint:
   label: Publication or preprint
-  hint: Publications & preprints · Blog & notes
+  hint: Publications & preprints
   destination: resources/posts
   filename: preprint
   title: Untitled preprint

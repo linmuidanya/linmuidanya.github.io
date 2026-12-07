@@ -8,23 +8,19 @@ On a published post, choose **Edit page** and open **Post details**. For a new p
 
 ## Choose the dates
 
-| Field | What to enter | How the site uses it |
+| Field | What it means | How to set it |
 | --- | --- | --- |
-| `event_time` | The day the talk took place, the paper was submitted, or the note belongs to. Add a clock time if it matters. | Places the post in chronological order. About and Blog & notes show the newest events first. |
-| `date_label` | Optional wording such as `19–20 July 2026` for a two-day talk. | Displays that wording for readers. The post keeps its chronological position from `event_time`. |
-| `modified_time` | An optional date and time for the post’s last substantive revision. | Sets the displayed modification date. Leave it empty to use the file’s latest Git revision automatically. |
-| `term` | An academic semester such as `2026 Fall`. | Labels the teaching appointment and places it within that semester when an exact event date is unavailable. |
+| `event_time` | When the activity happened. Recent activity and the archives sort by this date, newest first. | Choose a day, add a clock time for a timed event, or add an end date for a multi-day event. |
+| `created_time` | When this post was first committed. | Git supplies it automatically. |
+| `modified_time` | When the most recent change to this post was committed. | Git updates it automatically when you publish an edit. |
 
-For the ZJU talk, these two lines put the record under July 19 while displaying the full two-day range:
+A preprint with `event_time: "2026-12-02"` displays **Dec 02, 2026**. For the ZJU talk, one field displays **Jul 19–20, 2026** and places it under Jul 19.
 
 ```yaml
-event_time: "2026-07-19"
-date_label: "19–20 July 2026"
+event_time: "2026-07-19/2026-07-20"
 ```
 
-The date picker accepts a day on its own. For a timed event, use the clock picker or write a quoted timestamp such as `"2026-07-19T09:30:00+08:00"`. The site uses Shanghai time (UTC+8). For a note revised in December about a talk given in July, edit `modified_time` to record the revision and keep `event_time` in July.
-
-Older posts can use `event_date` for the event and `updated_at` for the revision. With no event date or recognized semester, the site uses the post’s original publication date. Editing the event date preserves the published URL and its comment thread.
+For a timed event, enter the time in Shanghai time or write a quoted timestamp such as `"2026-07-19T09:30:00+08:00"`. For a course, you can enter just the academic term. `2026 Spring` uses **Mar 01, 2026** and `2026 Fall` uses **Sep 01, 2026**. An explicit event date takes precedence over the term. If you supply neither, the site uses the creation date. Editing the post keeps its public URL and comment thread.
 
 ## Post metadata reference
 
@@ -33,7 +29,8 @@ Older posts can use `event_date` for the event and `updated_at` for the revision
 | `title` | The heading and link text. In the writer, type inline math such as `Matchings in $G \cup H$`. In YAML, single quotes preserve LaTeX backslashes. |
 | `description` | A short summary under the post title and in listings. |
 | `type` | A label such as `Preprint`, `Talk`, or `Teaching assistantship`. Use `tags` to choose which indexes list the post. |
-| `tags` | Topics and sections. `preprint` or `publication` adds a paper to Publications, `talk` or `lecture` adds a talk to Talks & lectures, `teaching` adds a course to Teaching, and `library` adds an item to the Library. You can also add your own topics. |
+| `tags` | Use `blog` or `note` for Blog & notes, `preprint` or `publication` for Publications, `talk` or `lecture` for Talks & lectures, and `teaching` for Teaching. You can also add your own topics. Every post appears in Recent activity and the Library. |
+| `term` | The academic semester displayed for a course, such as `2026 Fall`. It also supplies the event date when you omit one. |
 | `authors` | Names in byline order. Separate names with semicolons in the form or use a list in YAML. |
 | `source_url` | A link to a paper, slides, or other primary source. Use a full `https://` or `http://` address. Additional links can go in the body. |
 | `venue` | The conference, school, or institution where the event took place. |
@@ -41,6 +38,8 @@ Older posts can use `event_date` for the event and `updated_at` for the revision
 | `reading_time` | A reading estimate such as `8 min`. In raw YAML, `reading_time: null` hides the estimate. |
 | `comments` | Uses the site’s comment setting by default. Set `comments: false` to close comments on one post. |
 | Filename and `permalink` | The filename identifies the source in GitHub. An optional `permalink` sets the public path. Keep both stable once a post has links or comments. |
+
+An ordinary note can have just topic tags such as `lean`. For a blog post about a paper or a talk, use the `blog` tag. A record tagged only `preprint` appears in Publications, even if its title mentions a blog. Tags let you explicitly list a post in more than one section.
 
 Here’s how a preprint can put its title, authors, arXiv link, and submission date in one file:
 
@@ -59,7 +58,7 @@ Write the abstract or a note for readers here.
 
 ## Add a talk or teaching record
 
-For a talk, select `talk` or `lecture`, enter the venue and event date, and put the abstract and materials in the body. For a course, select `teaching` and enter a semester. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/), [Talks & lectures](/talks/), and the [CV](/cv/). The suggested filename includes the term so another course offering can have its own page.
+For a talk, select `talk` or `lecture`, enter the venue and event date, and put the abstract and materials in the body. For a course, select `teaching` and enter a semester. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and the [CV](/cv/). The suggested filename includes the term so another course offering can have its own page.
 
 ## Link to a page or file
 
@@ -70,6 +69,8 @@ Use a public address beginning with `/` to make a link work from any page on thi
 [Curriculum vitae](/cv/)
 [File instructions](/help/#link-to-a-page-or-file)
 ```
+
+The [Library](/resources/) lists every published post and uploaded file. Use the tag index to browse a topic, or the gallery to browse images.
 
 For an attachment, [upload the file](/upload/), then use the editor toolbar to insert a link, image, or PDF from the Library. You can also open the file’s card in the [Library](/resources/). Copy the address of the preview page to send a reader to the file and its notes. To link directly to a PDF or display an image inside a post, copy the destination of **Open original** on that preview. For a standalone Markdown note, use its Library preview address.
 

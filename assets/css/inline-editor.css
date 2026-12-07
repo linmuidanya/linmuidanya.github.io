@@ -12,6 +12,9 @@
 .inline-post-details { margin: .8rem 0; }
 .inline-post-details summary { cursor: pointer; color: var(--link); font-weight: 650; }
 .inline-post-details > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.post-history-times { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-block: .65rem; color: var(--ink-soft); font-size: .85rem; }
+.post-history-times dt { font-weight: 650; }
+.post-history-times dd { margin: 0; }
 .inline-post-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .7rem 1rem; }
 .inline-post-fields label { display: flex; flex-direction: column; gap: .25rem; min-width: 0; font-size: .85rem; }
 .inline-post-fields input, .inline-post-fields select, .inline-post-fields textarea { width: 100%; margin-top: auto; padding: .45rem; font: inherit; }

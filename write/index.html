@@ -11,7 +11,10 @@ permalink: /write/
 
 {% assign page_paths = site.pages | map: 'url' %}
 {% assign post_paths = site.posts | map: 'url' %}
-<section class="shell editor" data-writing-surface data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}" data-used-paths="{{ page_paths | concat: post_paths | jsonify | escape }}">
+{% capture git_dates %}{
+  {% for post in site.posts %}{{ post.source_path | jsonify }}: {"sha": {{ post.editor_base_sha | jsonify }}, "createdDay": {{ post.default_created_label | jsonify }}, "created": {{ post.created_label | jsonify }}, "modified": {{ post.modified_label | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+}{% endcapture %}
+<section class="shell editor" data-writing-surface data-editor data-repository="{{ site.repository | escape }}" data-templates="{{ site.data.publishing_templates | jsonify | escape }}" data-used-paths="{{ page_paths | concat: post_paths | jsonify | escape }}" data-git-dates="{{ git_dates | strip | escape }}">
   <noscript><p>Enable JavaScript to use the preview editor, or <a href="https://github.com/{{ site.repository }}/tree/main/resources/posts">edit your posts on GitHub</a>.</p></noscript>
   {% include writing-tools.html key="new" %}
   <form class="editor-fields" data-editor-form inert>
@@ -23,7 +26,7 @@ permalink: /write/
       </div>
       <input id="item-title" name="title" type="text" required>
       <label class="editor-tag-input"><span>Tags</span>
-        <input name="tags" type="text" placeholder="research, library, …" aria-describedby="tag-help">
+        <input name="tags" type="text" placeholder="research, lean, …" aria-describedby="tag-help">
         <small id="tag-help">Choose any suggestions or enter your own tags, separated by commas.</small>
       </label>
       {% assign suggestions = site.data.item_tags %}
@@ -49,6 +52,11 @@ permalink: /write/
       <summary>Item options</summary>
       <div class="editor-meta-grid">
         {% include post-time-fields.html key="writer" %}
+        <details class="editor-wide" data-previous-dates hidden>
+          <summary>Dates saved in an earlier draft</summary>
+          <p>You can copy these earlier entries into the article text.</p>
+          <pre></pre>
+        </details>
         <label><span>Filename</span><input name="filename" type="text" placeholder="Generated from title" spellcheck="false"><small>.md is added automatically</small></label>
         <label class="editor-wide"><span>Description</span><input name="description" type="text"></label>
         <label data-type-field><span>Type</span><input name="type" type="text" value="Note" placeholder="Note, Talk, Preprint…"><small>Type is the displayed label. Tags determine which indexes list the post.</small></label>

@@ -13,10 +13,7 @@ academic_tags:
       {% include page-block.html id="talks" label="Talks introduction" %}
       {% include academic-post-list.html kind="talks" %}
     </div>
-    <section class="math-blog-section academic-teaching">
-      {% include page-block.html id="teaching" %}
-      {% include academic-post-list.html kind="teaching" %}
-    </section>
+    <nav class="section-links" aria-label="Related pages"><a href="{{ '/teaching/' | relative_url }}">Teaching assistantships</a></nav>
   {% else %}
     {% capture listing_html %}{% include page-block.html id=page.post_category %}{% endcapture %}
     <div class="academic-records academic-listing">{{ listing_html }}</div>
@@ -30,7 +27,7 @@ academic_tags:
       {% for label in labels %}
         {% assign key = label | strip | downcase %}
         {% if index_tags contains key %}
-          <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+          <li><a href="{{ post.url | relative_url | escape }}">{{ post.title | escape }}</a> · {% include event-time.html post=post %}</li>
           {% break %}
         {% endif %}
       {% endfor %}

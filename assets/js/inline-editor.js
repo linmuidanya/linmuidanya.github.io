@@ -98,15 +98,12 @@
       add(previewMetadata, "p", authors, "math-blog-meta");
       if (postDetails) {
         const term = typeof metadata.term === "string" ? metadata.term.trim() : "";
-        const knownTerm = /^(?:\d{4}[\s-]+(?:spring|summer|fall|autumn|winter)|(?:spring|summer|fall|autumn|winter)[\s-]+\d{4})$/i.test(term);
-        const custom = typeof metadata.date_label === "string" ? metadata.date_label.trim() : "";
-        const date = custom || window.PostTimes.format(metadata.event_time) || window.PostTimes.format(metadata.event_date);
-        if (term && (date || !knownTerm)) add(previewMetadata, "p", term, "math-blog-meta");
+        const event = window.PostTimes.eventLabel(metadata, detailsGroup.dataset.defaultEventLabel);
+        if (term && term !== event) add(previewMetadata, "p", term, "math-blog-meta");
         add(previewMetadata, "p", metadata.venue, "math-blog-meta");
-        const event = date || (knownTerm ? term : detailsGroup.dataset.createdLabel);
-        const modified = window.PostTimes.format(metadata.modified_time) || detailsGroup.dataset.modifiedLabel;
-        if (event) add(previewMetadata, "p", "Event date " + event, "math-blog-meta");
-        if (modified) add(previewMetadata, "p", "Last modified " + modified, "math-blog-meta");
+        if (event) add(previewMetadata, "p", "Event time " + event, "math-blog-meta");
+        add(previewMetadata, "p", "Created time " + control("created-time").textContent, "math-blog-meta");
+        add(previewMetadata, "p", "Modified time " + control("modified-time").textContent, "math-blog-meta");
         add(previewMetadata, "p", metadata.reading_time, "math-blog-meta");
         if (typeof metadata.series === "string" && metadata.series) {
           add(previewMetadata, "p", metadata.series + (metadata.series_order ? " · Part " + metadata.series_order : ""), "math-blog-meta");

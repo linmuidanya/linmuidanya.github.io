@@ -3,7 +3,7 @@ title: 'Blog of the paper: Exact Anti-Ramsey Numbers $ k P_4 \cup t P_2 $ via Ma
 permalink: /publications/anti-ramsey-numbers-via-matchings/
 type: Preprint
 tags: [preprint]
-event_date: 2026-12-02
+event_time: "2026-12-02"
 reading_time: null
 ---
 

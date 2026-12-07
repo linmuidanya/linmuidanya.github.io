@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 
 # Turn easy-to-name Markdown files in resources/posts/ into dated Jekyll posts.
-# Git is the clock: the first commit supplies created_at, the latest commit
-# supplies updated_at, and every revision is included in the post metadata.
+# Creation and modification use Git committer times. The original publication
+# date remains independent because Jekyll uses it to construct public URLs.
 require "date"
 require "base64"
 require "fileutils"
@@ -22,18 +22,19 @@ SITE_ZONE = YAML.safe_load_file(ROOT.join("_config.yml")).fetch("timezone", "UTC
 def git_history(path)
   relative = path.relative_path_from(ROOT).to_s
   output, status = Open3.capture2(
-    "git", "log", "--follow", "--format=%H%x09%aI%x09%s", "--", relative,
+    "git", "log", "--follow", "--format=%H%x09%aI%x09%cI%x09%s", "--", relative,
     chdir: ROOT.to_s
   )
   return [] unless status.success?
 
   output.lines.each_with_object([]) do |line, entries|
-    commit, date, message = line.strip.split("\t", 3)
-    next if commit.to_s.empty? || date.to_s.empty?
+    commit, author_date, commit_date, message = line.strip.split("\t", 4)
+    next if commit.to_s.empty? || commit_date.to_s.empty?
 
     entries << {
       "commit" => commit,
-      "date" => date,
+      "date" => commit_date,
+      "author_date" => author_date,
       "message" => message.to_s
     }
   end
@@ -67,24 +68,25 @@ sources.each do |source_name|
   metadata, body = PostSource.read(source)
   history = git_history(source)
   fallback = source.mtime
-  created_at = timestamp(metadata["created_at"], history.last ? Time.parse(history.last["date"]) : fallback)
-  updated_at = timestamp(metadata["updated_at"], history.first ? Time.parse(history.first["date"]) : fallback)
+  first_revision = history.last
+  first_commit = first_revision ? first_revision.fetch("date") : fallback.iso8601(9)
+  last_commit = history.first ? history.first.fetch("date") : first_commit
+  route_time = timestamp(metadata.delete("created_at"), first_revision ? Time.iso8601(first_revision.fetch("author_date")) : fallback)
+  metadata.delete("updated_at")
   slug = PostSource.slug(metadata["slug"] || source.basename(".md").to_s)
 
   metadata.delete("slug")
   metadata["layout"] ||= "post"
-  metadata["date"] = created_at
-  metadata["created_at"] = created_at
-  metadata["updated_at"] = updated_at
+  metadata["date"] = route_time
   metadata["source_path"] = source.relative_path_from(ROOT).to_s
-  PostTimes.apply!(metadata, metadata["source_path"], created_at, updated_at, SITE_ZONE)
+  PostTimes.apply!(metadata, metadata["source_path"], first_commit, last_commit, SITE_ZONE)
   metadata["source_url"] = public_source_url(metadata["source_url"]) if metadata.key?("source_url")
   bytes = source.binread
   metadata["editor_content"] = Base64.strict_encode64(bytes)
   metadata["editor_base_sha"] = EditorSource.blob_sha(bytes)
   metadata["history"] = history
 
-  date_prefix = Time.parse(created_at).strftime("%Y-%m-%d")
+  date_prefix = Time.parse(route_time).strftime("%Y-%m-%d")
   destination = POSTS_DIR.join("#{date_prefix}-#{slug}.md")
   if destination.exist?
     previous_source = PostSource.read(destination).first.fetch("source_path")
@@ -93,4 +95,4 @@ sources.each do |source_name|
   destination.write("#{YAML.dump(metadata)}---\n\n#{body.lstrip}")
 end
 
-puts "Built #{sources.length} blog posts in #{POSTS_DIR.relative_path_from(ROOT)}"
+puts "Built #{sources.length} posts in #{POSTS_DIR.relative_path_from(ROOT)}"

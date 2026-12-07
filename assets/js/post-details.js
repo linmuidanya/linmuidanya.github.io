@@ -21,11 +21,9 @@
   }
 
   function metadataProblem(metadata) {
-    for (const key of ["event_time", "modified_time"]) {
-      const value = metadata[key];
-      if (value != null && (typeof value !== "string" || (value.trim() && !window.PostTimes.parse(value)))) {
-        return `Use an ISO date or timestamp for ${key}, or clear it to use the default.`;
-      }
+    const event = metadata.event_time;
+    if (event != null && (typeof event !== "string" || (event.trim() && !window.PostTimes.parse(event)))) {
+      return "Use an ISO date, timestamp, or inclusive day range for event_time. Write a range as YYYY-MM-DD/YYYY-MM-DD.";
     }
     if (metadata.source_url && !window.PostFields.safeLink(metadata.source_url)) return "Use a full HTTP or HTTPS source URL.";
     const part = metadata.series_order;
@@ -59,7 +57,7 @@
           const key = input.dataset.postField;
           if (input !== edited) input.value = fieldText(key, metadata[key]);
         }
-        if (edited !== timeGroup || force) times.set(metadata, force);
+        if (edited !== timeGroup || force) times.set({ ...metadata, createdDay: group.dataset.defaultEventLabel }, force);
       },
       error(message) { feedback.textContent = message; },
       valid() {

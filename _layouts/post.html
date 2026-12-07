@@ -5,7 +5,7 @@ layout: default
 {% if content contains '<h2' or content contains '<h3' %}{% assign has_outline = true %}{% endif %}
 <article class="shell article{% unless has_outline %} article-reading{% endunless %}">
   <header class="article-header">
-    <a class="back-link" href="{{ '/notes/' | relative_url }}"><span aria-hidden="true">←</span> All writing</a>
+    <a class="back-link" href="{{ '/' | relative_url }}#recent-writing-heading"><span aria-hidden="true">←</span> Recent activity</a>
     <p class="eyebrow">{{ page.type | default: "Note" | escape }}</p>
     <h1>{{ page.title | escape }}</h1>
     {% include academic-post-meta.html post=page detail=true %}
@@ -14,8 +14,9 @@ layout: default
     {% if page.source_url %}<p class="math-blog-meta"><a href="{{ page.source_url | escape }}">Source</a></p>{% endif %}
     {% if page.description %}<p class="article-dek">{{ page.description | escape }}</p>{% endif %}
     <div class="article-meta-strip">
-      <span>Event date {% include event-time.html post=page %}</span>
-      <span>Last modified <time datetime="{{ page.modified_datetime | escape }}">{{ page.modified_label | escape }}</time></span>
+      <span>Event time {% include event-time.html post=page %}</span>
+      <span>Created time <time datetime="{{ page.created_datetime | escape }}">{{ page.created_label | escape }}</time></span>
+      <span>Modified time <time datetime="{{ page.modified_datetime | escape }}">{{ page.modified_label | escape }}</time></span>
       {% if page.reading_time %}<span>{{ page.reading_time | escape }}</span>{% endif %}
       {% if page.tags %}<span class="tag-list article-tags" aria-label="Tags">{% for tag in page.tags %}<a class="tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}</span>{% endif %}
     </div>
@@ -31,7 +32,7 @@ layout: default
         <summary>Revision history</summary>
         <ol class="revision-list">
           {% for revision in page.history %}
-            <li><a href="https://github.com/{{ site.repository }}/commit/{{ revision.commit }}" target="_blank" rel="noreferrer"><time datetime="{{ revision.date }}">{{ revision.date | date: "%d %b %Y" }}</time><span>{{ revision.message }}</span></a></li>
+            <li><a href="https://github.com/{{ site.repository }}/commit/{{ revision.commit }}" target="_blank" rel="noreferrer"><time datetime="{{ revision.date | escape }}">{{ revision.date | date: "%b %d, %Y" }}</time><span>{{ revision.message | escape }}</span></a></li>
           {% endfor %}
         </ol>
       </details>

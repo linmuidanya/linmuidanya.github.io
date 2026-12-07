@@ -5,7 +5,10 @@
     hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit",
     timeZoneName: "longOffset",
   });
-  const longDate = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", day: "2-digit", month: "long", year: "numeric"});
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const seasons = {winter: "01", spring: "03", summer: "06", fall: "09", autumn: "09"};
+  const monthDay = date => months[Number(date.slice(5, 7)) - 1] + " " + date.slice(8, 10);
+  const calendarLabel = date => monthDay(date) + ", " + date.slice(0, 4);
   const timestamp = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?\s*(Z|[+-]\d{2}:?\d{2})?)?$/i;
 
   function localParts(ms) {
@@ -29,13 +32,13 @@
     return null;
   }
 
-  function parse(value) {
+  function parseSingle(value) {
     const match = typeof value === "string" && timestamp.exec(value.trim());
     if (!match) return null;
     const [, date, hour, minute, second = "00", fraction = "", zone] = match;
     const midnight = Date.parse(date + "T00:00:00Z");
     if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== date || date.startsWith("0000-")) return null;
-    if (!hour) return {date, clock: "", label: longDate.format(midnight)};
+    if (!hour) return {date, clock: "", label: calendarLabel(date)};
     if (+hour > 23 || +minute > 59 || +second > 59) return null;
     const hms = [hour, minute, second].join(":");
     let local;
@@ -51,100 +54,120 @@
     }
     const clock = local.hms + (fraction ? "." + fraction : "");
     const displayClock = clock.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "").replace(/:00$/, "");
-    const label = longDate.format(Date.parse(local.date + "T00:00:00Z")) + ", " + displayClock + " " + local.offset;
+    const label = calendarLabel(local.date) + ", " + displayClock + " " + local.offset;
     return {...local, clock, label};
   }
 
+  function parse(value) {
+    if (typeof value !== "string" || !value.includes("/")) return parseSingle(value);
+    const range = /^(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/.exec(value.trim());
+    if (!range) return null;
+    const [, start, end] = range;
+    if (end < start || !parseSingle(start) || !parseSingle(end)) return null;
+    let label = calendarLabel(start);
+    if (start !== end) {
+      if (start.slice(0, 7) === end.slice(0, 7)) label = monthDay(start) + "–" + end.slice(8) + ", " + start.slice(0, 4);
+      else if (start.slice(0, 4) === end.slice(0, 4)) label = monthDay(start) + " – " + calendarLabel(end);
+      else label += " – " + calendarLabel(end);
+    }
+    return {date: start, end, clock: "", label};
+  }
+
   const format = value => parse(value)?.label || "";
+  function formatTerm(term) {
+    if (typeof term !== "string") return "";
+    const words = term.trim().toLowerCase().split(/[\s-]+/).sort();
+    if (words.length !== 2 || !/^\d{4}$/.test(words[0]) || !Object.hasOwn(seasons, words[1])) return "";
+    return format(words[0] + "-" + seasons[words[1]] + "-01");
+  }
+  function eventLabel(values, createdLabel = "") {
+    if (String(values.event_time ?? "").trim()) return format(values.event_time);
+    const legacy = parseSingle(values.event_date);
+    if (legacy) return typeof values.date_label === "string" && values.date_label.trim() || legacy.label;
+    return formatTerm(values.term) || createdLabel;
+  }
+
   const nativeClock = clock => clock.replace(/(\.\d{3})\d+$/, "$1");
   const canonicalClock = value => value.length === 5 ? value + ":00" : value;
 
   function bind(group, onEdit) {
-    const keys = ["event_time", "modified_time"];
-    const controls = {};
-    for (const key of keys) {
-      const field = name => group.querySelector(`[data-${name}="${key}"]`);
-      controls[key] = {date: field("date-for"), clock: field("clock-for"), note: field("time-note"), hint: field("time-hint"), clear: field("clear-time")};
+    const start = group.querySelector("[data-date-for]");
+    const clock = group.querySelector("[data-clock-for]");
+    const end = group.querySelector("[data-end-for]");
+    const note = group.querySelector("[data-time-note]");
+    const hint = group.querySelector("[data-time-hint]");
+    const clear = group.querySelector("[data-clear-time]");
+    let raw;
+    let inherited = "";
+
+    function selection() {
+      if ([start, clock, end].some(input => input.validity.badInput)) return {error: "Complete the date or time."};
+      if ((end.value || clock.value) && !start.value) return {error: "Choose the event start date first."};
+      if (end.value && clock.value) return {error: "Choose an end date for a range or a clock for a single day."};
+      if (end.value && end.value < start.value) return {error: "The end date must be on or after the start date."};
+      if (end.value) return {value: start.value + "/" + end.value};
+      if (!clock.value) return {value: start.value};
+
+      let hms = canonicalClock(clock.value);
+      const previous = parse(raw);
+      if (previous?.clock && canonicalClock(nativeClock(previous.clock)) === hms) hms = previous.clock;
+      const wall = start.value + "T" + hms;
+      const local = parseSingle(wall);
+      if (!local) return {error: "This local time does not exist in Shanghai."};
+      return {value: wall + (local.offset.length === 6 ? local.offset : "")};
     }
-    const label = group.querySelector("[data-date-label]");
-    const raw = {};
-    let legacy = {};
-    function validateKey(key) {
-      const {date, clock, hint, note, clear} = controls[key];
-      const badSource = raw[key] && !parse(raw[key]);
-      let error = "";
-      if (date.validity.badInput || clock.validity.badInput) error = "Enter a complete date and time.";
-      else if (clock.value && !date.value) error = "Choose a date for this time.";
-      else if (badSource) error = "Replace or clear the invalid date in the Markdown.";
-      else if (clock.value && !parse(date.value + "T" + clock.value)) error = "This local time does not exist in Shanghai.";
-      date.setCustomValidity(error);
-      const fallback = key === "event_time" && !raw[key] && (format(legacy.event_date) || legacy.term);
-      hint.textContent = error || (fallback ? "Inherited event date: " + fallback : "");
-      clear.hidden = !raw[key] && !clock.value && !date.value;
+    function refresh() {
+      const picked = selection();
+      const error = picked.error || (raw && !parse(raw) ? "Replace or clear the invalid event date in the Markdown." : "");
+      start.setCustomValidity(error);
+      end.min = start.value;
+      hint.textContent = error || (!raw && inherited ? "Inherited event date: " + inherited : "");
+      clear.hidden = !raw && !start.value && !end.value && !clock.value;
       note.hidden = !hint.textContent && clear.hidden;
       return !error;
     }
     function set(values = {}, force = false) {
-      legacy = values;
-      for (const key of keys) {
-        const value = values[key] == null ? "" : String(values[key]);
-        if (force || raw[key] !== value) {
-          raw[key] = value;
-          const parsed = parse(value);
-          controls[key].date.value = parsed?.date || "";
-          controls[key].clock.value = nativeClock(parsed?.clock || "");
-        }
-        validateKey(key);
+      const value = String(values.event_time ?? "").trim();
+      if (force || value !== raw) {
+        raw = value;
+        const parsed = parse(raw);
+        start.value = parsed?.date || "";
+        end.value = parsed?.end || "";
+        clock.value = nativeClock(parsed?.clock || "");
       }
-      label.value = values.date_label == null ? "" : String(values.date_label);
+      inherited = eventLabel({...values, event_time: ""}, values.createdDay);
+      refresh();
     }
-    for (const key of keys) {
-      const {date, clock, clear} = controls[key];
-      const update = () => {
-        if (clock.value && !date.value || date.validity.badInput || clock.validity.badInput) { validateKey(key); return; }
-        let value = date.value;
-        if (value && clock.value) {
-          const previous = parse(raw[key]);
-          let hms = canonicalClock(clock.value);
-          if (previous?.clock && canonicalClock(nativeClock(previous.clock)) === hms) hms = previous.clock;
-          const normalized = parse(value + "T" + hms);
-          if (!normalized) { validateKey(key); return; }
-          value += "T" + hms + (normalized.offset.length === 6 ? normalized.offset : "");
-        }
-        if (value !== raw[key]) { raw[key] = value; onEdit(key, value); }
-        validateKey(key);
-      };
-      for (const input of [date, clock]) {
-        input.addEventListener("input", update);
-        input.addEventListener("change", update);
+    function update() {
+      const picked = selection();
+      if (!picked.error && raw !== picked.value) {
+        raw = picked.value;
+        onEdit("event_time", raw);
       }
-      clear.addEventListener("click", () => { date.value = clock.value = ""; update(); });
+      refresh();
     }
-    label.addEventListener("input", () => onEdit("date_label", label.value));
-    // Save unfinished picker input in a writer draft without putting an invalid time in its Markdown.
+    for (const input of [start, clock, end]) {
+      input.addEventListener("input", update);
+      input.addEventListener("change", update);
+    }
+    clear.addEventListener("click", () => { start.value = clock.value = end.value = ""; update(); });
     function pending() {
-      const unfinished = {};
-      for (const key of keys) {
-        const {date, clock} = controls[key];
-        if (!validateKey(key) && (date.value || clock.value)) unfinished[key] = [date.value, clock.value];
-      }
-      return unfinished;
+      return !refresh() && (start.value || clock.value || end.value)
+        ? {event_time: [start.value, clock.value, end.value]} : {};
     }
     function restorePending(stored = {}) {
-      for (const key of keys) {
-        if (!Array.isArray(stored?.[key]) || !stored[key].every(value => typeof value === "string")) continue;
-        [controls[key].date.value, controls[key].clock.value] = stored[key];
-        validateKey(key);
-      }
+      const parts = stored?.event_time;
+      if (!Array.isArray(parts) || ![2, 3].includes(parts.length) || !parts.every(value => typeof value === "string")) return;
+      [start.value, clock.value, end.value = ""] = parts;
+      refresh();
     }
-    return {set, pending, restorePending, validate() {
-      for (const key of keys) if (!validateKey(key)) {
-        for (let node = group; node; node = node.parentElement) if (node.tagName === "DETAILS") node.open = true;
-        controls[key].date.reportValidity();
-        return false;
-      }
-      return true;
-    }};
+    function validate() {
+      if (refresh()) return true;
+      for (let node = group; node; node = node.parentElement) if (node.tagName === "DETAILS") node.open = true;
+      start.reportValidity();
+      return false;
+    }
+    return {set, pending, restorePending, validate};
   }
 
   function safeLink(value) {
@@ -168,5 +191,5 @@
   const normalizeTag = tag => tag.trim().toLowerCase().normalize("NFC");
   const tagValues = value => [...new Set(splitTags(value).map(normalizeTag).filter(Boolean))];
   window.PostFields = Object.freeze({safeLink, splitTags, displayTags, normalizeTag, tagValues});
-  window.PostTimes = Object.freeze({parse, format, bind, safeLink});
+  window.PostTimes = Object.freeze({parse, format, formatTerm, eventLabel, bind, safeLink});
 })();

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Library
-description: A shelf of documents, examples, and source files.
+description: All published writing and uploaded files.
 permalink: /resources/
 ---
 <section class="shell page-intro">
@@ -12,48 +12,49 @@ permalink: /resources/
   </nav>
 </section>
 
+{% assign categories = 'documents,images,markdown,source' | split: ',' %}
+{% assign category_names = 'Documents,Images,Markdown files,Source files' | split: ',' %}
+{% assign total = site.posts.size | plus: site.resource_previews.size %}
 <section class="shell resource-library" data-resource-filter-root>
   <div class="resource-library-toolbar">
+    <p class="resource-count" data-resource-count role="status">{{ total }} {% if total == 1 %}item{% else %}items{% endif %}</p>
     <div class="resource-library-actions">
-      <p class="filter-label">Browse by type</p>
-      <a class="resource-write-link" href="{{ '/upload/' | relative_url }}">Upload files <span aria-hidden="true">↑</span></a>
-      <a class="resource-write-link" href="{{ '/write/' | relative_url }}">Create new item <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="filter-bar" data-resource-filter aria-label="Filter resources by type">
-      <button class="filter-button is-active" type="button" data-resource-filter-value="all" aria-pressed="true">All</button>
-      <button class="filter-button" type="button" data-resource-filter-value="documents" aria-pressed="false">Documents</button>
-      <button class="filter-button" type="button" data-resource-filter-value="images" aria-pressed="false">Images</button>
-      <button class="filter-button" type="button" data-resource-filter-value="markdown" aria-pressed="false">Markdown</button>
-      <button class="filter-button" type="button" data-resource-filter-value="source" aria-pressed="false">Source</button>
+      <a class="resource-write-link" href="{{ '/write/' | relative_url }}">Create new item</a>
+      <a class="resource-write-link" href="{{ '/upload/' | relative_url }}">Upload files</a>
     </div>
   </div>
-
-  {% if site.data.resources.pinned.size > 0 %}
-    <section class="pinned-resources" data-pinned-resources aria-labelledby="pinned-resources-title">
-      <div class="resource-section-heading">
-        <h2 id="pinned-resources-title">Pinned resources</h2>
-      </div>
-      <div class="resource-grid">
-        {% for item in site.data.resources.pinned %}{% include resource-card.html item=item category=item.category %}{% endfor %}
-      </div>
-    </section>
+  {% if total > 0 %}
+  <div class="resource-filters">
+    <div class="filter-bar" data-resource-filter role="group" aria-label="Filter by type">
+      <button class="filter-button is-active" type="button" data-resource-filter-value="all" aria-pressed="true">All</button>
+      <button class="filter-button" type="button" data-resource-filter-value="posts" aria-pressed="false"{% if site.posts.size == 0 %} hidden{% endif %}>Posts</button>
+      {% for category in categories %}
+        <button class="filter-button" type="button" data-resource-filter-value="{{ category }}" aria-pressed="false"{% if site.data.resources[category].size == 0 %} hidden{% endif %}>{{ category_names[forloop.index0] }}</button>
+      {% endfor %}
+    </div>
+    <label class="resource-tag-filter" data-resource-tag-control hidden>Tag
+      <select data-resource-tag-filter><option value="">All tags</option></select>
+    </label>
+  </div>
   {% endif %}
 
-  <div class="resource-grid resource-grid-all" aria-label="All resources">
+  <div class="resource-catalogue">
+    {% for item in site.data.resources.pinned %}
+      {% include resource-card.html item=item category=item.category %}
+    {% endfor %}
     {% assign event_posts = site.posts | sort: 'event_sort_key' %}
     {% for post in event_posts %}
-      {% for tag in post.tags %}
-        {% assign normalized_tag = tag | strip | downcase %}
-        {% if normalized_tag == 'library' %}
-          {% include resource-card.html item=post category="markdown" link=post.url %}
-          {% break %}
-        {% endif %}
+      {% include resource-card.html item=post category="posts" link=post.url %}
+    {% endfor %}
+    {% for category in categories %}
+      {% for item in site.data.resources[category] %}
+        {% unless item.pinned %}{% include resource-card.html item=item category=category %}{% endunless %}
       {% endfor %}
     {% endfor %}
-    {% for item in site.data.resources.documents %}{% unless item.pinned %}{% include resource-card.html item=item category="documents" %}{% endunless %}{% endfor %}
-    {% for item in site.data.resources.images %}{% unless item.pinned %}{% include resource-card.html item=item category="images" %}{% endunless %}{% endfor %}
-    {% for item in site.data.resources.markdown %}{% unless item.pinned %}{% include resource-card.html item=item category="markdown" %}{% endunless %}{% endfor %}
-    {% for item in site.data.resources.source %}{% unless item.pinned %}{% include resource-card.html item=item category="source" %}{% endunless %}{% endfor %}
   </div>
-  <p class="empty-state resource-filter-empty" data-resource-filter-empty hidden>No resources use that filter yet.</p>
+  {% if total == 0 %}
+  <p class="empty-state">No items have been published yet.</p>
+  {% else %}
+  <p class="empty-state" data-resource-filter-empty hidden>No items match these filters.</p>
+  {% endif %}
 </section>

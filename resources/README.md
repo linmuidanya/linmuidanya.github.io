@@ -9,19 +9,19 @@ This folder is for files you want people to open directly.
 
 ## Create a new item
 
-Choose **Create new item** on Manage to write a Markdown post. Use **Edit page** on any published page to edit its Markdown and preview equations. When ready, choose **Review submission**, then **Submit to GitHub**. Tags are optional. Enter one tag or several separated by commas, including your own topic names. Tag a post with `talk` or `lecture` to list it in Talks & lectures, or with `publication` or `preprint` to list it in Publications & preprints. A post tagged `library` also appears in the Library at the same URL. [Open the writer](/write/)
+Choose **Create new item** on Manage to write a Markdown post. Use **Edit page** on any published page to edit its Markdown and preview equations. When ready, choose **Review submission**, then **Submit to GitHub**. Tags are optional. Enter one tag or several separated by commas, including your own topic names. Tag a post with `blog` or `note` for Blog & notes, with `talk` or `lecture` to list it in Talks & lectures, or with `publication` or `preprint` to list it in Publications & preprints. Every post appears in Recent activity and the Library at its published URL. [Open the writer](/write/)
 
-You can also create `resources/posts/my-topic.md` directly. This example adds both a research tag and a Library listing.
+You can also create `resources/posts/my-topic.md` directly. This example tags a note by topic.
 
 ```yaml
 ---
 title: A useful title
 description: One sentence for the archive page.
-tags: [research, library]
+tags: [research, lean]
 ---
 ```
 
-Write the post below the closing `---`, commit, and push. Set `event_time` to choose the post’s chronological position and `date_label` to display wording such as a two-day range. Set `modified_time` to give a revision date, or leave it empty to use the latest Git change. The filename does not need a date. [Writing help](/help/#choose-the-dates)
+Write the post below the closing `---`, commit, and push. Set `event_time` to choose the date for readers and chronological lists. A two-day range uses one value, such as `"2026-07-19/2026-07-20"`. Git sets `created_time` and `modified_time` automatically. The filename does not need a date. [Writing help](/help/#choose-the-dates)
 
 ## Upload an attachment
 

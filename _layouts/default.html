@@ -30,7 +30,7 @@
   {% endif %}
   <script defer src="{{ '/assets/js/inline-editor.js' | relative_url }}{{ asset_revision }}"></script>
   <script src="{{ '/assets/js/filter.js' | relative_url }}" defer></script>
-  <script src="{{ '/assets/js/resource-filter.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/resource-filter.js' | relative_url }}{{ asset_revision }}" defer></script>
   <script src="{{ '/assets/js/outline.js' | relative_url }}" defer></script>
 </head>
 {%- assign profile_name = site.data.page_text['profile-name'].source | markdownify | strip_html | strip -%}

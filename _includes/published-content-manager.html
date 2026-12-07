@@ -16,7 +16,8 @@
   <ul id="published-items" class="manager-items" aria-label="Published posts and library files">
     {% assign event_posts = site.posts | sort: 'event_sort_key' %}
     {% for post in event_posts %}
-      {% include published-content-row.html item=post file=post.source_path kind="Blog post" %}
+      {% assign post_kind = post.type | default: "Post" %}
+      {% include published-content-row.html item=post file=post.source_path kind=post_kind %}
     {% endfor %}
     {% for resource in site.resource_previews %}
       {% assign file = resource.file_path | remove_first: '/' | url_decode %}
