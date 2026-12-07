@@ -1,0 +1,35 @@
+{% assign accepted = 'talk,talks,lecture,lectures' | split: ',' %}
+{% if include.kind == 'teaching' %}{% assign accepted = 'teaching' | split: ',' %}{% endif %}
+{% assign records = '' | split: '' %}
+{% for post in site.posts %}
+  {% assign labels = post.tags | concat: post.categories %}
+  {% for label in labels %}
+    {% assign key = label | strip | downcase %}
+    {% if accepted contains key %}
+      {% assign records = records | push: post %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+{% assign records = records | sort: 'academic_sort_key' | reverse %}
+{% if records.size == 0 %}
+  <p>{% if include.kind == 'teaching' %}No courses listed yet.{% else %}No talks or lectures listed yet.{% endif %}</p>
+{% elsif include.kind == 'teaching' %}
+  <table>
+    <thead><tr><th scope="col">Year</th><th scope="col">Course</th></tr></thead>
+    <tbody>
+      {% for record in records %}
+      <tr><td>{{ record.term | default: '—' | escape }}</td><td><a href="{{ record.url | relative_url | escape }}">{{ record.title | escape }}</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <ul class="academic-talk-list">
+    {% for record in records %}
+    <li>
+      <a href="{{ record.url | relative_url | escape }}">{{ record.title | escape }}</a>
+      {% include academic-post-meta.html post=record %}
+    </li>
+    {% endfor %}
+  </ul>
+{% endif %}

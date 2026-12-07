@@ -1,6 +1,6 @@
 {% assign document = include.item %}
 {% if include.compact %}
-  <a class="content-edit-button" href="{{ document.url | relative_url | escape }}#edit-markdown" aria-label="Edit {{ document.title | escape }}">Edit</a>
+  <a class="content-edit-button" href="{{ document.url | relative_url | escape }}#edit-markdown" aria-label="Edit {{ document.title | escape }}{% if document.term %}, {{ document.term | escape }}{% endif %}">Edit</a>
 {% elsif document.file_path and document.kind != "markdown" %}
   {% if document.kind == "source" %}
     <a class="content-edit-button" href="https://github.com/{{ site.repository }}/edit/main{{ document.file_path | escape }}">Edit source</a>

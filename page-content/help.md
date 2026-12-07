@@ -20,7 +20,7 @@ series_order: 1
 Let $M$ be a matching in a graph $G$.
 ```
 
-Quote a title that contains a colon followed by a space. Tags can include your own topics. The tags `preprint` or `publication` list a post under [Publications & preprints](/publications/), `talk` or `lecture` under [Talks & lectures](/talks/), and `library` in the [Library](/resources/). Posts with the same `series` appear together in [Collections](/collections/), ordered by the number in `series_order`. Omit both series fields for a standalone post.
+Quote a title that contains a colon followed by a space. Tags can include your own topics. The tags `preprint` or `publication` list a post under [Publications & preprints](/publications/), and `library` lists it in the [Library](/resources/). Posts with the same `series` appear together in [Collections](/collections/), ordered by the number in `series_order`. Omit both series fields for a standalone post.
 
 The optional `type: Preprint` displays “Preprint” above the article title. Add `reading_time: 8 min` to show a reading estimate. Set `comments: false` to close comments on one post. In the **Create new item** title box, type the formula between dollar signs, as in `Matchings in $G \cup H$`. In **Edit page**, use single quotes around the YAML title to keep backslashes literal. For example:
 
@@ -28,7 +28,21 @@ The optional `type: Preprint` displays “Preprint” above the article title. A
 title: 'Exact Anti-Ramsey Numbers for $kP_4 \cup tP_2$ via Matchings'
 ```
 
-Keep the filename and any existing `permalink` when editing a published post. Its links, feed entry, and comment thread use that address. For [About](/), edit the headings and paragraphs directly. On [CV](/cv/), select the section you want to change. Those pages use plain Markdown.
+Keep the filename and any existing `permalink` when editing a published post. Its links, feed entry, and comment thread use that address. For [About](/), edit the headings and paragraphs directly.
+
+## Add a talk or teaching record
+
+In [Create new item](/write/), enter the title and body, then select `talk` or `lecture` for a presentation, or `teaching` for a course. For example, a teaching assistantship can use **MAT3280 · Probability Theory** as its title, `teaching` as its tag, and a sentence about the tutorials in its body. Enter the semester, such as **2026 Spring**, under **Item options → Academic term** to display it in the teaching list. The suggested filename includes the term so you can reuse the course title for another offering.
+
+For a talk, put the abstract and materials links in the body. To show the event details in its heading, open **Edit page** on the published talk and add the venue and date inside its existing YAML header. The [ZJU Lean talk](/talks/lean-algorithm-verification-zju-2026/) uses these fields.
+
+```yaml
+venue: "AI4Math Summer School, Zhejiang University"
+date_label: "19–20 July 2026"
+event_date: "2026-07-19"
+```
+
+Talks appear under [Talks & lectures](/talks/) and on the [CV](/cv/). Courses also appear in [Teaching](/teaching/). Choose the title in any of these lists and use **Edit page** to update that record wherever it appears.
 
 ## Link to a page or file
 

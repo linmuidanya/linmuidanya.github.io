@@ -30,7 +30,7 @@ permalink: /notes/
         <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
         <p>{{ post.description | default: post.excerpt | strip_html | truncate: 160 | escape }}</p>
         <div class="entry-links">
-          <span>{{ post.type | default: "Note" | escape }}</span>
+          <span>{{ post.type | default: "Note" | escape }}{% if post.term %} · {{ post.term | escape }}{% endif %}</span>
           {% for tag in post.tags %}<a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}
           {% include comments.html post=post link=true %}
         </div>

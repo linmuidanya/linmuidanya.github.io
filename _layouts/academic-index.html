@@ -1,40 +1,47 @@
 ---
 layout: default
 academic_tags:
-  talks: [talk, talks, lecture, lectures]
   publications: [publication, publications, preprint, preprints]
 ---
 <div class="shell math-blog-page">
   {% assign heading_block = page.post_category | append: '-heading' %}
   <header class="math-blog-header">{% include page-block.html id=heading_block %}</header>
-  {% capture listing_html %}{% include page-block.html id=page.post_category %}{% endcapture %}
-  <div class="academic-records academic-listing">{{ listing_html }}</div>
-  {% assign listing_text = site.data.page_text[page.post_category].source | strip %}
-  {% assign index_tags = layout.academic_tags[page.post_category] %}
-  {% capture related_posts %}{% for post in site.posts %}
-    {% capture listed_link %}href="{{ post.url | relative_url | escape }}"{% endcapture %}
-    {% if listing_html contains listed_link %}{% continue %}{% endif %}
-    {% assign labels = post.tags | concat: post.categories %}
-    {% for label in labels %}
-      {% assign key = label | strip | downcase %}
-      {% if index_tags contains key %}
-        <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
-        {% break %}
-      {% endif %}
-    {% endfor %}
-  {% endfor %}{% endcapture %}
-  {% assign related_posts = related_posts | strip %}
-  {% if related_posts != empty %}
-  <section class="math-blog-section">
-    <h2>Related posts</h2>
-    <ul>{{ related_posts }}</ul>
-  </section>
-  {% elsif listing_text == empty %}
-  <p>No {{ page.title | downcase | escape }} listed yet.</p>
-  {% endif %}
-  {% if page.post_category == 'talks' %}
-  <section class="math-blog-section academic-teaching">
-    {% include page-block.html id="teaching" %}
-  </section>
+  {% if page.post_category == 'teaching' %}
+    <div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>
+  {% elsif page.post_category == 'talks' %}
+    <div class="academic-records academic-listing">
+      {% include page-block.html id="talks" label="Talks introduction" %}
+      {% include academic-post-list.html kind="talks" %}
+    </div>
+    <section class="math-blog-section academic-teaching">
+      {% include page-block.html id="teaching" %}
+      {% include academic-post-list.html kind="teaching" %}
+    </section>
+  {% else %}
+    {% capture listing_html %}{% include page-block.html id=page.post_category %}{% endcapture %}
+    <div class="academic-records academic-listing">{{ listing_html }}</div>
+    {% assign listing_text = site.data.page_text[page.post_category].source | strip %}
+    {% assign index_tags = layout.academic_tags[page.post_category] %}
+    {% capture related_posts %}{% for post in site.posts %}
+      {% capture listed_link %}href="{{ post.url | relative_url | escape }}"{% endcapture %}
+      {% if listing_html contains listed_link %}{% continue %}{% endif %}
+      {% assign labels = post.tags | concat: post.categories %}
+      {% for label in labels %}
+        {% assign key = label | strip | downcase %}
+        {% if index_tags contains key %}
+          <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}{% endcapture %}
+    {% assign related_posts = related_posts | strip %}
+    {% if related_posts != empty %}
+    <section class="math-blog-section">
+      <h2>Related posts</h2>
+      <ul>{{ related_posts }}</ul>
+    </section>
+    {% elsif listing_text == empty %}
+    <p>No {{ page.title | downcase | escape }} listed yet.</p>
+    {% endif %}
   {% endif %}
 </div>

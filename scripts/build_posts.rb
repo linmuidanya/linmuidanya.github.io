@@ -15,6 +15,7 @@ require_relative "post_source"
 ROOT = Pathname.new(__dir__).parent
 SOURCE_DIR = ROOT.join("resources", "posts")
 POSTS_DIR = ROOT.join("_posts")
+TERM_MONTH = { "winter" => "01", "spring" => "03", "summer" => "06", "fall" => "09", "autumn" => "09" }.freeze
 
 def git_history(path)
   relative = path.relative_path_from(ROOT).to_s
@@ -43,6 +44,19 @@ def timestamp(value, fallback)
   Time.parse(value.to_s).iso8601
 end
 
+def academic_date(metadata, created_at)
+  return Date.iso8601(metadata["event_date"].to_s).iso8601 if metadata["event_date"]
+
+  words = metadata["term"].to_s.downcase.split(/[\s-]+/).sort
+  year, season = words
+  if words.size == 2 && year.match?(/\A\d{4}\z/) && TERM_MONTH.key?(season)
+    return "#{year}-#{TERM_MONTH[season]}-01"
+  end
+  created_at[0, 10]
+rescue Date::Error
+  created_at[0, 10]
+end
+
 FileUtils.rm_rf(POSTS_DIR)
 FileUtils.mkdir_p(POSTS_DIR)
 
@@ -64,6 +78,7 @@ sources.each do |source_name|
   metadata["created_at"] = created_at
   metadata["updated_at"] = updated_at
   metadata["source_path"] = source.relative_path_from(ROOT).to_s
+  metadata["academic_sort_key"] = "#{academic_date(metadata, created_at)}/#{source.basename}"
   bytes = source.binread
   metadata["editor_content"] = Base64.strict_encode64(bytes)
   metadata["editor_base_sha"] = EditorSource.blob_sha(bytes)

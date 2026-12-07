@@ -6,7 +6,7 @@
   sections: [publications]
 - label: Talks & lectures
   url: /talks/
-  sections: [lectures]
+  sections: [talks, lectures, teaching]
 - label_key: recent_label
   url: /notes/
   sections: [notes, collections]

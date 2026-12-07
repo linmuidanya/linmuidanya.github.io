@@ -8,6 +8,7 @@ layout: default
     <a class="back-link" href="{{ '/notes/' | relative_url }}"><span aria-hidden="true">←</span> All writing</a>
     <p class="eyebrow">{{ page.type | default: "Note" }}</p>
     <h1>{{ page.title | escape }}</h1>
+    {% include academic-post-meta.html post=page %}
     {% if page.description %}<p class="article-dek">{{ page.description }}</p>{% endif %}
     <div class="article-meta-strip">
       <span>Created {{ page.created_at | default: page.date | date: "%d %B %Y" }}</span>

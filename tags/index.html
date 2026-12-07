@@ -13,7 +13,7 @@ permalink: /tags/
   {% for pair in tag_groups %}
   <section id="{{ pair[0] | slugify }}" class="math-blog-section">
     <h2>{{ pair[0] | escape }}</h2>
-    <ul>{% for post in pair[1] %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a> <time class="math-blog-meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time></li>{% endfor %}</ul>
+    <ul>{% for post in pair[1] %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>{% if post.term %} <span class="math-blog-meta">{{ post.term | escape }}</span>{% endif %} <time class="math-blog-meta" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time></li>{% endfor %}</ul>
   </section>
   {% endfor %}
 </div>

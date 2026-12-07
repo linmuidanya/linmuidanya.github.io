@@ -20,7 +20,8 @@ academic_styles: true
 
   <section class="academic-records">
     {% include page-block.html id="cv-talks-heading" label="Talks heading" %}
-    {% include page-block.html id="talks" %}
+    {% include page-block.html id="talks" label="Talks introduction" %}
+    {% include academic-post-list.html kind="talks" %}
   </section>
 
   <section class="academic-records">
@@ -29,5 +30,6 @@ academic_styles: true
 
   <section class="academic-teaching">
     {% include page-block.html id="teaching" %}
+    {% include academic-post-list.html kind="teaching" %}
   </section>
 </article>

@@ -19,7 +19,7 @@
   const recovery = form.querySelector("[data-draft-recovery]");
   const conflict = form.querySelector("[data-editor-conflict]");
   const fields = Object.fromEntries(
-    ["destination", "filename", "title", "description", "type", "tags", "category", "series", "series_order", "comments", "body"].map((name) => [
+    ["destination", "filename", "title", "description", "type", "tags", "category", "term", "series", "series_order", "comments", "body"].map((name) => [
       name,
       form.elements.namedItem(name),
     ])
@@ -126,7 +126,9 @@
     }
   };
 
-  const parseMarkdown = (source) => {
+  const metadataFields = ["title", "description", "type", "tags", "category", "term", "series", "series_order", "comments"];
+  const yamlField = /^(["']?)([a-zA-Z_][\w-]*)\1[ \t]*:[ \t]*(.*)$/;
+  const parseMarkdown = (source, editableFields = metadataFields) => {
     const lineEnding = source.includes("\r\n") ? "\r\n" : "\n";
     source = source.replace(/\r\n/g, "\n");
     const match = source.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)([\s\S]*)$/);
@@ -137,11 +139,14 @@
     const passthrough = [];
     let block;
     match[1].split("\n").forEach((line) => {
-      const field = line.match(/^([a-zA-Z_][\w-]*):\s*(.*)$/);
+      const field = line.match(yamlField);
       if (field) {
-        const name = field[1];
-        const editable = ["title", "description", "type", "tags", "category", "series", "series_order", "comments"].includes(name);
-        block = editable ? (sourceFields[name] = { value: unquote(field[2]), lines: [] }) : null;
+        const [, , name, rawValue] = field;
+        const editable = editableFields.includes(name);
+        block = editable ? (sourceFields[name] = { value: unquote(rawValue), lines: [] }) : null;
+      } else if (/^\S/.test(line) && !/^(?:-|#)(?:\s|$)/.test(line)) {
+        // A quoted or otherwise unfamiliar top-level key starts its own YAML field.
+        block = null;
       }
       (block?.lines || passthrough).push(line);
     });
@@ -164,7 +169,10 @@
 
   const fileName = () => {
     if (requestedPath) return requestedPath.split("/").pop();
-    const stem = (fields.filename.value.trim() || fields.title.value).replace(/\.md$/i, "");
+    let stem = (fields.filename.value.trim() || fields.title.value).replace(/\.md$/i, "");
+    if (folder === "resources/posts" && !fields.filename.value.trim() && fields.term.value.trim() && tagValues(fields.tags.value).includes("teaching")) {
+      stem += `-${fields.term.value.trim()}`;
+    }
     return `${sidecar ? stem : slugify(stem)}.md`;
   };
   const destinationPath = () => `${fields.destination.value}/${fileName()}`;
@@ -183,6 +191,7 @@
       ...includeField("type", [`type: ${quoteYaml(fields.type.value)}`]),
       ...includeField("tags", [`tags: [${tags}]`]),
       ...includeField("category", fields.category.value ? [`category: ${quoteYaml(fields.category.value)}`] : []),
+      ...includeField("term", fields.term.value.trim() ? [`term: ${quoteYaml(fields.term.value)}`] : []),
       ...includeField("series", fields.series.value.trim() ? [`series: ${quoteYaml(fields.series.value)}`] : []),
       ...includeField("series_order", fields.series.value && /^[1-9][0-9]*$/.test(fields.series_order.value)
         ? [`series_order: ${fields.series_order.value}`] : []),
@@ -245,8 +254,12 @@
     title.textContent = fields.title.value || "Untitled document";
     const description = document.createElement("p");
     description.textContent = fields.description.value;
+    const term = document.createElement("p");
+    term.className = "math-blog-meta";
+    term.textContent = fields.term.value.trim();
     const layout = (body) => {
       previewHeader.replaceChildren(type, title);
+      if (term.textContent) previewHeader.append(term);
       if (description.textContent) previewHeader.append(description);
       previewHeader.classList.toggle("site-tex", /[$\\]/.test(previewHeader.textContent));
       previewContent.replaceChildren(body);
@@ -275,6 +288,7 @@
     type: fields.type.value,
     tags: fields.tags.value,
     category: fields.category.value,
+    term: fields.term.value,
     series: fields.series.value,
     series_order: fields.series_order.value,
     comments: fields.comments.value,
@@ -285,6 +299,17 @@
     lineEnding = data.lineEnding === "\r\n" ? "\r\n" : "\n";
     extraFrontMatter = Array.isArray(data.extraFrontMatter) ? data.extraFrontMatter.filter((line) => typeof line === "string") : [];
     sourceFields = data.sourceFields || {};
+    if (data.term === undefined) {
+      // The old parser kept a quoted term with the preceding field or with unknown YAML.
+      const oldLines = Object.values(sourceFields).flatMap(field => field.lines || []).concat(extraFrontMatter);
+      if (oldLines.some(line => yamlField.exec(line)?.[2] === "term")) {
+        const header = ["---", ...oldLines, "---", ""].join("\n");
+        const recovered = parseMarkdown(header, [...Object.keys(sourceFields), "term"]);
+        fields.term.value = recovered.term;
+        sourceFields = recovered.sourceFields;
+        extraFrontMatter = recovered.extraFrontMatter;
+      }
+    }
     Object.entries(data).forEach(([name, value]) => {
       if (fields[name] && typeof value === "string") fields[name].value = value;
     });
@@ -447,7 +472,7 @@
       const folder = parts.join("/");
       original = {
         title: filename, type: folder === "resources/posts" ? "Note" : "Markdown",
-        description: "", tags: "", series: "", category: "", series_order: "", comments: "",
+        description: "", tags: "", series: "", category: "", term: "", series_order: "", comments: "",
         ...parseMarkdown(source), filename, destination: folder,
       };
       if (!restored) {

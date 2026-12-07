@@ -1,0 +1,10 @@
+{%- assign record = include.post -%}
+{%- assign event_label = record.date_label | strip -%}
+{%- if event_label == empty and record.event_date -%}
+  {%- assign event_label = record.event_date | date: "%d %B %Y" -%}
+{%- endif -%}
+{%- assign venue = record.venue | strip -%}
+{%- if record.term %}<p class="math-blog-meta">{{ record.term | escape }}</p>{% endif -%}
+{%- if venue != empty or event_label != empty %}
+<p class="math-blog-meta">{{ venue | escape }}{% if venue != empty and event_label != empty %} · {% endif %}{{ event_label | escape }}</p>
+{%- endif -%}

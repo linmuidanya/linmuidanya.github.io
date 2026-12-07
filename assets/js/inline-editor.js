@@ -91,6 +91,18 @@
     if (metadata) {
       add(previewMetadata, "p", metadata.type, "eyebrow");
       add(previewMetadata, "h2", metadata.title);
+      add(previewMetadata, "p", metadata.term, "math-blog-meta");
+      let dateLabel = typeof metadata.date_label === "string" ? metadata.date_label.trim() : "";
+      if (!dateLabel && metadata.event_date) {
+        const value = metadata.event_date;
+        let date = value;
+        if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) date = new Date(value);
+        if (date instanceof Date && Number.isFinite(date.getTime())) {
+          dateLabel = date.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });
+        }
+      }
+      const eventDetails = [metadata.venue, dateLabel].filter(value => typeof value === "string" && value.trim());
+      if (eventDetails.length) add(previewMetadata, "p", eventDetails.join(" · "), "math-blog-meta");
       add(previewMetadata, "p", metadata.description);
       const list = document.createElement("div");
       list.className = "tag-list";
