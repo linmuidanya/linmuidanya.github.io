@@ -12,3 +12,5 @@
 - label_key: resources_label
   url: /resources/
   sections: [resources, tags, gallery]
+- label: Comments
+  url: /comments/
