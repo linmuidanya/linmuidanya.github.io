@@ -7,7 +7,8 @@
 - label: Talks & Lectures
   url: /talks/
   sections: [talks, lectures]
-- label_key: recent_label
+- label: "Blog & Notes"
+  label_key: recent_label
   url: /notes/
   sections: [notes, collections]
 - label_key: resources_label
