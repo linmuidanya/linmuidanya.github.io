@@ -38,20 +38,27 @@
 {%- assign profile_affiliation = site.data.page_text['profile-affiliation'].source | markdownify | strip_html | strip -%}
 <body{% if page.is_academic_home %} class="academic-home"{% endif %}>
   <header class="site-header">
-    <div class="shell nav-wrap">
-      <span class="wordmark">{{ profile_name | escape }}</span>
-      <p class="nav-affiliation">{{ profile_affiliation | escape }}</p>
-      <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% endif %}>Manage site</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        {% assign segments = page.url | split: '/' %}
-        {% for item in site.data.navigation %}
-          {% assign label = item.label %}
-          {% if item.label_key %}{% assign label = site.data.homepage[item.label_key] %}{% endif %}
-          <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% elsif item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
-        {% endfor %}
-        <a href="https://github.com/{{ site.repository | split: '/' | first }}">GitHub</a>
-      </nav>
-    </div>
+    <details class="site-menu" open>
+      <summary class="menu-toggle" title="Show or hide the site menu">
+        <span class="menu-icon" aria-hidden="true"></span>
+        <span class="menu-hide-label">Hide menu</span>
+        <span class="menu-show-label">Show menu</span>
+      </summary>
+      <div class="shell nav-wrap">
+        <span class="wordmark">{{ profile_name | escape }}</span>
+        <p class="nav-affiliation">{{ profile_affiliation | escape }}</p>
+        <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% endif %}>Manage site</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          {% assign segments = page.url | split: '/' %}
+          {% for item in site.data.navigation %}
+            {% assign label = item.label %}
+            {% if item.label_key %}{% assign label = site.data.homepage[item.label_key] %}{% endif %}
+            <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% elsif item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
+          {% endfor %}
+          <a href="https://github.com/{{ site.repository | split: '/' | first }}">GitHub</a>
+        </nav>
+      </div>
+    </details>
   </header>
 
   <main>
