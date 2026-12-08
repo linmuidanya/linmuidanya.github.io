@@ -4,7 +4,8 @@ permalink: /feed.xml
 ---
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>{{ site.data.blog.title | xml_escape }}</title>
+  <title>{{ site.data.site_settings.blog.title | xml_escape }}</title>
+  <subtitle>{{ site.data.site_settings.blog.description | xml_escape }}</subtitle>
   <link rel="self" href="{{ '/feed.xml' | absolute_url | xml_escape }}"/>
   <link href="{{ '/' | absolute_url | xml_escape }}"/>
   <id>{{ '/' | absolute_url | xml_escape }}</id>

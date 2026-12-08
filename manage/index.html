@@ -15,25 +15,41 @@ homepage_styles: true
   <div class="desk-create">
     <a class="button button-primary" href="{{ '/write/' | relative_url }}">Create new item</a>
     <a class="home-link" href="{{ '/upload/' | relative_url }}">Upload files</a>
+    <a class="content-edit-button" href="{{ '/manage/settings/' | relative_url }}">Edit menu and site title</a>
     <a class="home-link" href="{{ '/help/' | relative_url }}">Writing help</a>
   </div>
 
   {% include published-content-manager.html %}
 
   <details class="manage-disclosure">
-    <summary>Profile and site settings</summary>
+    <summary>Edit pages and headings</summary>
     <div class="desk-settings">
       <section>
-        <h3>Profile and research</h3>
+        <h3>About and CV</h3>
         <ul class="desk-links">
-          <li><a href="{{ '/' | relative_url }}?edit=1">Edit homepage</a></li>
-          <li><a href="{{ '/cv/' | relative_url }}?edit=1">Edit academic CV entries</a></li>
-          <li><a href="{{ '/notes/' | relative_url }}?edit=1">Edit blog heading</a></li>
-          <li><a href="https://github.com/{{ site.repository }}/edit/main/_data/navigation.yml">Edit navigation settings</a></li>
+          <li><a href="{{ '/' | relative_url }}?edit=1">About homepage</a></li>
+          <li><a href="{{ '/cv/' | relative_url }}?edit=1">Curriculum vitae</a></li>
+          <li><a href="{{ '/cv/' | relative_url }}?edit=1&amp;section=page-content/profile-name.md">Name in the sidebar and footer</a></li>
+          <li><a href="{{ '/cv/' | relative_url }}?edit=1&amp;section=page-content/profile-affiliation.md">Sidebar affiliation</a></li>
         </ul>
       </section>
       <section>
-        <h3>Comments</h3>
+        <h3>Page headings and introductions</h3>
+        <ul class="desk-links">
+          <li><a href="{{ '/publications/' | relative_url }}?edit=1">Publications and preprints</a></li>
+          <li><a href="{{ '/talks/' | relative_url }}?edit=1">Talks and lectures</a></li>
+          <li><a href="{{ '/teaching/' | relative_url }}?edit=1">Teaching</a></li>
+          <li><a href="{{ '/notes/' | relative_url }}?edit=1">Blog and notes</a></li>
+          <li><a href="{{ '/resources/' | relative_url }}?edit=1">Library</a></li>
+          <li><a href="{{ '/comments/' | relative_url }}?edit=1">Comments</a></li>
+        </ul>
+      </section>
+    </div>
+  </details>
+  <details class="manage-disclosure">
+    <summary>Comment moderation</summary>
+    <div class="desk-settings">
+      <section>
         {% assign comments = site.data.comments %}
         {% if comments.enabled %}
         <p>Readers sign in with GitHub to comment on posts or leave site feedback. Moderate replies in GitHub Discussions.</p>

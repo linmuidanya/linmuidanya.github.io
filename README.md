@@ -18,6 +18,27 @@ bundle exec jekyll serve
 
 Open `http://localhost:4000`.
 
+## Edit the site title and menu
+
+Open **Manage site → Edit menu and site title** to rename buttons, edit their destinations, add or reorder links, and change the title used in browser tabs and the Atom feed. Preview your draft and review the settings before you publish. [Open site settings](https://linmuidanya.github.io/manage/settings/)
+
+To use the same form against your own checkout, run the following from the repository with Python 3, Ruby and Git installed.
+
+```sh
+git pull --ff-only
+python3 scripts/manage_settings.py
+```
+
+Open the local address it prints and choose **Save to checkout** when ready. This updates the working files. Review and publish them with your normal Git credentials.
+
+```sh
+git diff -- _data/blog.yml _data/navigation.yml
+git commit --only -m "Update site title and menu" -- _data/blog.yml _data/navigation.yml
+git push origin main
+```
+
+To bring a draft from the online form into your checkout, choose **Download Git patch** and run `git apply --check ~/Downloads/site-settings.patch` followed by `git apply ~/Downloads/site-settings.patch`. Then review, commit and push as above.
+
 ## The update workflow
 
 Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.

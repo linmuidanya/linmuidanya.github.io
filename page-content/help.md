@@ -2,6 +2,12 @@
 
 To change a published item, open it and choose **Edit page**. To start a post, choose [Create new item](/write/). The new-item form puts the title and tags into the file for you. Use its **Content** box for the body.
 
+## Rename the website or its menu
+
+In **Manage site**, choose **Edit menu and site title**. Change a menu button’s text to rename it. Edit its destination to change where it takes readers. You can also add, remove, or reorder links. The website title appears in browser tabs and the Atom feed. Each page’s heading is edited on that page. [Open site settings](/manage/settings/)
+
+Preview the changes while you type. The draft stays in this browser until you review and confirm publication. If you prefer your own Git checkout, choose **Download Git patch**, or run `python3 scripts/manage_settings.py` from the checkout to edit the files directly with the same form. [Local editing instructions](https://github.com/linmuidanya/linmuidanya.github.io#edit-the-site-title-and-menu)
+
 ## Add a jump link
 
 Use a normal Markdown link. For example, `[Teaching assistantships](/teaching/)` opens another page. To jump to a section, use its heading anchor: `[Choose the dates](#choose-the-dates)` jumps to the “Choose the dates” heading on this page. Use the full page path with the anchor, such as `/help/#choose-the-dates`, when linking from another page.

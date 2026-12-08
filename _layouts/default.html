@@ -1,13 +1,14 @@
+{%- assign settings = site.data.site_settings -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.data.blog.title | escape }}</title>
-  <meta name="description" content="{{ page.description | default: site.data.blog.description | escape }}">
+  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ settings.blog.title | escape }}</title>
+  <meta name="description" content="{{ page.description | default: settings.blog.description | escape }}">
   {% capture asset_revision %}{% if site.data.content_revision %}?v={{ site.data.content_revision | escape }}{% endif %}{% endcapture %}
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}{{ asset_revision }}">
-  <link rel="alternate" type="application/atom+xml" title="{{ site.data.blog.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ settings.blog.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/math-blog.css' | relative_url }}">
   {% if page.academic_styles %}<link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}{{ asset_revision }}">{% endif %}
   {% if page.homepage_styles %}<link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}">{% endif %}
@@ -39,23 +40,26 @@
 <body{% if page.is_academic_home %} class="academic-home"{% endif %}>
   <header class="site-header">
     <details class="site-menu" open>
-      <summary class="menu-toggle" title="Show or hide the site menu">
+      <summary class="menu-toggle">
         <span class="menu-icon" aria-hidden="true"></span>
-        <span class="menu-hide-label">Hide menu</span>
-        <span class="menu-show-label">Show menu</span>
+        <span class="menu-hide-label">{{ settings.blog.hide_menu_label | escape }}</span>
+        <span class="menu-show-label">{{ settings.blog.show_menu_label | escape }}</span>
       </summary>
       <div class="shell nav-wrap">
         <span class="wordmark">{{ profile_name | escape }}</span>
         <p class="nav-affiliation">{{ profile_affiliation | escape }}</p>
-        <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% endif %}>Manage site</a>
+        <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% elsif page.url contains '/manage/' %} aria-current="location"{% endif %}>{{ settings.blog.manage_label | escape }}</a>
         <nav class="site-nav" aria-label="Main navigation">
           {% assign segments = page.url | split: '/' %}
-          {% for item in site.data.navigation %}
+          {% for item in settings.navigation %}
             {% assign label = item.label %}
-            {% if item.label_key %}{% assign label = site.data.homepage[item.label_key] %}{% endif %}
-            <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% elsif item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
+            {% assign label_text = label | strip %}
+            {% if label_text == empty %}{% assign label = settings.labels[item.label_key] %}{% endif %}
+            {% assign first_character = item.url | slice: 0 %}
+            {% if first_character == '/' %}{% assign href = item.url | prepend: site.baseurl %}{% else %}{% assign href = item.url %}{% endif %}
+            <a href="{{ href | escape }}"{% if page.url == item.url %} aria-current="page"{% elsif item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
           {% endfor %}
-          <a href="https://github.com/{{ site.repository | split: '/' | first }}">GitHub</a>
+          <a href="https://github.com/{{ site.repository | split: '/' | first | escape }}">{{ settings.blog.github_label | escape }}</a>
         </nav>
       </div>
     </details>
@@ -78,7 +82,7 @@
       <nav aria-label="Footer">
         <a href="{{ '/help/' | relative_url }}">Writing help</a>
         <a href="{{ '/feed.xml' | relative_url }}">Atom feed</a>
-        <a href="{{ '/manage/' | relative_url }}">Manage site</a>
+        <a href="{{ '/manage/' | relative_url }}">{{ settings.blog.manage_label | escape }}</a>
       </nav>
     </div>
   </footer>

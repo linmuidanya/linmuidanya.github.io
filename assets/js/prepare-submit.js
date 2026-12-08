@@ -4,7 +4,7 @@
   const folders = new Set(["page-content", "resources/posts", "resources/markdown", "resources/documents", "resources/images", "resources/source"]);
   const stages = new Set(["ready", "attempted", "conflict", "done"]);
   const isSha = value => typeof value === "string" && /^[0-9a-f]{40}$/i.test(value);
-  const isBatch = value => value?.kind === "upload" || value?.kind === "delete";
+  const isBatch = value => ["upload", "delete", "settings"].includes(value?.kind);
 
   function backLink(value) {
     if (typeof value !== "string" || !value) throw new Error("The editor return link is missing.");

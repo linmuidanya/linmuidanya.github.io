@@ -2,9 +2,11 @@
 require "json"
 require "base64"
 require_relative "editor_source"
+require_relative "site_settings"
 
 root = File.expand_path("..", __dir__)
 Dir.chdir(root) do
+  File.write("_data/site_settings.json", JSON.generate(SiteSettings.load(root)))
   sources = Dir.glob("page-content/*.md").to_h do |path|
     [File.basename(path, ".md"), path]
   end

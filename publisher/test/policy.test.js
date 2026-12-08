@@ -76,3 +76,20 @@ test("multipart handoffs validate batch data server-side and reject ambiguous fi
   file.set("batch", new Blob(["{}"]), "upload.json");
   assert.throws(() => parseBatchForm(file));
 });
+
+test("settings handoffs only accept the two allowed paths and require an original blob", () => {
+  const file = {path: "_data/blog.yml", baseSha: "a".repeat(40), content: 'title: "π"\ndescription: "Math notes"\n'};
+  const form = new FormData();
+  form.set("returnUrl", SITE_ORIGIN + "/manage/");
+  const submit = files => {
+    form.set("batch", JSON.stringify({kind: "settings", baseRevision: "c".repeat(40), files}));
+    return parseBatchForm(form);
+  };
+  assert.deepEqual(submit([file]).files, [file]);
+  assert.throws(() => submit([file, file]));
+  for (const path of ["_config.yml", "_data/Blog.yml", "_data/private.yml", "_data/../_data/blog.yml"]) {
+    assert.throws(() => submit([{...file, path}]));
+  }
+  assert.throws(() => submit([{...file, baseSha: null}]));
+  assert.throws(() => parseDraft(fields({path: file.path})));
+});

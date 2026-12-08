@@ -1,0 +1,13 @@
+---
+layout: default
+title: Site settings
+description: Edit the site title and navigation, preview your changes, and review them for publication.
+permalink: /manage/settings/
+---
+<link rel="stylesheet" href="{{ '/assets/css/site-settings.css' | relative_url }}?v={{ site.data.content_revision | escape }}">
+{% include site-settings-editor.html %}
+<script defer src="{{ '/assets/lib/js-yaml/js-yaml.min.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/site-settings-yaml.js' | relative_url }}?v={{ site.data.content_revision | escape }}"></script>
+<script defer src="{{ '/assets/js/site-settings-patch.js' | relative_url }}?v={{ site.data.content_revision | escape }}"></script>
+<script defer src="{{ '/assets/js/site-batch.js' | relative_url }}?v={{ site.data.content_revision | escape }}"></script>
+<script defer src="{{ '/assets/js/site-settings.js' | relative_url }}?v={{ site.data.content_revision | escape }}"></script>

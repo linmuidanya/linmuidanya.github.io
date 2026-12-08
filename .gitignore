@@ -9,4 +9,5 @@ vendor/
 .DS_Store
 
 _data/page_text.json
+_data/site_settings.json
 _data/content_revision.json

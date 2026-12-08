@@ -1,0 +1,69 @@
+<section class="shell settings-page" data-settings aria-labelledby="settings-heading">
+  <header class="settings-heading">
+    <h1 id="settings-heading">Site settings</h1>
+    <p>Change the site title, description, and navigation. Your draft stays in this browser until you choose how to use it.</p>
+  </header>
+
+  <p data-settings-status role="status">Loading site settings…</p>
+  <noscript><p>Enable JavaScript to edit these settings.</p></noscript>
+  <div class="settings-notice" data-draft-notice hidden>
+    <p data-draft-message></p>
+    <button type="button" data-restore-draft>Restore local draft</button>
+    <button type="button" data-discard-saved>Discard saved draft</button>
+  </div>
+  <p class="settings-notice" data-conflict-notice hidden></p>
+
+  <form data-settings-form hidden>
+    <a class="settings-jump" href="#settings-preview-heading">Preview settings ↓</a>
+    <fieldset data-settings-controls>
+      <legend class="settings-sr">Site identity and navigation</legend>
+      <div class="settings-grid">
+        <div class="settings-inputs">
+          <section aria-labelledby="site-text-heading">
+            <h2 id="site-text-heading" tabindex="-1">Site identity</h2>
+            <p class="settings-hint">The site title appears in browser tabs and the feed. Each page keeps its own heading.</p>
+            <label>Site title<input type="text" data-setting="title" required></label>
+            <label>Site description<textarea rows="2" data-setting="description"></textarea></label>
+          </section>
+          <section aria-labelledby="menu-buttons-heading">
+            <h2 id="menu-buttons-heading">Menu buttons</h2>
+            <p class="settings-hint">Use a site path such as <code>/talks/</code> or a full HTTPS address.</p>
+            <ol class="settings-rows" data-nav-rows></ol>
+            <button type="button" data-add-nav>Add menu button</button>
+          </section>
+          <section aria-labelledby="fixed-buttons-heading">
+            <h2 id="fixed-buttons-heading">Fixed button labels</h2>
+            <div class="settings-pairs">
+              <label>Manage button<input type="text" data-setting="manage_label" required></label>
+              <label>GitHub button<input type="text" data-setting="github_label" required></label>
+              <label>Hide menu button<input type="text" data-setting="hide_menu_label" required></label>
+              <label>Show menu button<input type="text" data-setting="show_menu_label" required></label>
+            </div>
+          </section>
+        </div>
+        <aside class="settings-preview" data-settings-preview aria-label="Settings preview">
+          <h2 id="settings-preview-heading" tabindex="-1">Preview</h2>
+          <a class="settings-jump" href="#site-text-heading">Back to settings ↑</a>
+          <p class="settings-preview-caption">Site title and description</p>
+          <strong data-preview-title></strong>
+          <p data-preview-description></p>
+          <p class="settings-preview-caption">Site menu</p>
+          <details class="settings-preview-menu" data-preview-menu open>
+            <summary data-preview-toggle></summary>
+            <div data-preview-manage></div>
+            <ul data-preview-links></ul>
+            <div data-preview-github></div>
+          </details>
+        </aside>
+      </div>
+    </fieldset>
+    <div class="settings-actions">
+      <button type="submit" class="button button-primary" data-review-settings>Review for publication</button>
+      <button type="submit" class="button button-primary" data-save-checkout hidden>Save to checkout</button>
+      <button type="button" data-download-patch>Download Git patch</button>
+      <button type="button" data-discard-draft>Discard local changes</button>
+    </div>
+    <p class="settings-hint" data-patch-help>To use the patch in your local checkout, run <code>git apply --check site-settings.patch</code>, then <code>git apply site-settings.patch</code>.</p>
+    <p class="settings-hint" data-local-help hidden>After saving, inspect <code>git diff</code>. Commit and push the changes when you are ready to publish.</p>
+  </form>
+</section>

@@ -1,6 +1,6 @@
 # GitHub publisher for Mathematical Notes
 
-The Pages review can hand a Markdown draft, an upload selection, or a deletion selection to this Cloudflare Worker. The Worker opens as a top-level page, signs the owner in with GitHub, shows the proposed files and operation, and creates one commit on `main` when the owner confirms. The same browser can reuse its publisher session for up to eight hours. GitHub Pages receives no OAuth credential.
+The Pages review can hand a Markdown draft, file uploads or deletions, or menu and site-title changes to this Cloudflare Worker. The Worker opens as a top-level page, signs the owner in with GitHub, shows the proposed files and operation, and creates one commit on `main` when the owner confirms. The same browser can reuse its publisher session for up to eight hours. GitHub Pages receives no OAuth credential.
 
 The integration is off while `publisher_url` in the root `_config.yml` is empty. The existing one-time token form works in that configuration.
 

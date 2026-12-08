@@ -3,6 +3,7 @@
   const MAX_BYTES = 8 * 1024 * 1024;
   const MAX_UPLOAD_FILES = 20;
   const MAX_DELETE_FILES = 100;
+  const settingsPaths = new Set(["_data/blog.yml", "_data/navigation.yml"]);
   const UPLOAD_EXTENSIONS = Object.freeze({
     documents: ["pdf", "doc", "docx", "ppt", "pptx", "txt"],
     images: ["png", "jpg", "jpeg", "gif", "webp", "avif"],
@@ -112,6 +113,25 @@
     requireValue(unique.size <= MAX_DELETE_FILES, "Select at most 100 source files per deletion.");
     return validated;
   }
+  function validateSettings(files) {
+    requireValue(Array.isArray(files) && files.length >= 1 && files.length <= settingsPaths.size,
+      "Choose the changed navigation or site label files.");
+    const seen = new Set();
+    const encoder = new TextEncoder();
+    let bytes = 0;
+    return files.map(file => {
+      requireValue(shape(file, ["path", "baseSha", "content"]) && settingsPaths.has(file.path) && !seen.has(file.path),
+        "Only the navigation and site label files can be updated here, once each.");
+      seen.add(file.path);
+      requireValue(oid(file.baseSha), "Reload site settings to get the original file revision.");
+      const {content} = file;
+      requireValue(typeof content === "string" && content.trim() && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ud800-\udfff]/u.test(content),
+        "Each settings file must contain valid text.");
+      bytes += encoder.encode(content).length;
+      requireValue(bytes <= 65536, "Site settings must fit within 64 KiB in total.");
+      return {path: file.path, baseSha: file.baseSha, content};
+    });
+  }
   function validate(input) {
     requireValue(oid(input?.baseRevision), "Reload the published website to get its current revision.");
     if (input.kind === "upload" && shape(input, ["kind", "baseRevision", "files"])) {
@@ -120,7 +140,10 @@
     if (input.kind === "delete" && shape(input, ["kind", "baseRevision", "items"])) {
       return {kind: "delete", baseRevision: input.baseRevision, items: validateItems(input.items)};
     }
-    throw new Error("The batch does not describe an upload or a deletion.");
+    if (input.kind === "settings" && shape(input, ["kind", "baseRevision", "files"])) {
+      return {kind: "settings", baseRevision: input.baseRevision, files: validateSettings(input.files)};
+    }
+    throw new Error("Choose an upload, deletion, or site settings change.");
   }
   globalThis.SiteBatch = Object.freeze({validate, validateUploadPath, UPLOAD_EXTENSIONS, MAX_BYTES, MAX_UPLOAD_FILES, MAX_DELETE_FILES});
 })();

@@ -289,3 +289,46 @@ test("abandoned upload chunks expire with their handoff, and staging limits leav
   assert.equal(s.db.prepare("SELECT count(*) AS n FROM uploads").get().n, 0);
   assert.equal(s.upstream.mutations.length, 0);
 });
+
+test("the owner reviews exact settings text and commits both originals together", async t => {
+  const s = setup(t);
+  const files = [
+    {path: "_data/blog.yml", baseSha: "1".repeat(40), content: 'title: "Notes π"\r\ndescription: "Read <notes> & papers."\r\n'},
+    {path: "_data/navigation.yml", baseSha: "2".repeat(40), content: "- label: About\n  url: /\n  sections: [about]\n"}
+  ];
+  const batch = {kind: "settings", baseRevision: SHA, files};
+  const entries = files.map(file => ({path: file.path, sha: file.baseSha, mode: "100644", type: "blob"}));
+  s.upstream.tree = () => json({truncated: false, tree: entries});
+
+  const signedOut = await s.stageBatch(batch);
+  assert.doesNotMatch(signedOut, /action="\/publish"|<notes>/);
+  assert.match(signedOut, /Read &lt;notes&gt; &amp; papers\./);
+  for (const file of files) {
+    assert.ok(signedOut.includes(file.path));
+    assert.ok(signedOut.includes(file.baseSha));
+  }
+  assert.equal(s.db.prepare("SELECT count(*) AS n FROM upload_chunks").get().n, 0);
+  const signed = await s.authorize(signedOut);
+  assert.match(signed, /Publish settings/);
+  const form = publishForm(signed);
+  assert.equal((await s.request("/publish", {form, origin: SITE_ORIGIN})).status, 403);
+  assert.equal(s.upstream.mutations.length, 0);
+  assert.equal((await s.request("/publish", {form})).status, 303);
+  assert.equal((await s.request("/publish", {form})).status, 409);
+  assert.equal(s.upstream.mutations.length, 1);
+  const [input] = s.upstream.mutations;
+  assert.equal(input.expectedHeadOid, SHA);
+  assert.deepEqual(input.branch, {repositoryNameWithOwner: REPO, branchName: "main"});
+  assert.deepEqual(input.fileChanges.additions, files.map(file => ({
+    path: file.path, contents: Buffer.from(file.content, "utf8").toString("base64")
+  })));
+  assert.match(await (await s.request("/review")).text(), new RegExp(COMMIT));
+
+  entries[1].sha = "5".repeat(40);
+  const stale = publishForm(await s.stageBatch(batch));
+  await s.request("/publish", {form: stale});
+  const locked = await (await s.request("/review")).text();
+  assert.doesNotMatch(locked, /action="\/publish"/);
+  assert.match(locked, /main branch history/);
+  assert.equal(s.upstream.mutations.length, 1);
+});

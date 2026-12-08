@@ -8,16 +8,16 @@ permalink: /submit/
 <head>
   <meta charset="utf-8">
   <!-- Keep the CSP and integrity digests in sync with these scripts. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UoQOGLOBhS5geoi3zoWSs8lPgR0tN5CiOSGPeGVBH4U=' 'sha256-dGnnvA/zSDUvK5cjHS0cGWC5p1gbnivwlrrcag5xM2Y=' 'sha256-WDvswTvU8IxNX3jmkE99DTtPkEOS8l4YmaSueiqIKfY=' 'sha256-SHRirW7ebL2OHmEkwd7Kq1nxebW2OGehJJm0muJxSy8=' https://linmuidanya.github.io/assets/js/site-batch.js https://linmuidanya.github.io/assets/js/batch-commit.js https://linmuidanya.github.io/assets/js/prepare-submit.js https://linmuidanya.github.io/assets/js/submit.js; style-src 'self'; connect-src 'self' https://api.github.com/graphql https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/ref/heads/main https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/trees/ https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/ https://api.github.com/user; base-uri 'none'; object-src 'none'; form-action {% if publisher_origin != empty %}{{ publisher_origin | escape }}{% else %}'none'{% endif %}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6CcyVtU0Z1GoVEv89XEFv2I0gkmca+QZfRLynN4+d5U=' 'sha256-TOBHy2mJDLzMQOzEbEWWoeFIEba858Gzy2DdIEuIgtk=' 'sha256-/Eyp6OzMp7SXMbXySmEPMiChQIYI7RXzwkcRLaF8ekg=' 'sha256-rHR31F4E4Zu0RnBpEhz3DbCI4ugOMlDz2LDsezEnm8M=' https://linmuidanya.github.io/assets/js/site-batch.js https://linmuidanya.github.io/assets/js/batch-commit.js https://linmuidanya.github.io/assets/js/prepare-submit.js https://linmuidanya.github.io/assets/js/submit.js; style-src 'self'; connect-src 'self' https://api.github.com/graphql https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/ref/heads/main https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/trees/ https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/ https://api.github.com/user; base-uri 'none'; object-src 'none'; form-action {% if publisher_origin != empty %}{{ publisher_origin | escape }}{% else %}'none'{% endif %}">
   <meta name="referrer" content="{% if publisher_origin != empty %}strict-origin{% else %}no-referrer{% endif %}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Review submission · Mathematical Notes</title>
+  <title>Review submission · {{ site.data.site_settings.blog.title | escape }}</title>
   <link rel="stylesheet" href="/assets/css/submit.css?v=8e35bcfd21f0">
-  <script defer src="/assets/js/site-batch.js?v=52840e18b381" integrity="sha256-UoQOGLOBhS5geoi3zoWSs8lPgR0tN5CiOSGPeGVBH4U="></script>
-  <script defer src="/assets/js/batch-commit.js?v=7469e7bc0ff3" integrity="sha256-dGnnvA/zSDUvK5cjHS0cGWC5p1gbnivwlrrcag5xM2Y="></script>
-  <script defer src="/assets/js/prepare-submit.js?v=583becc13bd4" integrity="sha256-WDvswTvU8IxNX3jmkE99DTtPkEOS8l4YmaSueiqIKfY="></script>
-  <script defer src="/assets/js/submit.js?v=487462ad6ede" integrity="sha256-SHRirW7ebL2OHmEkwd7Kq1nxebW2OGehJJm0muJxSy8="></script>
+  <script defer src="/assets/js/site-batch.js?v=e8273256d534" integrity="sha256-6CcyVtU0Z1GoVEv89XEFv2I0gkmca+QZfRLynN4+d5U="></script>
+  <script defer src="/assets/js/batch-commit.js?v=4ce047cb6989" integrity="sha256-TOBHy2mJDLzMQOzEbEWWoeFIEba858Gzy2DdIEuIgtk="></script>
+  <script defer src="/assets/js/prepare-submit.js?v=fc4ca9e8eccc" integrity="sha256-/Eyp6OzMp7SXMbXySmEPMiChQIYI7RXzwkcRLaF8ekg="></script>
+  <script defer src="/assets/js/submit.js?v=ac7477d45e04" integrity="sha256-rHR31F4E4Zu0RnBpEhz3DbCI4ugOMlDz2LDsezEnm8M="></script>
 </head>
 <body>
   <main>

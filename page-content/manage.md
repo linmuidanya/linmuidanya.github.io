@@ -1,3 +1,3 @@
 # Manage site
 
-Write an item, choose its tags, and publish through GitHub.
+Create and edit posts, manage files, or change the website’s title and menu.

@@ -15,6 +15,12 @@ const upload = (...files) => ({
 });
 const failed = stage => error => error.stage === stage;
 
+const settingsFiles = [
+  {path: "_data/navigation.yml", baseSha: FILE, content: "- label: 数学 📚\r\n  url: /notes/\r\n"},
+  {path: "_data/blog.yml", baseSha: NEW, content: '# Keep comment\ntitle: "Mathematical Notes"\n'}
+];
+const settings = (files = settingsFiles) => ({kind: "settings", baseRevision: HEAD, files});
+
 function setup(batch, options = {}) {
   const calls = [], checkpoints = [];
   const branches = options.head || {ref: "refs/heads/main", object: {type: "commit", sha: HEAD}};
@@ -51,6 +57,42 @@ test("upload creates one exact-byte commit conditional on the reviewed revision,
   assert.deepEqual(input.branch, {repositoryNameWithOwner: "linmuidanya/linmuidanya.github.io", branchName: "main"});
   assert.equal(input.expectedHeadOid, HEAD);
   assert.deepEqual(input.fileChanges, {additions: batch.files.map(file => ({path: file.path, contents: file.content}))});
+});
+
+test("settings allow one or two exact UTF-8 updates in a single guarded commit", async () => {
+  const tree = [directory("_data"), ...settingsFiles.map(f => blob(f.path, {sha: f.baseSha}))];
+  for (const files of [[settingsFiles[0]], settingsFiles]) {
+    const run = setup(settings(files), {tree});
+    assert.equal(await run.send(), NEW);
+    assert.deepEqual(run.checkpoints, ["confirm", "submit"]);
+    const input = JSON.parse(run.calls.at(-1).init.body).variables.input;
+    assert.equal(input.expectedHeadOid, HEAD);
+    assert.equal(input.message.headline, "Update site settings");
+    assert.deepEqual(input.fileChanges, {additions: files.map(f => ({path: f.path, contents: Buffer.from(f.content).toString("base64")}))});
+  }
+});
+
+test("settings require valid bounded text, a regular original for every path and an unchanged revision", async () => {
+  const [first, second] = settingsFiles;
+  for (const content of ["", "  \n", "title: \u0000", "\ud800", "数".repeat(22000)]) {
+    const run = setup(settings([{...first, content}]));
+    await assert.rejects(run.send(), failed("ready"));
+    assert.equal(run.calls.length, 0);
+  }
+  const over = setup(settings([{...first, content: "x".repeat(32768)}, {...second, content: "y".repeat(32769)}]));
+  await assert.rejects(over.send(), failed("ready"));
+  assert.equal(over.calls.length, 0);
+  const entry = blob(first.path);
+  for (const options of [
+    {head: {ref: "refs/heads/main", object: {type: "commit", sha: NEW}}},
+    {tree: [entry]}, {tree: [entry, blob(second.path)]},
+    {tree: [entry, blob(second.path, {sha: NEW, mode: "120000"})]},
+    {tree: [entry, directory(second.path)]}, {tree: [entry, blob(second.path, {sha: NEW}), blob("_data", {mode: "120000"})]}
+  ]) {
+    const run = setup(settings(), options);
+    await assert.rejects(run.send(), failed("conflict"));
+    assert.equal(run.calls.filter(call => call.init.method === "POST").length, 0);
+  }
 });
 
 test("ref, whole tree, existing path, ancestor mode, spelling, preview and sidecar are checked before any write", async () => {

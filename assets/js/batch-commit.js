@@ -82,6 +82,21 @@
       a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)]);
   }
 
+  function settingsChanges(files, entries) {
+    const additions = files.map(({path, baseSha, content}) => {
+      ancestry(path, entries);
+      const entry = entries.get(path);
+      if (entry?.type !== "blob" || entry.mode !== "100644" || entry.sha !== baseSha) {
+        conflict("A settings file changed or is no longer a regular file.");
+      }
+      const bytes = new TextEncoder().encode(content);
+      let binary = "";
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return {path, contents: btoa(binary)};
+    });
+    return {additions};
+  }
+
   function deleteChanges(batch, catalog, entries) {
     if (catalog?.revision !== batch.baseRevision || !Array.isArray(catalog.items)) conflict("The published content catalog changed.");
     const groups = new Set(batch.items.map(groupKey));
@@ -156,7 +171,9 @@
         }
         entries.set(entry.path, entry);
       }
-      fileChanges = batch.kind === "upload" ? uploadChanges(batch.files, entries) : deleteChanges(batch, await manifest(), entries);
+      if (batch.kind === "upload") fileChanges = uploadChanges(batch.files, entries);
+      else if (batch.kind === "settings") fileChanges = settingsChanges(batch.files, entries);
+      else fileChanges = deleteChanges(batch, await manifest(), entries);
       if (beforeWrite) await beforeWrite();
     } catch (error) {
       if (error.stage) throw error;
@@ -164,9 +181,10 @@
     }
     const count = (fileChanges.additions || fileChanges.deletions).length;
     const verb = batch.kind === "upload" ? "Upload" : "Delete";
+    const headline = batch.kind === "settings" ? "Update site settings" : verb + " " + count + (count === 1 ? " file" : " files");
     return commit({
       branch: {repositoryNameWithOwner: repo, branchName: "main"}, expectedHeadOid: batch.baseRevision,
-      message: {headline: verb + " " + count + (count === 1 ? " file" : " files")}, fileChanges
+      message: {headline}, fileChanges
     }, request);
   }
 

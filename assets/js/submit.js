@@ -21,8 +21,8 @@
   const history = find("history");
   history.href = `https://github.com/${repo}/commits/main/${encodedPath}`;
   find("back").href = draft.returnUrl;
-  const batchAction = draft.kind === "delete" ? "Delete selected files" : "Publish uploads";
-  find("back").textContent = draft.batchId ? "Back to selection" : "Back to editor";
+  const batchAction = {settings: "Publish settings", delete: "Delete selected files", upload: "Publish uploads"}[draft.kind];
+  find("back").textContent = draft.kind === "settings" ? "Back to site settings" : draft.batchId ? "Back to selection" : "Back to editor";
   find("path").textContent = draft.batchId ? draft.baseRevision : draft.path;
   find("operation").textContent = draft.batchId ? "Reviewed revision" : draft.baseSha === null ? "Create file" : "Update file";
   let batch;
@@ -137,7 +137,8 @@
   async function renderBatch(selection) {
     const list = find("batch-files");
     const deleting = selection.kind === "delete";
-    find("batch-heading").textContent = deleting ? "Files to delete" : "Files to publish";
+    const settings = selection.kind === "settings";
+    find("batch-heading").textContent = settings ? "Proposed site settings" : deleting ? "Files to delete" : "Files to publish";
     for (const item of deleting ? selection.items : selection.files) {
       const row = document.createElement("li");
       const title = document.createElement("strong");
@@ -149,6 +150,14 @@
           detail.textContent = file.role + " · " + file.path + " · " + file.baseSha;
           row.append(detail);
         }
+      } else if (settings) {
+        const original = document.createElement("p");
+        original.textContent = "Original revision · " + item.baseSha;
+        const proposed = document.createElement("pre");
+        proposed.tabIndex = 0;
+        proposed.setAttribute("aria-label", "Proposed contents of " + item.path);
+        proposed.textContent = item.content;
+        row.append(original, proposed);
       } else {
         const binary = atob(item.content);
         const bytes = new Uint8Array(binary.length);

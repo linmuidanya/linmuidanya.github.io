@@ -17,6 +17,11 @@ ${nonce ? `<input type="hidden" name="nonce" value="${escape(nonce)}">` : ""}
 }
 
 function batchReview(draft) {
+  if (draft.kind === "settings") {
+    return "<h2>Proposed site settings</h2>" + draft.files.map(file =>
+      `<section><h3><code>${escape(file.path)}</code></h3><p>Original Git blob <code>${escape(file.baseSha)}</code></p>
+<pre tabindex="0"><code>${escape(file.content)}</code></pre></section>`).join("");
+  }
   if (draft.kind === "upload") {
     return `<h2>Upload ${draft.files.length} ${draft.files.length === 1 ? "file" : "files"}</h2>
 <ul>${draft.files.map(file => `<li><code>${escape(file.path)}</code> · ${file.bytes} bytes
@@ -47,7 +52,8 @@ export function reviewPage({draft, login, csrf, nonce, stage = "ready", message,
 <h2>File contents</h2><pre tabindex="0"><code>${escape(draft.content)}</code></pre>`);
     }
     if (stage === "ready") {
-      const label = draft.kind === "delete" ? "Delete selected files" : draft.kind === "upload" ? "Publish uploads" : "Publish to GitHub";
+      const labels = {delete: "Delete selected files", upload: "Publish uploads", settings: "Publish settings"};
+      const label = labels[draft.kind] || "Publish to GitHub";
       parts.push(login ? action("/publish", label, csrf, nonce)
         : action("/login", "Sign in with GitHub", csrf));
     } else if (stage === "done" && /^[a-f0-9]{40}$/i.test(commit || "")) {

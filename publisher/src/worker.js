@@ -168,6 +168,7 @@ export class PublisherState {
 
   batchForPublish(draft) {
     if (draft.kind === "delete") return globalThis.SiteBatch.validate({kind: draft.kind, baseRevision: draft.baseRevision, items: draft.items});
+    if (draft.kind === "settings") return globalThis.SiteBatch.validate({kind: draft.kind, baseRevision: draft.baseRevision, files: draft.files});
     if (!this.one("SELECT 1 AS found FROM uploads WHERE id=? AND claimed=1", draft.uploadId)) throw new Error("Upload expired.");
     const files = draft.files.map(({path, bytes}, index) => {
       const parts = this.sql.exec("SELECT data FROM upload_chunks WHERE upload=? AND file=? ORDER BY part", draft.uploadId, index);
