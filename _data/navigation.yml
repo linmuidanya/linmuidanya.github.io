@@ -1,10 +1,10 @@
 - label: About
   url: /
   sections: [about, cv, teaching]
-- label: Publications & preprints
+- label: Publications & Preprints
   url: /publications/
   sections: [publications]
-- label: Talks & lectures
+- label: Talks & Lectures
   url: /talks/
   sections: [talks, lectures]
 - label_key: recent_label
