@@ -117,7 +117,7 @@
         label.value = selection;
         address.value = "";
         address.setCustomValidity("");
-        address.placeholder = image ? "/resources/images/figure.png" : "/cv/";
+        address.placeholder = image ? "/resources/images/figure.png" : "/about/";
         picker.value = "";
         filterOptions(image);
         showCatalog();

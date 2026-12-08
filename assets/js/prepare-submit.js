@@ -6,6 +6,8 @@
   const isSha = value => typeof value === "string" && /^[0-9a-f]{40}$/i.test(value);
   const isBatch = value => ["upload", "delete", "settings"].includes(value?.kind);
 
+  const retiredProfile = path => path === "page-content/cv.md" || path === "page-content/about-page.md";
+
   function backLink(value) {
     if (typeof value !== "string" || !value) throw new Error("The editor return link is missing.");
     const back = new URL(value, location.href);
@@ -70,12 +72,13 @@
     location.assign("/submit/");
   }
 
-  // A receipt from the section editor can be the only copy of that text.
-  // Archive it by its old path before any editor replaces the per-tab receipt.
+  // Old section and retired profile reviews can be the only copy of their text.
+  // Archive them by their original path before replacing the per-tab receipt.
   function retainSection() {
     let previous;
     try { previous = read(); } catch { return; }
-    if (previous.stage === "done" || previous.format || !previous.path?.startsWith("page-content/")) return;
+    if (previous.stage === "done" || !previous.path?.startsWith("page-content/") ||
+        (previous.format && !retiredProfile(previous.path))) return;
     const archiveKey = "page-markdown-recovery:" + previous.path;
     for (const storeName of ["localStorage", "sessionStorage"]) {
       try {
@@ -124,7 +127,9 @@
   }
 
   window.SiteSubmit = Object.freeze({
+    retiredProfile,
     open(payload) {
+      if (retiredProfile(payload.path)) throw new Error("The profile has moved. Open About to recover and review this draft.");
       if (window.top !== window.self) throw new Error("Open the editor in its own tab before submitting.");
       if (isBatch(payload)) return stageBatch(payload);
       store({...validate(payload), stage: "ready"});

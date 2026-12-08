@@ -4,7 +4,7 @@
   const marker = document.querySelector("main [data-edit-source]");
   if (!editor || !marker || !window.MarkdownDocument) return;
 
-  const {path, baseSha, source64, raw, mode, pageId} = marker.dataset;
+  const {path, baseSha, source64, raw, mode} = marker.dataset;
   const original = source64 === undefined ? raw : new TextDecoder("utf-8", {ignoreBOM: true}).decode(
     Uint8Array.from(atob(source64), ch => ch.charCodeAt(0))
   );
@@ -13,6 +13,7 @@
   // The Library guide previously stored its complete Markdown, including front matter.
   // Only sources that used the old page-section editor need a fresh draft namespace.
   const sectionMigration = isPage && path.startsWith("page-content/");
+  const renamedAbout = isPage && path === "page-content/about.md";
   const isPost = path.startsWith("resources/posts/");
   const publishedSha = baseSha || null;
   const history = {createdDay: editor.dataset.createdDay, created: editor.dataset.created, modified: editor.dataset.modified};
@@ -36,15 +37,20 @@
   const resource = marker.closest(".resource-article");
   const originalLink = resource?.querySelector(".resource-actions a.button-primary");
   const image = resource?.querySelector(".resource-viewer-image img");
-  let draft, busy = false, timer;
+  let draft, busy = false, volatileDraft = false, timer;
   let renderRevision = 0;
 
   function loadDraft() {
     for (const store of ["sessionStorage", "localStorage"]) {
       try {
         const saved = JSON.parse(window[store].getItem(storageKey));
+        if (renamedAbout && saved?.restoredPublished === true) return {content: original, baseSha: publishedSha};
         if (saved && typeof saved.content === "string" && (saved.baseSha === null || /^[0-9a-f]{40}$/.test(saved.baseSha))) return saved;
       } catch { /* The other storage may still be available. */ }
+    }
+    if (renamedAbout) {
+      const previous = window.SiteDraftRecovery?.renamedDraft(publishedSha);
+      if (previous) return previous;
     }
     return {content: original, baseSha: publishedSha};
   }
@@ -54,13 +60,23 @@
     let saved = false;
     for (const store of ["localStorage", "sessionStorage"]) {
       try {
-        if (changed && !saved) window[store].setItem(storageKey, JSON.stringify(draft));
-        else window[store].removeItem(storageKey);
+        if (!saved && (changed || renamedAbout)) {
+          // A deliberate reset must not import the earlier CV draft again on reload.
+          window[store].setItem(storageKey, JSON.stringify(changed ? draft : {restoredPublished: true}));
+        } else window[store].removeItem(storageKey);
         saved = true;
       } catch { /* Try a tab-local draft when persistent storage is unavailable. */ }
     }
+    volatileDraft = changed && !saved;
     return saved;
   }
+
+  window.addEventListener("beforeunload", event => {
+    if (volatileDraft) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
 
   function documentProblem(parsed) {
     if (parsed.error) return parsed.error;
@@ -159,10 +175,7 @@
 
   function render(parsed, revision) {
     const metadata = parsed.metadata || {};
-    let body = parsed.body;
-    if (isPage && pageId === "about-page" && location.pathname === "/edit-home/" && typeof metadata.editor_links === "string") {
-      body += "\n\n" + metadata.editor_links;
-    }
+    const body = parsed.body;
     const prepared = isPage ? prepareWidgets(body) : null;
     const source = prepared?.source ?? body;
     const layout = fragment => {
@@ -172,7 +185,7 @@
         titleFallback: isPage ? "" : editor.dataset.title
       });
       header.dataset.previewMetadata = "";
-      if (pageId === "cv") {
+      if (renamedAbout) {
         for (const field of ["name", "affiliation"]) {
           if (typeof metadata[field] !== "string" || !metadata[field].trim()) continue;
           const el = document.createElement("p");
@@ -268,8 +281,8 @@
     if (!window.confirm("Replace this local draft with the published Markdown?")) return;
     draft = {content: original, baseSha: publishedSha};
     text.value = original;
-    storeDraft();
-    status.textContent = "Published text restored.";
+    const saved = storeDraft();
+    status.textContent = saved ? "Published text restored." : "Published text restored in this tab. Browser storage is unavailable.";
     refresh();
   });
   submit.addEventListener("click", async () => {
@@ -280,10 +293,7 @@
       if (!storeDraft()) throw new Error("Browser storage is unavailable. Copy your Markdown or enable storage before opening review.");
       if (!window.SiteSubmit) throw new Error("Submission could not load. Your draft is still open.");
       const back = new URL(location.href);
-      if (isPage && back.pathname === "/") {
-        if (pageId === "cv") back.pathname = "/cv/";
-        if (pageId === "about-page") back.pathname = "/about/";
-      }
+      if (renamedAbout) back.pathname = "/about/";
       back.searchParams.delete("section");
       back.searchParams.set("edit", "1");
       status.textContent = "Opening submission review…";

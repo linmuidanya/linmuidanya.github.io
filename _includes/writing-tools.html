@@ -21,7 +21,7 @@
       <select data-insert-picker data-catalog="{{ '/assets/editor-links.json' | relative_url }}?v={{ site.data.content_revision | escape }}">
         <option value="">Enter an address below</option>
         <optgroup label="Pages">
-          <option value="/">About</option><option value="/cv/">Curriculum vitae</option>
+          <option value="/about/">About</option>
           <option value="/publications/">Publications and preprints</option>
           <option value="/talks/">Talks and lectures</option><option value="/teaching/">Teaching</option><option value="/notes/">Blog and notes</option>
           <option value="/resources/">Library</option><option value="/help/">Writing help</option>
@@ -29,7 +29,7 @@
       </select>
     </label>
     <label><span data-insert-label>Link text</span><input type="text" data-insert-text></label>
-    <label>Address<input type="text" inputmode="url" data-insert-url placeholder="/cv/" spellcheck="false" required></label>
+    <label>Address<input type="text" inputmode="url" data-insert-url placeholder="/about/" spellcheck="false" required></label>
     <div class="writing-dialog-actions"><button type="button" data-insert-cancel>Cancel</button><button class="button button-primary" type="button" data-insert-confirm>Insert</button></div>
   </dialog>
 </div>

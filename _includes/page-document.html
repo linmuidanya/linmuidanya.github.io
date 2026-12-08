@@ -2,7 +2,7 @@
 <span hidden data-edit-source data-mode="page" data-page-id="{{ include.id | escape }}" data-label="{{ doc.title | escape }}" data-path="{{ doc.path | escape }}" data-base-sha="{{ doc.sha | escape }}" data-source64="{{ doc.source64 | escape }}" data-legacy-paths="{{ doc.legacy_paths | jsonify | escape }}"></span>
 <div class="page-document">
   <h1 id="{{ doc.title | slugify | escape }}">{{ doc.title | escape }}</h1>
-  {% if include.id == 'cv' %}
+  {% if include.id == 'about' %}
   {% if doc.metadata.name %}<p class="academic-name">{{ doc.metadata.name | escape }}</p>{% endif %}
   {% if doc.metadata.affiliation %}<p class="academic-affiliation">{{ doc.metadata.affiliation | escape }}</p>{% endif %}
   {% endif %}

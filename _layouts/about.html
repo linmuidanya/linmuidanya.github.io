@@ -1,4 +1,10 @@
 ---
 layout: default
 ---
-{% include about-page.html %}
+{% assign title_anchor = site.data.page_text.about.title | slugify %}
+<article class="academic-page academic-profile"{% unless title_anchor == 'curriculum-vitae' %} id="curriculum-vitae"{% endunless %}>
+  {% capture talks %}{% include academic-post-list.html kind="talks" %}{% endcapture %}
+  {% capture teaching %}<div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>{% endcapture %}
+  {% capture activity %}{% include recent-writing.html %}{% endcapture %}
+  {% include page-document.html id="about" widget_one_key="cv-talks" widget_one=talks widget_two_key="cv-teaching" widget_two=teaching widget_three_key="recent-activity" widget_three=activity %}
+</article>

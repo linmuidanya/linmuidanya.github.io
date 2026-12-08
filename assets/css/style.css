@@ -229,7 +229,7 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .prose h2 { font-size: 1.8rem; }
 .prose h3 { font-size: 1.35rem; }
 .prose p { margin: 0 0 1.35em; }
-.prose a { border-bottom: 1px solid var(--line-strong); color: var(--link); }
+.prose a:not(:where(.button, .content-edit-button)) { border-bottom: 1px solid var(--line-strong); color: var(--link); }
 .prose blockquote { margin: 2em 0; padding: 2px 0 2px 22px; border-left: 3px solid var(--detail); color: var(--ink-soft); }
 .prose pre { overflow-x: auto; padding: 18px; background: var(--ink); color: #edf0e9; font: 0.82rem/1.6 var(--mono); }
 .prose code { padding: 2px 4px; background: #e8e9e2; }
@@ -485,22 +485,22 @@ main:has([data-open-edit][aria-expanded="true"]) [data-editor] { display: none; 
 .archive-grid .post-card:hover strong { text-decoration: underline; }
 .archive-grid .card-arrow { display: none; }
 
-:is(.academic-teaching, .about-page) table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+:is(.academic-teaching, .academic-profile) table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .academic-teaching .page-markdown > p:first-of-type { margin: .35rem 0 .5rem; color: var(--ink-soft); }
-:is(.academic-teaching, .about-page) :is(th, td) {
+:is(.academic-teaching, .academic-profile) :is(th, td) {
   padding: .55rem .65rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
-:is(.academic-teaching, .about-page) th { font-weight: 650; }
-:is(.academic-teaching, .about-page) :is(th, td):first-child { padding-left: 0; }
-:is(.academic-teaching, .about-page) :is(th, td):last-child { padding-right: 0; }
+:is(.academic-teaching, .academic-profile) th { font-weight: 650; }
+:is(.academic-teaching, .academic-profile) :is(th, td):first-child { padding-left: 0; }
+:is(.academic-teaching, .academic-profile) :is(th, td):last-child { padding-right: 0; }
 @media (max-width: 500px) {
-  :is(.academic-teaching, .about-page) table { font-size: .875rem; line-height: 1.4; }
-  :is(.academic-teaching, .about-page) :is(th, td) { padding: .5rem .3rem; overflow-wrap: anywhere; }
+  :is(.academic-teaching, .academic-profile) table { font-size: .875rem; line-height: 1.4; }
+  :is(.academic-teaching, .academic-profile) :is(th, td) { padding: .5rem .3rem; overflow-wrap: anywhere; }
 }
 @media print {
   .menu-toggle { display: none; }
-  :is(.academic-teaching, .about-page) tr { break-inside: avoid; }
+  :is(.academic-teaching, .academic-profile) tr { break-inside: avoid; }
 }

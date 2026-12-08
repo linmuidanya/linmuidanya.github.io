@@ -2,7 +2,7 @@
   "use strict";
   const blogPath = "_data/blog.yml";
   const menuPath = "_data/navigation.yml";
-  const keys = ["title", "description", "homepage", "manage_label", "github_label", "hide_menu_label", "show_menu_label"];
+  const keys = ["title", "description", "manage_label", "github_label", "hide_menu_label", "show_menu_label"];
   const map = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
   function requireValue(condition, reason) {
@@ -148,13 +148,12 @@
     requireValue(window.jsyaml && map(base?.blog) && Array.isArray(base.navigation) && map(base.labels) && map(fields) && Array.isArray(menu), "Reload the settings and try again.");
     const updates = {}, files = [], origins = new Set();
     for (const key of keys) {
-      const original = key === "homepage" ? base.blog.homepage ?? "about" : base.blog[key];
-      const value = key === "homepage" && !Object.hasOwn(fields, key) ? original : fields[key];
+      const original = base.blog[key], value = fields[key];
       requireValue(typeof value === "string" && typeof original === "string", "A settings field is missing.");
-      if (key === "homepage") requireValue(["about", "cv"].includes(value), "Choose About or Curriculum vitae as the homepage.");
       if (value !== original) updates[key] = value;
     }
-    requireValue(Object.keys(fields).every(key => keys.includes(key)), "The settings form contains an unknown field.");
+    // Ignore a retired homepage selection in an older draft; preserve its original YAML.
+    requireValue(Object.keys(fields).every(key => keys.includes(key) || key === "homepage"), "The settings form contains an unknown field.");
     const planned = menu.map(row => {
       requireValue(map(row) && typeof row.label === "string" && row.label.trim() && simpleUrl(row.url), "Enter a label and valid destination for each menu link.");
       const id = row.origin;

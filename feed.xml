@@ -11,7 +11,7 @@ permalink: /feed.xml
   <id>{{ '/' | absolute_url | xml_escape }}</id>
   {% assign latest_change = site.posts | sort: 'modified_time' | last %}
   <updated>{% if latest_change %}{{ latest_change.modified_time }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
-  <author><name>{{ site.data.page_text.cv.metadata.name | xml_escape }}</name></author>
+  <author><name>{{ site.data.page_text.about.metadata.name | xml_escape }}</name></author>
   {% assign event_posts = site.posts | sort: 'event_sort_key' %}
   {% for post in event_posts limit: 20 %}
   <entry>

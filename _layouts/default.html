@@ -1,8 +1,5 @@
 {%- assign settings = site.data.site_settings -%}
 {%- assign document_id = page.page_id -%}
-{%- if document_id == 'home' -%}
-  {%- if settings.blog.homepage == 'cv' -%}{%- assign document_id = 'cv' -%}{%- else -%}{%- assign document_id = 'about-page' -%}{%- endif -%}
-{%- endif -%}
 {%- assign document = site.data.page_text[document_id] -%}
 {%- assign page_title = document.title | default: page.title -%}
 <!doctype html>
@@ -12,13 +9,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page_title %}{{ page_title | escape }} · {% endif %}{{ settings.blog.title | escape }}</title>
   <meta name="description" content="{{ document.metadata.description | default: page.description | default: settings.blog.description | escape }}">
-  {% if page.page_id == 'home' %}{% if document_id == 'cv' %}{% assign canonical_path = '/cv/' %}{% else %}{% assign canonical_path = '/about/' %}{% endif %}<link rel="canonical" href="{{ canonical_path | absolute_url | escape }}">{% endif %}
+  {% if page.page_id == 'about' %}<link rel="canonical" href="{{ '/about/' | absolute_url | escape }}">{% endif %}
   {% capture asset_revision %}{% if site.data.content_revision %}?v={{ site.data.content_revision | escape }}{% endif %}{% endcapture %}
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}{{ asset_revision }}">
   <link rel="alternate" type="application/atom+xml" title="{{ settings.blog.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/math-blog.css' | relative_url }}">
   {% if page.academic_styles %}<link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}{{ asset_revision }}">{% endif %}
-  {% if page.homepage_styles %}<link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}">{% endif %}
+  {% if page.homepage_styles %}<link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}{{ asset_revision }}">{% endif %}
   <link rel="stylesheet" href="{{ '/assets/css/inline-editor.css' | relative_url }}{{ asset_revision }}">
   <link rel="stylesheet" href="{{ '/assets/css/writing-tools.css' | relative_url }}{{ asset_revision }}">
   <script defer src="{{ '/assets/js/writing-tools.js' | relative_url }}{{ asset_revision }}"></script>
@@ -42,8 +39,8 @@
   <script src="{{ '/assets/js/resource-filter.js' | relative_url }}{{ asset_revision }}" defer></script>
   <script src="{{ '/assets/js/outline.js' | relative_url }}" defer></script>
 </head>
-{%- assign profile_name = site.data.page_text.cv.metadata.name -%}
-{%- assign profile_affiliation = site.data.page_text.cv.metadata.affiliation -%}
+{%- assign profile_name = site.data.page_text.about.metadata.name -%}
+{%- assign profile_affiliation = site.data.page_text.about.metadata.affiliation -%}
 <body{% if page.is_academic_home %} class="academic-home"{% endif %}>
   <header class="site-header">
     <details class="site-menu" open>
@@ -60,7 +57,7 @@
           {% assign current_nav_url = page.url %}
           {% if page.url == '/' %}
             {% assign root_links = settings.navigation | where: 'url', '/' %}
-            {% if root_links.size == 0 %}{% assign current_nav_url = settings.blog.homepage | prepend: '/' | append: '/' %}{% endif %}
+            {% if root_links.size == 0 %}{% assign current_nav_url = '/about/' %}{% endif %}
           {% endif %}
           {% assign active_links = settings.navigation | where: 'url', current_nav_url %}
           {% assign segments = current_nav_url | split: '/' %}

@@ -1,6 +1,0 @@
-<article class="academic-page cv-page">
-  {% capture talks %}{% include academic-post-list.html kind="talks" %}{% endcapture %}
-  {% capture teaching %}<div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>{% endcapture %}
-  {% capture activity %}{% include recent-writing.html %}{% endcapture %}
-  {% include page-document.html id="cv" widget_one_key="cv-talks" widget_one=talks widget_two_key="cv-teaching" widget_two=teaching widget_three_key="recent-activity" widget_three=activity %}
-</article>

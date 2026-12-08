@@ -7,8 +7,7 @@ module PageDocument
   # These were independently saved by the earlier section editor. The full-page
   # editor can therefore recover drafts under their original browser keys.
   LEGACY = {
-    "about-page" => %w[about-page edit-home-links],
-    "cv" => %w[cv profile-name profile-affiliation profile-bio cv-publications-heading publications cv-talks-heading talks participation teaching],
+    "about" => %w[about cv about-page edit-home-links profile-name profile-affiliation profile-bio cv-publications-heading publications cv-talks-heading talks participation teaching],
     "publications" => %w[publications-heading publications],
     "talks" => %w[talks-heading talks talks-links],
     "teaching" => %w[teaching-heading],

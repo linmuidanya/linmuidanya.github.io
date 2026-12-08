@@ -3,14 +3,13 @@ title: "Manage site"
 description: "Write, upload files, and manage published work."
 ---
 
-Create and edit posts, manage files, or choose what visitors see on the homepage.
+Create and edit posts, upload files, or update your About page.
 
 <!-- widget: manage-actions -->
 
 ## Edit a page
 
 - [About](/about/?edit=1)
-- [Curriculum vitae](/cv/?edit=1)
 - [Publications and preprints](/publications/?edit=1)
 - [Talks and lectures](/talks/?edit=1)
 - [Teaching](/teaching/?edit=1)

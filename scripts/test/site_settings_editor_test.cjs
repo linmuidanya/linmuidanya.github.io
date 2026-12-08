@@ -29,18 +29,17 @@ test("changing site labels preserves unrelated YAML, unknown keys and original b
   assert.equal(change.after, 'github_label: "My GitHub"\r\ntitle: "数学" # heading\r\ndescription: Research\r\ncustom: [1, "two"] # keep');
 });
 
-test("homepage selector writes one setting, keeps the remaining settings and restores older drafts", () => {
+test("retired homepage choices in drafts leave raw legacy YAML and unrelated edits intact", () => {
   const base = fixture();
-  const [selected] = SiteSettingsYaml.changes(base, {...fields, homepage: "cv"}, rows);
-  assert.equal(selected.path, blogPath);
-  assert.equal(selected.after, 'homepage: "cv"\r\n' + blog);
-  const updated = {...base, blog: {...base.blog, homepage: "cv"},
-    sources: {...base.sources, [blogPath]: {text: selected.after}}};
-  const [reversed] = SiteSettingsYaml.changes(updated, {...fields, homepage: "about"}, rows);
-  assert.equal(reversed.after, selected.after.replace('homepage: "cv"', 'homepage: "about"'));
-  assert.throws(() => SiteSettingsYaml.changes(base, {...fields, homepage: "elsewhere"}, rows));
-  assert.deepEqual(SiteSettingsYaml.changes(base, fields, rows), []);
-  assert.deepEqual(SiteSettingsYaml.changes(updated, fields, rows), []);
+  const legacy = 'homepage: "cv" # old setting\r\n' + blog;
+  base.sources[blogPath].text = legacy;
+  for (const current of [base, {...base, blog: {...base.blog, homepage: "cv"}}]) {
+    assert.deepEqual(SiteSettingsYaml.changes(current, {...fields, homepage: "about"}, rows), []);
+    const [change] = SiteSettingsYaml.changes(current, {...fields, title: "Notes #2", homepage: "about"}, rows);
+    assert.equal(change.path, blogPath);
+    assert.equal(change.after, legacy.replace("Notes #1", "Notes #2"));
+  }
+  assert.throws(() => SiteSettingsYaml.changes(base, {...fields, unknown: true}, rows));
 });
 
 test("order and label changes preserve legacy menu keys, comments and nested settings", () => {

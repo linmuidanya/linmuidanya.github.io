@@ -4,15 +4,13 @@ title: "Writing help"
 
 Choose **Edit page** on a published page, or [Create new item](/write/) for a new post. Edit the entire Markdown document in one box and choose **Split** to see the title, text and mathematics together.
 
-## Choose the homepage
+## Edit the About homepage
 
-Open **Homepage, menu and site title** from the site dashboard. Choose **Curriculum vitae** or **About** under **Homepage**, then review and publish the settings. The selected page appears at `/`. Its regular address, `/cv/` or `/about/`, opens the same source. [Open site settings](/manage/settings/)
-
-The CV uses `page-content/cv.md`. Its `name` and `affiliation` also supply the sidebar identity. About uses `page-content/about-page.md`. Open either editor directly. [Edit CV](/cv/?edit=1) · [Edit About](/about/?edit=1)
+The homepage and `/about/` use the same Markdown file, `page-content/about.md`. Edit the title, bio, publications, and section headings together. The `name` and `affiliation` fields in that file also supply the sidebar identity. [Edit About](/about/?edit=1)
 
 ## Rename the website or its menu
 
-Site settings also lets you change the site title in browser tabs and the Atom feed. Rename menu buttons, change their destinations, or reorder them there. Edit a page’s own heading with the `title` at the top of its Markdown file. [Open site settings](/manage/settings/)
+Choose **Menu and site title** on the dashboard to change the site title in browser tabs and the Atom feed. Rename menu buttons, change their destinations, or reorder them there. Edit a page’s own heading with the `title` at the top of its Markdown file. [Open site settings](/manage/settings/)
 
 The settings draft stays in this browser until you review and confirm publication. To edit the settings in your own Git checkout, choose **Download Git patch** or run `python3 scripts/manage_settings.py`. [Local editing instructions](https://github.com/linmuidanya/linmuidanya.github.io#edit-the-site-title-and-menu)
 
@@ -33,7 +31,7 @@ tags: [note]
 A matching is a set of edges with no common vertex.
 ```
 
-Some pages include a generated list. On the CV, for example, the line `<!-- widget: cv-talks -->` displays the talks you tagged elsewhere. Move that line to place the list under another heading. Keep the marker on its own line. On About and the CV, you can rename **Recent activity** and change its Library link directly in the Markdown. Keeping `id="recent-writing-heading"` preserves existing links to the section.
+Some pages include a generated list. On About, for example, the line `<!-- widget: cv-talks -->` displays the talks you tagged elsewhere. Move that line to place the list under another heading. Keep the marker on its own line. On About, you can rename **Recent activity** and change its Library link directly in the Markdown. Keeping `id="recent-writing-heading"` preserves existing links to the section.
 
 ## Choose the dates
 
@@ -87,15 +85,15 @@ Write the abstract or a note for readers here.
 
 ## Add a talk or teaching record
 
-For a talk, write `tags: [talk]` or `tags: [lecture]`, add a venue and event date, and put the abstract and materials in the body. For a course, write `tags: [teaching]` and add a semester under `term`. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and the [CV](/cv/). Give each offering its own filename to keep its page and comments distinct.
+For a talk, write `tags: [talk]` or `tags: [lecture]`, add a venue and event date, and put the abstract and materials in the body. For a course, write `tags: [teaching]` and add a semester under `term`. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and on the [About page](/about/). Give each offering its own filename to keep its page and comments distinct.
 
 ## Link to a page or file
 
-Use a public address beginning with `/` to make a link work from any page on this site. Here is how to link to the [published preprint](/publications/anti-ramsey-numbers-via-matchings/), the CV, or this section.
+Use a public address beginning with `/` to make a link work from any page on this site. Here is how to link to the [published preprint](/publications/anti-ramsey-numbers-via-matchings/), the About page, or this section.
 
 ```markdown
 [Read the preprint](/publications/anti-ramsey-numbers-via-matchings/)
-[Curriculum vitae](/cv/)
+[About](/about/)
 [File instructions](/help/#link-to-a-page-or-file)
 ```
 

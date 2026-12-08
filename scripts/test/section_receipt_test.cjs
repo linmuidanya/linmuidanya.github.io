@@ -14,7 +14,7 @@ const original = {
   stage: "ready"
 };
 const updated = {
-  ...original, path: "page-content/about-page.md", content: "---\ntitle: About\n---\nA complete page",
+  ...original, path: "page-content/about.md", content: "---\ntitle: About\n---\nA complete page",
   format: "page-document-v1", returnUrl: "https://example.com/about/?edit=1"
 };
 
@@ -57,3 +57,17 @@ test("a failed archive leaves the original section receipt intact", () => {
   assert.equal(api.read().content, original.content);
   assert.equal(api.read().path, original.path);
 });
+
+for (const path of ["page-content/cv.md", "page-content/about-page.md"]) {
+  test("retired whole-document reviews remain recoverable at " + path, () => {
+    const {api, localStorage, sessionStorage} = session();
+    const retired = {...original, path, format: "page-document-v1"};
+    sessionStorage.setItem(key, JSON.stringify(retired));
+    assert.throws(() => api.open(retired), /moved/);
+    assert.equal(api.read().path, path);
+    api.open(updated);
+    assert.deepEqual(JSON.parse(localStorage.getItem("page-markdown-recovery:" + path)),
+      [{file: path, text: original.content}]);
+    assert.equal(api.read().path, updated.path);
+  });
+}

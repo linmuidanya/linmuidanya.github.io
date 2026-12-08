@@ -1,5 +1,5 @@
 ---
-title: "Curriculum vitae"
+title: "About"
 description: "Duo-Lei Wang’s academic CV, including research, publications, Lean lectures, and seminar participation."
 name: "Duo-Lei Wang"
 affiliation: "PhD student · CUHK-Shenzhen"

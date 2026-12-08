@@ -18,9 +18,9 @@
   let stored = null, storageBlocked = false, otherTab = false, stale = false;
 
   function validateBase(data) {
-    const blog = {homepage: "about", ...data?.blog};
+    const blog = data?.blog;
     if (!data || !isSha(data.revision) || !Array.isArray(data.navigation) || !data.labels ||
-        !data.blog || !["about", "cv"].includes(blog.homepage) || !keys.every(key => typeof blog[key] === "string") ||
+        !blog || !keys.every(key => typeof blog[key] === "string") ||
         !paths.every(path => typeof data.sources?.[path]?.text === "string" && isSha(data.sources[path].sha))) {
       throw new Error("The published settings file is incomplete. Reload after the site build finishes.");
     }
@@ -45,7 +45,6 @@
   function validDraft(raw) {
     const draft = JSON.parse(raw);
     draft.base = validateBase(draft?.base);
-    if (draft.model?.fields && !Object.hasOwn(draft.model.fields, "homepage")) draft.model.fields.homepage = draft.base.blog.homepage;
     const origins = new Set();
     if (draft.version !== 1 || !keys.every(key => typeof draft.model?.fields?.[key] === "string") ||
         !Array.isArray(draft.model?.menu) || !draft.model.menu.every(row => {
@@ -55,7 +54,23 @@
           origins.add(row.origin);
           return true;
         })) throw new Error("This saved draft cannot be read.");
+    const hadHomepageChoice = Object.hasOwn(draft.model.fields, "homepage");
     draft.model.fields = Object.fromEntries(keys.map(key => [key, draft.model.fields[key]]));
+    // Carry independent label edits across the About/CV menu consolidation.
+    // An edited old menu or a conflicting upstream label stays available for recovery.
+    if (hadHomepageChoice && !equalSources(draft.base, latest)) {
+      const original = initial(draft.base), current = initial(latest);
+      const changed = keys.filter(key => draft.model.fields[key] !== original.fields[key]);
+      const sameMenu = draft.model.menu.length === original.menu.length && original.menu.every((row, index) => {
+        const saved = draft.model.menu[index];
+        return saved.origin === row.origin && saved.label === row.label && saved.url === row.url;
+      });
+      if (sameMenu && changed.every(key => current.fields[key] === original.fields[key] || current.fields[key] === draft.model.fields[key])) {
+        for (const key of changed) current.fields[key] = draft.model.fields[key];
+        draft.model = current;
+        draft.base = latest;
+      }
+    }
     return draft;
   }
   async function readLatest() {
@@ -104,7 +119,6 @@
     const f = model.fields;
     find("preview-title").textContent = f.title;
     find("preview-description").textContent = f.description;
-    find("preview-homepage").textContent = f.homepage === "cv" ? "Curriculum vitae" : "About";
     find("preview-toggle").textContent = find("preview-menu").open ? f.hide_menu_label : f.show_menu_label;
     find("preview-manage").textContent = f.manage_label;
     find("preview-github").textContent = f.github_label;

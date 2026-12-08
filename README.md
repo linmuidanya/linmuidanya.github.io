@@ -20,7 +20,7 @@ Open `http://localhost:4000`.
 
 ## Edit the site title and menu
 
-Open the site dashboard and choose **Homepage, menu and site title** to select the CV or About as the homepage, rename buttons, edit destinations, reorder links, and change the site title in browser tabs and the Atom feed. Preview your draft and review the settings before you publish. [Open site settings](https://linmuidanya.github.io/manage/settings/)
+Open the site dashboard and choose **Menu and site title** to rename buttons, edit destinations, reorder links, and change the site title in browser tabs and the Atom feed. Preview your draft and review the settings before you publish. [Open site settings](https://linmuidanya.github.io/manage/settings/)
 
 To use the same form against your own checkout, run the following from the repository with Python 3, Ruby and Git installed.
 
@@ -43,7 +43,7 @@ To bring a draft from the online form into your checkout, choose **Download Git 
 
 Open [Manage site](https://linmuidanya.github.io/manage/) for the browser workflow.
 
-- **Edit page** opens one Markdown file with its title and metadata at the top and its body below. Use `page-content/cv.md` for the CV and sidebar identity, `page-content/about-page.md` for About, and the other files in `page-content/` for the index and help pages. The Library guide lives in `resources/README.md`. [Edit CV](https://linmuidanya.github.io/cv/?edit=1) · [Edit About](https://linmuidanya.github.io/about/?edit=1)
+- **Edit page** opens one Markdown file with its title and metadata at the top and its body below. Use `page-content/about.md` for the About homepage and sidebar identity, and the other files in `page-content/` for the index and help pages. The Library guide lives in `resources/README.md`. [Edit About](https://linmuidanya.github.io/about/?edit=1)
 - **Create new item** opens one Markdown document for a new post. Set `title`, `tags`, dates, and any other metadata in the YAML header. Write the article below and preview the whole document before publication. Posts are saved under `resources/posts/`. [Open the writer](https://linmuidanya.github.io/write/)
 - **Manage published content** lets you search by title, filename, type, or tag. Choose **Edit** beside an item, or select one or more items and choose **Review deletion**. The review lists every source file, including an attachment’s companion Markdown when present. Confirm with **Delete selected files** to remove the whole selection in one commit. Selections persist while you filter. [Manage published content](https://linmuidanya.github.io/manage/#delete-content)
 - **Upload files** lets you choose or drop documents, images, standalone Markdown and source code. Check the destination beside each filename, choose **Review upload**, then **Publish uploads**. One batch accepts up to 20 files and 8 MiB in total. The files appear in the Library after Pages rebuilds. [Upload files](https://linmuidanya.github.io/upload/)
@@ -91,11 +91,11 @@ The tag index includes topics from all posts. Each subject index has its own sco
 | Tags on a post | Where else the post appears |
 | --- | --- |
 | `blog` or `note` | Blog & notes |
-| `talk` or `lecture` | Talks & lectures and CV |
-| `teaching` | Teaching and CV |
+| `talk` or `lecture` | Talks & lectures and About |
+| `teaching` | Teaching and About |
 | `publication` or `preprint` | Publications & preprints |
 
-**Recent activity** on the CV and About, along with the Library, includes every published post, including untagged posts. The Library also lists uploaded files. An ordinary note can have just topic tags such as `lean`. For an academic item you also want to list as a blog, explicitly add `blog` or `note`.
+The About page’s **Recent activity** list and the Library both include every published post, including untagged posts. The Library also lists uploaded files. An ordinary note can have just topic tags such as `lean`. For an academic item you also want to list as a blog, explicitly add `blog` or `note`.
 
 Use `event_time` for a day, a timestamp, or an inclusive range. For example, `"2026-12-02"` displays **Dec 02, 2026**, and `"2026-07-19/2026-07-20"` displays **Jul 19–20, 2026**. Chronological lists use the start of the event. When only a course term is known, `2026 Spring` uses **Mar 01, 2026** and `2026 Fall` uses **Sep 01, 2026**. A post without an event or recognized semester uses its creation date.
 
@@ -105,7 +105,7 @@ The current course website checkout is intentionally separate from this folder.
 
 ## Academic blog
 
-The `homepage` value in `_data/blog.yml` selects `cv` or `about` for `/`. Named links such as `[Curriculum vitae](/cv/)` and `[About](/about/)` continue to reach those pages after a switch. The sidebar is configured in `_data/navigation.yml`.
+The homepage and `/about/` display the same document. Use `[About](/about/)` to link to it from another page. The sidebar is configured in `_data/navigation.yml`.
 The Blog & notes archive at `/notes/` links to ordered series at `/collections/`.
 Use `series` and `series_order` in post front matter or in the browser writer.
 The Library at `/resources/` links to the post tag index and the image gallery.
@@ -115,7 +115,7 @@ Use `$x^2$` for inline mathematics and `$$…$$` for a displayed equation. **Mar
 
 ### Talks, lectures and teaching
 
-Talks, lectures and courses are Markdown posts in `resources/posts/`. Set `tags` in the Markdown header to include `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** as the `term` in the same header adds a course to `/teaching/` and `/cv/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `event_time` for the talk’s date or range and `venue` for its location.
+Talks, lectures and courses are Markdown posts in `resources/posts/`. Set `tags` in the Markdown header to include `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** as the `term` in the same header adds a course to `/teaching/` and `/about/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `event_time` for the talk’s date or range and `venue` for its location.
 
 ### Comments
 

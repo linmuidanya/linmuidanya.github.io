@@ -20,7 +20,14 @@
   const api = `https://api.github.com/repos/${repo}/contents/${encodedPath}`;
   const history = find("history");
   history.href = `https://github.com/${repo}/commits/main/${encodedPath}`;
-  find("back").href = draft.returnUrl;
+  const retiredProfile = window.SiteSubmit.retiredProfile(draft.path);
+  const back = new URL(draft.returnUrl);
+  if (retiredProfile || (draft.path === "page-content/about.md" && ["/", "/cv", "/cv/", "/edit-home", "/edit-home/"].includes(back.pathname))) {
+    back.pathname = "/about/";
+    back.search = "?edit=1";
+    back.hash = "";
+  }
+  find("back").href = back.href;
   const batchAction = {settings: "Publish settings", delete: "Delete selected files", upload: "Publish uploads"}[draft.kind];
   find("back").textContent = draft.kind === "settings" ? "Back to site settings" : draft.batchId ? "Back to selection" : "Back to editor";
   find("path").textContent = draft.batchId ? draft.baseRevision : draft.path;
@@ -65,11 +72,11 @@
   // Old section reviews can outlive the site build that created them.
   if (!draft.batchId && draft.stage !== "done" && draft.path.startsWith("page-content/")) {
     const paths = document.querySelector("main").dataset.pageFiles.split("|");
-    if (draft.format !== "page-document-v1" || !paths.includes(draft.path) || !/^\uFEFF?---[ \t]*\r?\n/.test(draft.content)) {
+    if (retiredProfile || draft.format !== "page-document-v1" || !paths.includes(draft.path) || !/^\uFEFF?---[ \t]*\r?\n/.test(draft.content)) {
       document.body.dataset.submitState = "moved";
-      status.textContent = "This earlier draft contains a section of a page. Open the whole-page editor to recover its text.";
-      const back = new URL(draft.returnUrl);
-      if (back.pathname === "/") back.pathname = "/about/";
+      status.textContent = retiredProfile ? "This page has moved. Open About to recover the draft and review it for the new page." :
+        "This earlier draft contains a section of a page. Open the whole-page editor to recover its text.";
+      if (["/", "/cv", "/cv/", "/edit-home", "/edit-home/"].includes(back.pathname)) back.pathname = "/about/";
       back.search = "?edit=1";
       find("back").href = back.href;
       find("back").textContent = "Open the whole-page editor";
