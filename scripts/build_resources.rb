@@ -43,7 +43,7 @@ TEXT_EXTENSIONS = %w[
 
 def read_markdown(path)
   contents = path.read(encoding: "bom|utf-8").scrub
-  match = contents.match(/\A---\s*\n(.*?)\n---\s*(?:\n|\z)(.*)\z/m)
+  match = contents.match(EditorSource::FRONT_MATTER)
   return [{}, contents] unless match
 
   metadata = YAML.safe_load(match[1], permitted_classes: [Date, Time], aliases: true) || {}

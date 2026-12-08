@@ -1,11 +1,12 @@
 require "date"
 require "digest"
 require "yaml"
+require_relative "editor_source"
 
 module PostSource
   def self.read(path)
     contents = path.read
-    match = contents.match(/\A---\s*\n(.*?)\n---\s*(?:\n|\z)(.*)\z/m)
+    match = contents.match(EditorSource::FRONT_MATTER)
     raise "#{path} needs YAML front matter" unless match
 
     yaml = match[1]

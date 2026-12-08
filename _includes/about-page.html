@@ -1,0 +1,6 @@
+<div class="academic-page">
+  <article class="about-page">
+    {% capture activity %}{% include recent-writing.html %}{% endcapture %}
+    {% include page-document.html id="about-page" widget_one_key="recent-activity" widget_one=activity %}
+  </article>
+</div>

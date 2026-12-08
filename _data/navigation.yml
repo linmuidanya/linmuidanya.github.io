@@ -1,6 +1,9 @@
+- label: Curriculum vitae
+  url: /cv/
+  sections: [cv, teaching]
 - label: About
-  url: /
-  sections: [about, cv, teaching]
+  url: /about/
+  sections: [about]
 - label: Publications & Preprints
   url: /publications/
   sections: [publications]

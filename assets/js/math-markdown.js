@@ -145,8 +145,9 @@
     }
   });
 
-  function parse(source) {
-    return window.DOMPurify.sanitize(markdown.parse(source), {
+  const renderMarkdown = window.MarkdownFootnotes.install(markdown);
+  function parse(source, footnotePrefix) {
+    return window.DOMPurify.sanitize(renderMarkdown(source, footnotePrefix), {
       RETURN_DOM_FRAGMENT: true,
       USE_PROFILES: { html: true },
       FORBID_TAGS: ["style", "form", "input", "button", "textarea", "select"],
@@ -155,10 +156,9 @@
     });
   }
 
-  function originalBody(base64) {
+  function decodedSource(base64) {
     const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-    const source = new TextDecoder().decode(bytes);
-    return source.replace(/^---[ \t]*\r?\n(?:---[ \t]*(?:\r?\n|$)|[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$))/, "");
+    return new TextDecoder().decode(bytes);
   }
 
   function preparePublished() {
@@ -167,17 +167,29 @@
       element.classList.add("math-markdown");
       element.replaceChildren(fragment);
     }
-    for (const element of document.querySelectorAll(".page-markdown[data-edit-source][data-raw], [data-math-source64]")) {
-      const source = element.hasAttribute("data-math-source64") ? originalBody(element.dataset.mathSource64) : element.dataset.raw;
+    for (const element of document.querySelectorAll("[data-page-markdown64], [data-math-source64]")) {
+      const source = element.hasAttribute("data-page-markdown64") ? decodedSource(element.dataset.pageMarkdown64) :
+        decodedSource(element.dataset.mathSource64).replace(/^---[ \t]*\r?\n(?:---[ \t]*(?:\r?\n|$)|[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$))/, "");
       if (!mathStart.test(source)) continue;
       const fragment = parse(source);
       element.classList.add("math-markdown");
       if (!fragment.querySelector(".site-tex")) continue;
       // The server-rendered heading IDs also serve external links and the table of contents.
-      const headings = element.querySelectorAll("h1, h2, h3, h4, h5, h6");
+      const headings = Array.from(element.querySelectorAll("h1, h2, h3, h4, h5, h6"))
+        .filter(heading => !heading.closest("[data-page-widget]"));
       fragment.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading, i) => {
         if (headings[i]?.id && headings[i].tagName === heading.tagName) heading.id = headings[i].id;
       });
+      if (element.dataset.pageSlotPrefix) {
+        const widgets = new Map(Array.from(element.querySelectorAll("[data-page-widget][data-page-placeholder]"),
+          node => [node.dataset.pagePlaceholder, node]));
+        for (const marker of fragment.querySelectorAll("div[class]")) {
+          if (!marker.className.startsWith(element.dataset.pageSlotPrefix)) continue;
+          const widget = widgets.get(marker.className);
+          if (widget) marker.replaceWith(widget);
+          else marker.remove();
+        }
+      }
       element.replaceChildren(fragment);
     }
   }
@@ -210,13 +222,16 @@
   }
 
   const latest = new WeakMap();
+  const previewFootnotes = new WeakMap();
+  let nextFootnoteScope = 0;
 
   function render(container, rawMarkdown, layout) {
     const revision = {};
     latest.set(container, revision);
     const operation = pending.catch(() => {}).then(async () => {
       if (latest.get(container) !== revision) return;
-      const fragment = parse(String(rawMarkdown ?? ""));
+      if (!previewFootnotes.has(container)) previewFootnotes.set(container, "preview-" + (++nextFootnoteScope) + "-");
+      const fragment = parse(String(rawMarkdown ?? ""), previewFootnotes.get(container));
       previews.get(container)?.doc.clearMathItemsWithin([container]);
       container.classList.add("math-markdown");
       container.replaceChildren(layout ? layout(fragment) : fragment);

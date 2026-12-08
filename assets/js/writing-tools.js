@@ -41,7 +41,7 @@
     });
 
     function bodyStart() {
-      if (!text.hasAttribute("data-edit-text") || surface.querySelector("[data-metadata-help]")?.hidden) return 0;
+      if (surface.querySelector("[data-metadata-help]")?.hidden) return 0;
       const header = /^\uFEFF?---[ \t]*\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(text.value);
       if (header) return header[0].length;
       return /^\uFEFF?---[ \t]*(?:\n|$)/.test(text.value) ? null : 0;

@@ -1,28 +1,45 @@
-# Writing help
+---
+title: "Writing help"
+---
 
-To change a published item, open it and choose **Edit page**. To start a post, choose [Create new item](/write/). The new-item form puts the title and tags into the file for you. Use its **Content** box for the body.
+Choose **Edit page** on a published page, or [Create new item](/write/) for a new post. Edit the entire Markdown document in one box and choose **Split** to see the title, text and mathematics together.
+
+## Choose the homepage
+
+Open **Homepage, menu and site title** from the site dashboard. Choose **Curriculum vitae** or **About** under **Homepage**, then review and publish the settings. The selected page appears at `/`. Its regular address, `/cv/` or `/about/`, opens the same source. [Open site settings](/manage/settings/)
+
+The CV uses `page-content/cv.md`. Its `name` and `affiliation` also supply the sidebar identity. About uses `page-content/about-page.md`. Open either editor directly. [Edit CV](/cv/?edit=1) · [Edit About](/about/?edit=1)
 
 ## Rename the website or its menu
 
-In **Manage site**, choose **Edit menu and site title**. Change a menu button’s text to rename it. Edit its destination to change where it takes readers. You can also add, remove, or reorder links. The website title appears in browser tabs and the Atom feed. Each page’s heading is edited on that page. [Open site settings](/manage/settings/)
+Site settings also lets you change the site title in browser tabs and the Atom feed. Rename menu buttons, change their destinations, or reorder them there. Edit a page’s own heading with the `title` at the top of its Markdown file. [Open site settings](/manage/settings/)
 
-Preview the changes while you type. The draft stays in this browser until you review and confirm publication. If you prefer your own Git checkout, choose **Download Git patch**, or run `python3 scripts/manage_settings.py` from the checkout to edit the files directly with the same form. [Local editing instructions](https://github.com/linmuidanya/linmuidanya.github.io#edit-the-site-title-and-menu)
+The settings draft stays in this browser until you review and confirm publication. To edit the settings in your own Git checkout, choose **Download Git patch** or run `python3 scripts/manage_settings.py`. [Local editing instructions](https://github.com/linmuidanya/linmuidanya.github.io#edit-the-site-title-and-menu)
 
 ## Add a jump link
 
-Use a normal Markdown link. For example, `[Teaching assistantships](/teaching/)` opens another page. To jump to a section, use its heading anchor: `[Choose the dates](#choose-the-dates)` jumps to the “Choose the dates” heading on this page. Use the full page path with the anchor, such as `/help/#choose-the-dates`, when linking from another page.
-
-The link lists on Talks & lectures, Blog & notes, and the homepage editor are editable Markdown blocks. Use **Edit page** and select the named links block to change its labels and destinations.
+Write `[Teaching assistantships](/teaching/)` to link to another page. Use `[Choose the dates](#choose-the-dates)` to link to a heading on the current page, or `[Date instructions](/help/#choose-the-dates)` from elsewhere. Lists of links within a page are ordinary Markdown in its body.
 
 ## Edit the title and metadata
 
-On a published post, choose **Edit page** and open **Post details**. For a new post, choose [Create new item](/write/) and open **Item options**. Fill in the details you know. In an existing post you can also edit the YAML *front matter* between the two `---` lines. Both methods change the same Markdown file. The article begins below the second line.
+The two lines of three dashes surround the YAML *front matter*. Edit the title and any other metadata between them, and write your paragraphs below. For example, this note has a title, a tag, and a body with inline math.
+
+```markdown
+---
+title: 'Matchings in $G$'
+tags: [note]
+---
+
+A matching is a set of edges with no common vertex.
+```
+
+Some pages include a generated list. On the CV, for example, the line `<!-- widget: cv-talks -->` displays the talks you tagged elsewhere. Move that line to place the list under another heading. Keep the marker on its own line. On About and the CV, you can rename **Recent activity** and change its Library link directly in the Markdown. Keeping `id="recent-writing-heading"` preserves existing links to the section.
 
 ## Choose the dates
 
 | Field | What it means | How to set it |
 | --- | --- | --- |
-| `event_time` | When the activity happened. Recent activity and the archives sort by this date, newest first. | Choose a day, add a clock time for a timed event, or add an end date for a multi-day event. |
+| `event_time` | When the activity happened. Recent activity and the archives sort by this date, newest first. | Write a date, add a clock time for a timed event, or add an end date for a multi-day event. |
 | `created_time` | When this post was first committed. | Git supplies it automatically. |
 | `modified_time` | When the most recent change to this post was committed. | Git updates it automatically when you publish an edit. |
 
@@ -43,7 +60,7 @@ For a timed event, enter the time in Shanghai time or write a quoted timestamp s
 | `type` | A label such as `Preprint`, `Talk`, or `Teaching assistantship`. Use `tags` to choose which indexes list the post. |
 | `tags` | Use `blog` or `note` for Blog & notes, `preprint` or `publication` for Publications, `talk` or `lecture` for Talks & lectures, and `teaching` for Teaching. You can also add your own topics. Every post appears in Recent activity and the Library. |
 | `term` | The academic semester displayed for a course, such as `2026 Fall`. It also supplies the event date when you omit one. |
-| `authors` | Names in byline order. Separate names with semicolons in the form or use a list in YAML. |
+| `authors` | Names in byline order. Write a YAML list, for example `["First Author", "Second Author"]`. |
 | `source_url` | A link to a paper, slides, or other primary source. Use a full `https://` or `http://` address. Additional links can go in the body. |
 | `venue` | The conference, school, or institution where the event took place. |
 | `series`, `series_order` | Group posts under [Collections](/collections/). Use the same series name and a part number such as `1` or `2` for reading order. |
@@ -70,7 +87,7 @@ Write the abstract or a note for readers here.
 
 ## Add a talk or teaching record
 
-For a talk, select `talk` or `lecture`, enter the venue and event date, and put the abstract and materials in the body. For a course, select `teaching` and enter a semester. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and the [CV](/cv/). The suggested filename includes the term so another course offering can have its own page.
+For a talk, write `tags: [talk]` or `tags: [lecture]`, add a venue and event date, and put the abstract and materials in the body. For a course, write `tags: [teaching]` and add a semester under `term`. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and the [CV](/cv/). Give each offering its own filename to keep its page and comments distinct.
 
 ## Link to a page or file
 

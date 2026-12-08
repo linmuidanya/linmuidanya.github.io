@@ -13,6 +13,12 @@
 .desk-intro p { margin: .55rem 0 0; }
 .desk-intro .home-link { font-size: .9rem; }
 .manage-grid { padding-bottom: 3rem; }
+.manage-document { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.manage-document .page-document > h1 { margin: 0; font: 680 clamp(2rem, 4vw, 2.75rem)/1.1 var(--sans); }
+.manage-document .page-markdown a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
+.manage-document .page-markdown ul { display: flex; flex-wrap: wrap; gap: .45rem 1.3rem; list-style: none; padding-left: 0; }
+.manage-document .page-markdown pre { overflow-x: auto; padding: .85rem; background: var(--paper-deep); }
+.manage-document .desk-create { padding-bottom: .5rem; }
 .desk-create { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; padding-bottom: 1.5rem; }
 .manager-result-count { color: var(--ink-soft); font-size: .85rem; }
 .manage-disclosure { padding: .85rem 0; border-top: 1px solid var(--line); }

@@ -16,8 +16,8 @@ class BuildResourcesTest < Minitest::Test
         FileUtils.cp(File.expand_path("../#{name}", __dir__), root.join("scripts", name))
       end
 
-      body = "## Schedule\n\nExample: `{{ site.title }}`.\n"
-      source = "---\ntitle: My note\ntags: [mathematics]\n---\n#{body}"
+      body = "    indented first block\n\n## Schedule\n\nExample: `{{ site.title }}`.\n"
+      source = "\uFEFF---\r\ntitle: My note\ntags: [mathematics]\n---\n#{body}"
       root.join("resources/markdown/note.md").write(source)
       root.join("resources/markdown/reading.md").write("---\n- a sequence\n---\nOrdinary text.\n")
       output, status = Open3.capture2e(RbConfig.ruby, "scripts/build_resources.rb", chdir: dir)
@@ -28,7 +28,7 @@ class BuildResourcesTest < Minitest::Test
       metadata = YAML.safe_load(header)
       assert_empty liquid_body.strip
       assert_equal body, metadata.fetch("resource_body")
-      assert_equal source, Base64.strict_decode64(metadata.fetch("editor_content"))
+      assert_equal source.b, Base64.strict_decode64(metadata.fetch("editor_content"))
       assert_equal "/resources/preview/markdown-note/", metadata.fetch("permalink")
       assert_equal ["mathematics"], metadata.fetch("tags")
       assert root.join("_resource_previews/markdown-reading.md").file?

@@ -15,7 +15,7 @@
     return back.href;
   }
 
-  function validate({path, content, baseSha, returnUrl}) {
+  function validate({path, content, baseSha, returnUrl, format}) {
     const slash = typeof path === "string" ? path.lastIndexOf("/") : -1;
     const name = slash < 0 ? "" : path.slice(slash + 1);
     if (path !== "resources/README.md" && (!name.endsWith(".md") || !folders.has(path?.slice(0, slash)) ||
@@ -25,7 +25,9 @@
     if (typeof content !== "string" || (baseSha !== null && !isSha(baseSha))) {
       throw new Error("Reopen the file in the editor to load its original revision before submitting.");
     }
-    return {path, content, baseSha, returnUrl: backLink(returnUrl)};
+    const payload = {path, content, baseSha, returnUrl: backLink(returnUrl)};
+    if (path.startsWith("page-content/") && format === "page-document-v1") payload.format = format;
+    return payload;
   }
 
   // sessionStorage holds the per-tab receipt. IndexedDB can hold ordinary research PDFs.
@@ -68,7 +70,30 @@
     location.assign("/submit/");
   }
 
+  // A receipt from the section editor can be the only copy of that text.
+  // Archive it by its old path before any editor replaces the per-tab receipt.
+  function retainSection() {
+    let previous;
+    try { previous = read(); } catch { return; }
+    if (previous.stage === "done" || previous.format || !previous.path?.startsWith("page-content/")) return;
+    const archiveKey = "page-markdown-recovery:" + previous.path;
+    for (const storeName of ["localStorage", "sessionStorage"]) {
+      try {
+        const area = window[storeName];
+        const archive = JSON.parse(area.getItem(archiveKey) || "[]");
+        if (!Array.isArray(archive)) continue;
+        if (!archive.some(item => item?.file === previous.path && item.text === previous.content)) {
+          archive.push({file: previous.path, text: previous.content});
+          area.setItem(archiveKey, JSON.stringify(archive));
+        }
+        return;
+      } catch { /* Try the other browser store. */ }
+    }
+    throw new Error("This browser could not preserve an earlier section draft. Open the current submission review and save its text before continuing.");
+  }
+
   function store(record) {
+    if (record.stage === "ready") retainSection();
     try {
       sessionStorage.setItem(key, JSON.stringify(record));
     } catch {

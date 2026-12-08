@@ -1,24 +1,16 @@
 ---
 layout: default
-academic_tags:
-  publications: [publication, publications, preprint, preprints]
 ---
 <div class="shell math-blog-page">
-  {% assign heading_block = page.post_category | append: '-heading' %}
-  <header class="math-blog-header">{% include page-block.html id=heading_block %}</header>
-  {% if page.post_category == 'teaching' %}
-    <div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>
-  {% elsif page.post_category == 'talks' %}
-    <div class="academic-records academic-listing">
-      {% include page-block.html id="talks" label="Talks introduction" %}
-      {% include academic-post-list.html kind="talks" %}
-    </div>
-    {% include markdown-nav.html id="talks-links" label="Talks & lectures links" %}
+  {% if page.page_id == 'teaching' %}
+    {% capture records %}<div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>{% endcapture %}
+    {% include page-document.html id="teaching" widget_one_key="teaching" widget_one=records %}
+  {% elsif page.page_id == 'talks' %}
+    {% capture records %}<div class="academic-records academic-listing">{% include academic-post-list.html kind="talks" %}</div>{% endcapture %}
+    {% include page-document.html id="talks" widget_one_key="talks" widget_one=records %}
   {% else %}
-    {% capture listing_html %}{% include page-block.html id=page.post_category %}{% endcapture %}
-    <div class="academic-records academic-listing">{{ listing_html }}</div>
-    {% assign listing_text = site.data.page_text[page.post_category].source | strip %}
-    {% assign index_tags = layout.academic_tags[page.post_category] %}
+    {% assign listing_html = site.data.page_text.publications.body | markdownify %}
+    {% assign index_tags = 'publication,publications,preprint,preprints' | split: ',' %}
     {% assign event_posts = site.posts | sort: 'event_sort_key' %}
     {% capture related_posts %}{% for post in event_posts %}
       {% capture listed_link %}href="{{ post.url | relative_url | escape }}"{% endcapture %}
@@ -33,13 +25,7 @@ academic_tags:
       {% endfor %}
     {% endfor %}{% endcapture %}
     {% assign related_posts = related_posts | strip %}
-    {% if related_posts != empty %}
-    <section class="math-blog-section">
-      <h2>Related posts</h2>
-      <ul>{{ related_posts }}</ul>
-    </section>
-    {% elsif listing_text == empty %}
-    <p>No {{ page.title | downcase | escape }} listed yet.</p>
-    {% endif %}
+    {% capture records %}{% if related_posts != empty %}<section class="math-blog-section"><h2>Related posts</h2><ul>{{ related_posts }}</ul></section>{% endif %}{% endcapture %}
+    {% include page-document.html id="publications" widget_one_key="related-publications" widget_one=records %}
   {% endif %}
 </div>

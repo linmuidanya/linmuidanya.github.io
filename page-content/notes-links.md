@@ -1,3 +1,0 @@
-- [Create new item](/write/)
-- [All series and collections](/collections/)
-- [Tag index](/tags/)

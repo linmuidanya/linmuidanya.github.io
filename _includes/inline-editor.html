@@ -1,46 +1,32 @@
-<div class="shell inline-editor" data-inline-editor hidden>
+<div class="shell inline-editor" data-inline-editor data-title="{{ page.title | escape }}" data-created-day="{{ page.default_created_label | escape }}" data-created="{{ page.created_label | escape }}" data-modified="{{ page.modified_label | escape }}" hidden>
   <div class="inline-editor-bar"><button type="button" class="content-edit-button" data-open-edit aria-expanded="false" aria-controls="page-edit-panel">Edit page</button></div>
   <section id="page-edit-panel" data-writing-surface class="inline-panel" aria-labelledby="page-edit-title" hidden>
     <header class="inline-edit-heading">
       <h2 id="page-edit-title">Edit page</h2>
       <button class="text-button" type="button" data-close-edit>Close editor</button>
     </header>
-    <div data-part-picker>
-      <label class="inline-part">Section <select data-edit-part></select></label>
-      <p class="inline-edit-help">Review and submit the selected section. The preview shows it with the other published sections.</p>
-    </div>
-    <details class="inline-recovery" data-about-recovery hidden>
-      <summary>Recover earlier About drafts</summary>
-      <p>Copy the passages you want to keep into the About page’s Markdown editor.</p>
-      <label>Earlier section draft <select data-recovery-draft></select></label>
-      <label>Saved Markdown <textarea data-recovery-text rows="5" readonly></textarea></label>
+    <details class="inline-recovery" data-draft-recovery hidden>
+      <summary>Recover earlier drafts</summary>
+      <p>Copy the passages you want to keep into this page’s Markdown.</p>
+      <div data-recovered-drafts></div>
     </details>
     <div class="inline-conflict" data-edit-conflict hidden>
-      <p>The published version changed after this draft was started. Compare it with your draft before submitting.</p>
+      <p>The published file changed after you started this draft. Compare the two versions before reviewing your changes.</p>
       <details><summary>Current published Markdown</summary><pre data-current-source></pre></details>
       <button type="button" class="content-edit-button" data-accept-base>Use my draft with this version</button>
     </div>
-    {% if page.collection == 'posts' %}{% include post-edit-details.html %}{% endif %}
     {% include writing-tools.html key="page" %}
+    <p class="inline-edit-help" id="inline-metadata-help" data-metadata-help>Change the title and other details between the two <code>---</code> lines. Write the page text below them.</p>
     <div class="inline-columns">
       <div class="inline-source-column">
-        <div class="inline-field-label"><label for="page-edit-text">Markdown</label></div>
-        <p class="inline-edit-help" id="inline-metadata-help" data-metadata-help hidden>Edit the title, tags, and description between the two <code>---</code> lines. Write the page text below them.</p>
-        <textarea id="page-edit-text" data-edit-text spellcheck="true"></textarea>
+        <label class="inline-field-label" for="page-edit-text">Markdown</label>
+        <textarea id="page-edit-text" data-edit-text aria-describedby="inline-metadata-help" spellcheck="true"></textarea>
       </div>
       <div class="inline-preview-column">
-        <div class="inline-field-label">
-          <h3>Preview</h3><button class="text-button" type="button" data-edit-title hidden>Edit title</button>
-        </div>
+        <h3>Preview</h3>
         <div class="prose inline-preview" data-edit-preview>
           <p data-metadata-error role="status" hidden></p>
-          <div data-preview-document>
-            <header class="inline-preview-metadata" data-preview-metadata hidden></header>
-            <div data-preview-body></div>
-          </div>
-          {% if page.is_academic_home or page.url == '/edit-home/' %}
-            {% include recent-writing.html heading_id="recent-writing-preview-heading" %}
-          {% endif %}
+          <div data-preview-document></div>
         </div>
       </div>
     </div>

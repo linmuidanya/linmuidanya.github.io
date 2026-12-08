@@ -44,7 +44,7 @@ class BuildPostTimesTest < Minitest::Test
         ---
         Original text.
       MARKDOWN
-      sources.join("ordinary.md").write("---\ntitle: Dated URL\n---\nNormal date follows the first author.\n")
+      sources.join("ordinary.md").write("---\ntitle: Dated URL\n---\n    Code at start of post.\n")
       run_in(root, "git", "init", "-q")
       commit(root, "Initial fixtures", author: "2024-10-01T03:00:00Z", committer: "2024-10-02T04:00:00Z")
       new_path = sources.join("renamed.md")
@@ -54,6 +54,8 @@ class BuildPostTimesTest < Minitest::Test
       run_in(root, RbConfig.ruby, "scripts/build_posts.rb")
 
       assert_equal %w[2010-01-07-stable.md 2024-10-01-ordinary.md], root.join("_posts").children.map { |p| p.basename.to_s }.sort
+      _, body = PostSource.read(root.join("_posts/2024-10-01-ordinary.md"))
+      assert_equal "    Code at start of post.\n", body
       metadata, = PostSource.read(root.join("_posts/2010-01-07-stable.md"))
       assert_equal "2010-01-07T00:00:00Z", metadata.fetch("date")
       assert_equal "2024-10-02T04:00:00.000000000Z", metadata.fetch("created_time")

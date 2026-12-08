@@ -1,12 +1,11 @@
 ---
 layout: default
-title: Comments
+page_id: comments
 description: General feedback and suggestions for Mathematical Notes.
 permalink: /comments/
 ---
-<article class="shell math-blog-page">
-  <header class="math-blog-header">{% include page-block.html id="comments" %}</header>
-  {% assign config = site.data.comments %}
+{% capture widget %}
+{% assign config = site.data.comments %}
   {% if config.enabled %}
     {% assign feedback = config.feedback %}
     <div class="math-blog-section">
@@ -15,4 +14,7 @@ permalink: /comments/
   {% else %}
     <p>Comments are closed.</p>
   {% endif %}
+{% endcapture %}
+<article class="shell math-blog-page">
+  {% include page-document.html id="comments" widget_one_key="comments" widget_one=widget %}
 </article>

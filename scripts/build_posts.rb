@@ -95,7 +95,7 @@ sources.each do |source_name|
     previous_source = PostSource.read(destination).first.fetch("source_path")
     abort "#{source.relative_path_from(ROOT)} and #{previous_source} produce the same dated post URL. Choose a different slug for the new post."
   end
-  destination.write("#{YAML.dump(metadata)}---\n\n#{body.lstrip}")
+  destination.write("#{YAML.dump(metadata)}---\n#{body}")
 end
 
 puts "Built #{sources.length} posts in #{POSTS_DIR.relative_path_from(ROOT)}"

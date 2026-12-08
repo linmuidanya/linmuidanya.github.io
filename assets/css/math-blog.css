@@ -3,7 +3,7 @@
   padding-block: clamp(2rem, 5vw, 3.75rem);
 }
 .math-blog-header { padding-bottom: 1.5rem; border-bottom: 2px solid var(--accent); }
-.math-blog-header h1 { margin: 0; font: 710 clamp(2rem, 4vw, 2.9rem)/1.1 var(--sans); letter-spacing: -.035em; }
+.math-blog-header h1, .math-blog-page > .page-document > h1 { margin: 0; font: 710 clamp(2rem, 4vw, 2.9rem)/1.1 var(--sans); letter-spacing: -.035em; }
 .math-blog-header p { max-width: 62ch; margin: .65rem 0 0; font-size: 1rem; color: var(--ink-soft); }
 .archive-entries .entry-links a, .math-blog a, .math-blog-page a, .math-blog-comments a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
 .writing-heading, .entry-links { display: flex; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; }

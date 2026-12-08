@@ -13,6 +13,7 @@ module SiteSettings
   DEFAULTS = {
     "title" => "Mathematical Notes",
     "description" => "",
+    "homepage" => "about",
     "manage_label" => "Manage site",
     "github_label" => "GitHub",
     "hide_menu_label" => "Hide menu",
@@ -76,6 +77,9 @@ module SiteSettings
       value = blog.fetch(key)
       next if key == "description" ? value.is_a?(String) : nonblank?(value)
       raise ArgumentError, "#{BLOG_PATH} needs text for #{key}."
+    end
+    unless %w[about cv].include?(blog["homepage"])
+      raise ArgumentError, "#{BLOG_PATH} homepage must be about or cv."
     end
     navigation.each_with_index do |row, index|
       field = "#{NAV_PATH}, menu item #{index + 1}"

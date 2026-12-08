@@ -18,13 +18,14 @@
   let stored = null, storageBlocked = false, otherTab = false, stale = false;
 
   function validateBase(data) {
+    const blog = {homepage: "about", ...data?.blog};
     if (!data || !isSha(data.revision) || !Array.isArray(data.navigation) || !data.labels ||
-        !data.blog || !keys.every(key => typeof data.blog[key] === "string") ||
+        !data.blog || !["about", "cv"].includes(blog.homepage) || !keys.every(key => typeof blog[key] === "string") ||
         !paths.every(path => typeof data.sources?.[path]?.text === "string" && isSha(data.sources[path].sha))) {
       throw new Error("The published settings file is incomplete. Reload after the site build finishes.");
     }
     // The checkout server token only lives in memory on the loopback origin.
-    return {revision: data.revision, blog: data.blog, navigation: data.navigation, labels: data.labels, sources: data.sources};
+    return {revision: data.revision, blog, navigation: data.navigation, labels: data.labels, sources: data.sources};
   }
   function rowLabel(row, snapshot) {
     return typeof row.label === "string" && row.label.trim() ? row.label : snapshot.labels[row.label_key] || "";
@@ -43,7 +44,8 @@
   function dirty() { return JSON.stringify(model) !== JSON.stringify(initial(base)); }
   function validDraft(raw) {
     const draft = JSON.parse(raw);
-    validateBase(draft?.base);
+    draft.base = validateBase(draft?.base);
+    if (draft.model?.fields && !Object.hasOwn(draft.model.fields, "homepage")) draft.model.fields.homepage = draft.base.blog.homepage;
     const origins = new Set();
     if (draft.version !== 1 || !keys.every(key => typeof draft.model?.fields?.[key] === "string") ||
         !Array.isArray(draft.model?.menu) || !draft.model.menu.every(row => {
@@ -53,6 +55,7 @@
           origins.add(row.origin);
           return true;
         })) throw new Error("This saved draft cannot be read.");
+    draft.model.fields = Object.fromEntries(keys.map(key => [key, draft.model.fields[key]]));
     return draft;
   }
   async function readLatest() {
@@ -101,6 +104,7 @@
     const f = model.fields;
     find("preview-title").textContent = f.title;
     find("preview-description").textContent = f.description;
+    find("preview-homepage").textContent = f.homepage === "cv" ? "Curriculum vitae" : "About";
     find("preview-toggle").textContent = find("preview-menu").open ? f.hide_menu_label : f.show_menu_label;
     find("preview-manage").textContent = f.manage_label;
     find("preview-github").textContent = f.github_label;

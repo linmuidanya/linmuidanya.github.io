@@ -3,7 +3,7 @@ layout: default
 title: Site notes
 permalink: /resources/README/
 ---
-# Updating the shelf
+## Updating the shelf
 
 This folder is for files you want people to open directly.
 

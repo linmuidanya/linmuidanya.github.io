@@ -1,9 +1,4 @@
-{% assign heading_id = include.heading_id | default: 'recent-writing-heading' %}
-<section class="math-blog-section recent-writing" aria-labelledby="{{ heading_id }}">
-  <header class="writing-heading">
-    <h2 id="{{ heading_id }}">Recent activity</h2>
-    <a href="{{ '/resources/' | relative_url }}">Library</a>
-  </header>
+<div class="recent-writing">
   {% if site.posts.size > 0 %}
   <ul class="recent-writing-list">
     {% assign event_posts = site.posts | sort: 'event_sort_key' %}
@@ -20,4 +15,4 @@
   {% else %}
   <p>No posts yet.</p>
   {% endif %}
-</section>
+</div>

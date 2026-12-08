@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Create new item
+page_id: write
 description: Write a tagged Markdown item, preview it, and review your changes before publishing.
 permalink: /write/
 ---
 <section class="shell page-intro editor-intro">
-  {% include page-block.html id="write" %}
+  {% include page-document.html id="write" %}
   <p data-editor-context hidden></p>
 </section>
 
@@ -18,62 +18,23 @@ permalink: /write/
   <noscript><p>Enable JavaScript to use the preview editor, or <a href="https://github.com/{{ site.repository }}/tree/main/resources/posts">edit your posts on GitHub</a>.</p></noscript>
   {% include writing-tools.html key="new" %}
   <form class="editor-fields" data-editor-form inert>
-    <input type="hidden" name="destination" value="resources/posts">
-    <div class="editor-meta-card">
-      <div class="editor-form-heading">
-        <label for="item-title">Title</label>
-        <span data-save-status role="status">Loading editor…</span>
-      </div>
-      <input id="item-title" name="title" type="text" required>
-      <label class="editor-tag-input"><span>Tags</span>
-        <input name="tags" type="text" placeholder="research, lean, …" aria-describedby="tag-help">
-        <small id="tag-help">Choose any suggestions or enter your own tags, separated by commas.</small>
-      </label>
-      {% assign suggestions = site.data.item_tags %}
-      {% for group in site.tags %}{% assign suggestions = suggestions | push: group[0] %}{% endfor %}
-      {% for group in site.data.resources %}{% for resource in group[1] %}{% if resource.tags %}{% assign suggestions = suggestions | concat: resource.tags %}{% endif %}{% endfor %}{% endfor %}
-      {% assign suggestions = suggestions | uniq %}
-      <div class="editor-tags" role="group" aria-label="Suggested tags" data-suggested-tags>
-        {% for tag in suggestions limit:12 %}<button type="button" aria-pressed="false" data-tag="{{ tag | escape }}">{{ tag | escape }}</button>{% endfor %}
-        {% if suggestions.size > 12 %}
-          <details><summary>More tags</summary><div class="editor-tags">
-            {% for tag in suggestions offset:12 %}<button type="button" aria-pressed="false" data-tag="{{ tag | escape }}">{{ tag | escape }}</button>{% endfor %}
-          </div></details>
-        {% endif %}
-      </div>
+    <div class="editor-form-heading">
+      <label for="item-source">Markdown source</label>
+      <span data-save-status role="status">Loading editor…</span>
     </div>
-
-    <label class="editor-body-label"><span>Content</span>
-      <textarea name="body" data-editor-input spellcheck="true" placeholder="Write Markdown here. Use $…$ for inline math or $$…$$ for a display equation."></textarea>
-    </label>
+    <p id="writer-guide">Edit the title and tags between the <code>---</code> lines, then write your text below. <a href="{{ '/help/' | relative_url }}#post-metadata-reference">See all fields</a>.</p>
+    <textarea id="item-source" name="source" data-editor-input rows="24" aria-describedby="writer-guide writer-problem" spellcheck="true"></textarea>
+    <p class="editor-message" id="writer-problem" data-source-problem role="status"></p>
     {% include math-examples.html %}
-
-    <details class="editor-options" data-editor-options>
-      <summary>Item options</summary>
-      <div class="editor-meta-grid">
-        {% include post-time-fields.html key="writer" %}
-        <details class="editor-wide" data-previous-dates hidden>
-          <summary>Dates saved in an earlier draft</summary>
-          <p>You can copy these earlier entries into the article text.</p>
-          <pre></pre>
-        </details>
-        <label><span>Filename</span><input name="filename" type="text" placeholder="Generated from title" spellcheck="false"><small>.md is added automatically</small></label>
-        <label class="editor-wide"><span>Description</span><input name="description" type="text"></label>
-        <label data-type-field><span>Type</span><input name="type" type="text" value="Note" placeholder="Note, Talk, Preprint…"><small>Type is the displayed label. Tags determine which indexes list the post.</small></label>
-        <label data-post-field><span>Authors</span><input name="authors" type="text"><small>Separate names with semicolons.</small></label>
-        <label data-post-field><span>Venue</span><input name="venue" type="text"></label>
-        <label data-post-field><span>Reading time</span><input name="reading_time" type="text" placeholder="8 min"></label>
-        <label data-post-field><span>Source URL</span><input name="source_url" type="url" placeholder="https://…" spellcheck="false"></label>
-        <label data-post-field><span>Custom permalink</span><input name="permalink" type="text" placeholder="/talks/example/" spellcheck="false"><small data-permalink-help>Optional. Choose the public path when creating the post.</small></label>
-        <label data-existing-field hidden><span>Existing category</span><input name="category" type="text"></label>
-        <label data-post-field><span>Academic term</span><input name="term" type="text" placeholder="2026 Fall"></label>
-        <label data-post-field><span>Series</span><input name="series" type="text" placeholder="Extremal graph theory"></label>
-        <label data-post-field><span>Part number</span><input name="series_order" type="number" min="1" step="1"></label>
-        <label data-post-field><span>Comments</span><select name="comments"><option value="">Site default</option><option value="false">Off for this post</option><option value="true">Use configured comments for this post</option></select></label>
-      </div>
-      <a href="{{ '/help/' | relative_url }}#post-metadata-reference">Post metadata reference</a>
+    <details class="editor-options" data-file-options>
+      <summary>Filename</summary>
+      <label><span>Source filename</span><input name="filename" type="text" placeholder="Generated from title" spellcheck="false">
+        <small data-filename-help>The writer adds .md automatically.</small>
+      </label>
     </details>
-
+    <details data-previous-dates hidden>
+      <summary>Dates saved in an earlier draft</summary><pre></pre>
+    </details>
     <details data-editor-conflict hidden>
       <summary>Compare with the current source</summary>
       <p>This draft and the published file have different or unverified starting versions. Review the current Markdown before continuing with this draft.</p>
@@ -101,4 +62,5 @@ permalink: /write/
   </section>
 </section>
 
+<script src="{{ '/assets/js/writer-legacy.js' | relative_url }}{% if site.data.content_revision %}?v={{ site.data.content_revision | escape }}{% endif %}" defer></script>
 <script src="{{ '/assets/js/editor.js' | relative_url }}{% if site.data.content_revision %}?v={{ site.data.content_revision | escape }}{% endif %}" defer></script>

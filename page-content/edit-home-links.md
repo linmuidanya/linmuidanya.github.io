@@ -1,2 +1,0 @@
-- [View homepage](/)
-- [Curriculum vitae](/cv/)

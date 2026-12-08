@@ -1,7 +1,7 @@
 <section class="shell settings-page" data-settings aria-labelledby="settings-heading">
   <header class="settings-heading">
     <h1 id="settings-heading">Site settings</h1>
-    <p>Change the site title, description, and navigation. Your draft stays in this browser until you choose how to use it.</p>
+    <p>Choose the homepage and edit the site title, description, and navigation. Your draft stays in this browser until you choose how to use it.</p>
   </header>
 
   <p data-settings-status role="status">Loading site settings…</p>
@@ -24,6 +24,12 @@
             <p class="settings-hint">The site title appears in browser tabs and the feed. Each page keeps its own heading.</p>
             <label>Site title<input type="text" data-setting="title" required></label>
             <label>Site description<textarea rows="2" data-setting="description"></textarea></label>
+            <label>Homepage
+              <select data-setting="homepage" required>
+                <option value="about">About</option>
+                <option value="cv">Curriculum vitae</option>
+              </select>
+            </label>
           </section>
           <section aria-labelledby="menu-buttons-heading">
             <h2 id="menu-buttons-heading">Menu buttons</h2>
@@ -47,6 +53,8 @@
           <p class="settings-preview-caption">Site title and description</p>
           <strong data-preview-title></strong>
           <p data-preview-description></p>
+          <p class="settings-preview-caption">Homepage</p>
+          <strong data-preview-homepage></strong>
           <p class="settings-preview-caption">Site menu</p>
           <details class="settings-preview-menu" data-preview-menu open>
             <summary data-preview-toggle></summary>

@@ -1,0 +1,31 @@
+{%- assign doc = site.data.page_text[include.id] -%}
+<span hidden data-edit-source data-mode="page" data-page-id="{{ include.id | escape }}" data-label="{{ doc.title | escape }}" data-path="{{ doc.path | escape }}" data-base-sha="{{ doc.sha | escape }}" data-source64="{{ doc.source64 | escape }}" data-legacy-paths="{{ doc.legacy_paths | jsonify | escape }}"></span>
+<div class="page-document">
+  <h1 id="{{ doc.title | slugify | escape }}">{{ doc.title | escape }}</h1>
+  {% if include.id == 'cv' %}
+  {% if doc.metadata.name %}<p class="academic-name">{{ doc.metadata.name | escape }}</p>{% endif %}
+  {% if doc.metadata.affiliation %}<p class="academic-affiliation">{{ doc.metadata.affiliation | escape }}</p>{% endif %}
+  {% endif %}
+  {% assign separator = 'PAGE-WIDGET-' | append: doc.sha %}
+  {% assign reader_html = doc.render_source | markdownify %}
+  {% for slot in doc.slots %}
+    {% assign reader_html = reader_html | replace_first: slot.placeholder, separator %}
+  {% endfor %}
+  {% assign fragments = reader_html | append: ' ' | split: separator %}
+  {% assign used_widgets = '' | split: ',' %}
+  <div class="page-markdown" data-page-markdown64="{{ doc.render64 }}" data-page-slot-prefix="page-slot-{{ doc.sha }}-">
+  {% for fragment in fragments %}
+    {{ fragment }}
+    {% assign slot = doc.slots[forloop.index0] %}
+    {% if slot %}{% unless used_widgets contains slot.widget %}
+      {% if slot.widget == include.widget_one_key or slot.widget == include.widget_two_key or slot.widget == include.widget_three_key %}
+        <div class="site-tex" data-page-widget="{{ slot.widget | escape }}" data-page-placeholder="{{ slot.key }}">{% if slot.widget == include.widget_one_key %}{{ include.widget_one }}{% elsif slot.widget == include.widget_two_key %}{{ include.widget_two }}{% else %}{{ include.widget_three }}{% endif %}</div>
+        {% assign used_widgets = used_widgets | push: slot.widget %}
+      {% endif %}
+    {% endunless %}{% endif %}
+  {% endfor %}
+  </div>
+</div>
+{% if include.widget_one_key %}{% unless used_widgets contains include.widget_one_key %}<template data-page-widget-template="{{ include.widget_one_key | escape }}">{{ include.widget_one }}</template>{% endunless %}{% endif %}
+{% if include.widget_two_key %}{% unless used_widgets contains include.widget_two_key %}<template data-page-widget-template="{{ include.widget_two_key | escape }}">{{ include.widget_two }}</template>{% endunless %}{% endif %}
+{% if include.widget_three_key %}{% unless used_widgets contains include.widget_three_key %}<template data-page-widget-template="{{ include.widget_three_key | escape }}">{{ include.widget_three }}</template>{% endunless %}{% endif %}

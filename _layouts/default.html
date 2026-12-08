@@ -1,11 +1,18 @@
 {%- assign settings = site.data.site_settings -%}
+{%- assign document_id = page.page_id -%}
+{%- if document_id == 'home' -%}
+  {%- if settings.blog.homepage == 'cv' -%}{%- assign document_id = 'cv' -%}{%- else -%}{%- assign document_id = 'about-page' -%}{%- endif -%}
+{%- endif -%}
+{%- assign document = site.data.page_text[document_id] -%}
+{%- assign page_title = document.title | default: page.title -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ settings.blog.title | escape }}</title>
-  <meta name="description" content="{{ page.description | default: settings.blog.description | escape }}">
+  <title>{% if page_title %}{{ page_title | escape }} · {% endif %}{{ settings.blog.title | escape }}</title>
+  <meta name="description" content="{{ document.metadata.description | default: page.description | default: settings.blog.description | escape }}">
+  {% if page.page_id == 'home' %}{% if document_id == 'cv' %}{% assign canonical_path = '/cv/' %}{% else %}{% assign canonical_path = '/about/' %}{% endif %}<link rel="canonical" href="{{ canonical_path | absolute_url | escape }}">{% endif %}
   {% capture asset_revision %}{% if site.data.content_revision %}?v={{ site.data.content_revision | escape }}{% endif %}{% endcapture %}
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}{{ asset_revision }}">
   <link rel="alternate" type="application/atom+xml" title="{{ settings.blog.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
@@ -19,24 +26,24 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg.js"></script>
   <script defer src="{{ '/assets/lib/marked/marked.umd.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/lib/dompurify/purify.min.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/markdown-footnotes.js' | relative_url }}{{ asset_revision }}"></script>
   <script defer src="{{ '/assets/js/math-markdown.js' | relative_url }}{{ asset_revision }}"></script>
   {% if page.url == '/manage/' or page.url == '/upload/' %}<script defer src="{{ '/assets/js/site-batch.js' | relative_url }}{{ asset_revision }}"></script>{% endif %}
   <script defer src="{{ '/assets/js/prepare-submit.js' | relative_url }}{{ asset_revision }}"></script>
-  {% if page.source_path or page.editor_path or page.path == 'resources/README.md' or page.url == '/write/' %}<script defer src="{{ '/assets/lib/js-yaml/js-yaml.min.js' | relative_url }}"></script>{% endif %}
   <script defer src="{{ '/assets/js/post-times.js' | relative_url }}{{ asset_revision }}"></script>
-  {% if page.collection == 'posts' or page.url == '/write/' %}
+  {% if document_id or page.source_path or page.editor_path or page.path == 'resources/README.md' or page.url == '/write/' %}
+  <script defer src="{{ '/assets/lib/js-yaml/js-yaml.min.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/js/post-source-fields.js' | relative_url }}{{ asset_revision }}"></script>
+  <script defer src="{{ '/assets/js/markdown-document.js' | relative_url }}{{ asset_revision }}"></script>
   {% endif %}
-  {% if page.collection == 'posts' %}
-  <script defer src="{{ '/assets/js/post-details.js' | relative_url }}{{ asset_revision }}"></script>
-  {% endif %}
+  {% if document_id %}<script defer src="{{ '/assets/js/page-draft-recovery.js' | relative_url }}{{ asset_revision }}"></script>{% endif %}
   <script defer src="{{ '/assets/js/inline-editor.js' | relative_url }}{{ asset_revision }}"></script>
   <script src="{{ '/assets/js/filter.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/js/resource-filter.js' | relative_url }}{{ asset_revision }}" defer></script>
   <script src="{{ '/assets/js/outline.js' | relative_url }}" defer></script>
 </head>
-{%- assign profile_name = site.data.page_text['profile-name'].source | markdownify | strip_html | strip -%}
-{%- assign profile_affiliation = site.data.page_text['profile-affiliation'].source | markdownify | strip_html | strip -%}
+{%- assign profile_name = site.data.page_text.cv.metadata.name -%}
+{%- assign profile_affiliation = site.data.page_text.cv.metadata.affiliation -%}
 <body{% if page.is_academic_home %} class="academic-home"{% endif %}>
   <header class="site-header">
     <details class="site-menu" open>
@@ -50,14 +57,20 @@
         <p class="nav-affiliation">{{ profile_affiliation | escape }}</p>
         <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% elsif page.url contains '/manage/' %} aria-current="location"{% endif %}>{{ settings.blog.manage_label | escape }}</a>
         <nav class="site-nav" aria-label="Main navigation">
-          {% assign segments = page.url | split: '/' %}
+          {% assign current_nav_url = page.url %}
+          {% if page.url == '/' %}
+            {% assign root_links = settings.navigation | where: 'url', '/' %}
+            {% if root_links.size == 0 %}{% assign current_nav_url = settings.blog.homepage | prepend: '/' | append: '/' %}{% endif %}
+          {% endif %}
+          {% assign active_links = settings.navigation | where: 'url', current_nav_url %}
+          {% assign segments = current_nav_url | split: '/' %}
           {% for item in settings.navigation %}
             {% assign label = item.label %}
             {% assign label_text = label | strip %}
             {% if label_text == empty %}{% assign label = settings.labels[item.label_key] %}{% endif %}
             {% assign first_character = item.url | slice: 0 %}
             {% if first_character == '/' %}{% assign href = item.url | prepend: site.baseurl %}{% else %}{% assign href = item.url %}{% endif %}
-            <a href="{{ href | escape }}"{% if page.url == item.url %} aria-current="page"{% elsif item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
+            <a href="{{ href | escape }}"{% if current_nav_url == item.url %} aria-current="page"{% elsif active_links.size == 0 and item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
           {% endfor %}
           <a href="https://github.com/{{ site.repository | split: '/' | first | escape }}">{{ settings.blog.github_label | escape }}</a>
         </nav>
@@ -68,9 +81,7 @@
   <main>
     {% include inline-editor.html %}
     {% if page.path == 'resources/README.md' %}
-      {% assign guide = site.data.page_text['library-guide'] %}
-      {% include inline-source.html path=guide.path raw=guide.source base_sha=guide.sha mode='frontmatter' label='Library guide' %}
-      <article class="shell prose document-guide" data-math-source64="{{ guide.source64 | escape }}">{{ content }}</article>
+      <article class="shell prose document-guide">{% include page-document.html id="library-guide" %}</article>
     {% else %}
       {{ content }}
     {% endif %}

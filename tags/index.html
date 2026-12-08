@@ -1,14 +1,11 @@
 ---
 layout: default
-title: Tags
+page_id: tags
 math_blog: true
 permalink: /tags/
 ---
-<div class="shell math-blog-page">
-  <header class="math-blog-header">
-    {% include page-block.html id="tags" %}
-  </header>
-  {% assign tag_groups = site.tags | sort %}
+{% capture widget %}
+{% assign tag_groups = site.tags | sort %}
   <nav aria-label="Tag index"><ul class="math-blog-tags">{% for pair in tag_groups %}<li><a href="#{{ pair[0] | slugify }}">{{ pair[0] | escape }}</a> <span>{{ pair[1].size }}</span></li>{% endfor %}</ul></nav>
   {% for pair in tag_groups %}
   <section id="{{ pair[0] | slugify }}" class="math-blog-section">
@@ -17,4 +14,7 @@ permalink: /tags/
     <ul>{% for post in tagged_posts %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>{% if post.term and post.term != post.event_label %} <span class="math-blog-meta">{{ post.term | escape }}</span>{% endif %} <span class="math-blog-meta">{% include event-time.html post=post %}</span></li>{% endfor %}</ul>
   </section>
   {% endfor %}
+{% endcapture %}
+<div class="shell math-blog-page">
+  {% include page-document.html id="tags" widget_one_key="tag-index" widget_one=widget %}
 </div>

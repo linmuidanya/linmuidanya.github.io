@@ -1,52 +1,21 @@
 ---
 layout: default
-title: Manage site
-description: Write, upload files, and manage published work.
+page_id: manage
 permalink: /manage/
 homepage_styles: true
 ---
-<section class="shell manage-intro desk-intro">
-  <div>
-    {% include page-block.html id="manage" %}
-  </div>
-  <a class="home-link" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Check latest build</a>
-</section>
-<div class="shell manage-grid">
-  <div class="desk-create">
+{% capture actions %}
+<div class="desk-create">
     <a class="button button-primary" href="{{ '/write/' | relative_url }}">Create new item</a>
     <a class="home-link" href="{{ '/upload/' | relative_url }}">Upload files</a>
-    <a class="content-edit-button" href="{{ '/manage/settings/' | relative_url }}">Edit menu and site title</a>
+    <a class="content-edit-button" href="{{ '/manage/settings/' | relative_url }}">Homepage, menu and site title</a>
     <a class="home-link" href="{{ '/help/' | relative_url }}">Writing help</a>
   </div>
-
-  {% include published-content-manager.html %}
-
-  <details class="manage-disclosure">
-    <summary>Edit pages and headings</summary>
-    <div class="desk-settings">
-      <section>
-        <h3>About and CV</h3>
-        <ul class="desk-links">
-          <li><a href="{{ '/' | relative_url }}?edit=1">About homepage</a></li>
-          <li><a href="{{ '/cv/' | relative_url }}?edit=1">Curriculum vitae</a></li>
-          <li><a href="{{ '/cv/' | relative_url }}?edit=1&amp;section=page-content/profile-name.md">Name in the sidebar and footer</a></li>
-          <li><a href="{{ '/cv/' | relative_url }}?edit=1&amp;section=page-content/profile-affiliation.md">Sidebar affiliation</a></li>
-        </ul>
-      </section>
-      <section>
-        <h3>Page headings and introductions</h3>
-        <ul class="desk-links">
-          <li><a href="{{ '/publications/' | relative_url }}?edit=1">Publications and preprints</a></li>
-          <li><a href="{{ '/talks/' | relative_url }}?edit=1">Talks and lectures</a></li>
-          <li><a href="{{ '/teaching/' | relative_url }}?edit=1">Teaching</a></li>
-          <li><a href="{{ '/notes/' | relative_url }}?edit=1">Blog and notes</a></li>
-          <li><a href="{{ '/resources/' | relative_url }}?edit=1">Library</a></li>
-          <li><a href="{{ '/comments/' | relative_url }}?edit=1">Comments</a></li>
-        </ul>
-      </section>
-    </div>
-  </details>
-  <details class="manage-disclosure">
+<a class="home-link" href="https://github.com/{{ site.repository }}/actions/workflows/pages.yml">Check latest build</a>
+{% endcapture %}
+{% capture published %}{% include published-content-manager.html %}{% endcapture %}
+{% capture moderation %}
+<details class="manage-disclosure">
     <summary>Comment moderation</summary>
     <div class="desk-settings">
       <section>
@@ -60,9 +29,11 @@ homepage_styles: true
       </section>
     </div>
   </details>
-  <details class="manage-disclosure manage-cli">
-    <summary>Publish from your terminal</summary>
-    {% include page-block.html id="manage-terminal" %}
-  </details>
-</div>
+{% endcapture %}
+<article class="shell manage-grid manage-document">
+  {% include page-document.html id="manage"
+    widget_one_key="manage-actions" widget_one=actions
+    widget_two_key="published-content" widget_two=published
+    widget_three_key="comment-moderation" widget_three=moderation %}
+</article>
 <script src="{{ '/assets/js/content-manager.js' | relative_url }}?v={{ site.data.content_revision | escape }}" defer></script>

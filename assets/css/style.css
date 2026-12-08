@@ -329,6 +329,7 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .markdown-library .markdown-library-new { margin-top: 7px; color: var(--link); }
 
 .editor-intro { padding-bottom: 40px; }
+main:has([data-open-edit][aria-expanded="true"]) [data-editor] { display: none; }
 .editor-intro h1 { font-size: 3rem; }
 .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin-bottom: 96px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 .editor-fields, .editor-preview-panel { min-width: 0; padding-top: 28px; padding-bottom: 34px; }

@@ -1,3 +1,5 @@
-## Teaching
+---
+title: "Teaching assistantships"
+---
 
-[Teaching assistantships](/teaching/)
+<!-- widget: teaching -->

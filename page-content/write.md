@@ -1,1 +1,3 @@
-# Create new item
+---
+title: "Create new item"
+---

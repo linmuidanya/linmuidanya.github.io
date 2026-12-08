@@ -62,20 +62,23 @@
 
   // A restored document must consult the persisted attempt before it can accept credentials again.
   window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
-  // A draft left open on the old About editor still points at a shared CV/profile file.
-  const returnPath = new URL(draft.returnUrl).pathname;
-  const previousAbout = !draft.batchId && ["/", "/about", "/about/", "/edit-home", "/edit-home/"].includes(returnPath) &&
-    draft.path.startsWith("page-content/") && draft.path !== "page-content/about-page.md";
-  if (previousAbout && draft.stage !== "done") {
-    document.body.dataset.submitState = "moved";
-    status.textContent = "About now uses one Markdown file. Return to the About editor and copy your earlier section draft into the full page.";
-    find("back").textContent = "Return to the About editor";
-    find("back").href = "/?edit=1";
-    if (draft.stage === "attempted") {
-      status.textContent += " Check the file history first to see if your previous submission succeeded.";
-      history.hidden = false;
+  // Old section reviews can outlive the site build that created them.
+  if (!draft.batchId && draft.stage !== "done" && draft.path.startsWith("page-content/")) {
+    const paths = document.querySelector("main").dataset.pageFiles.split("|");
+    if (draft.format !== "page-document-v1" || !paths.includes(draft.path) || !/^\uFEFF?---[ \t]*\r?\n/.test(draft.content)) {
+      document.body.dataset.submitState = "moved";
+      status.textContent = "This earlier draft contains a section of a page. Open the whole-page editor to recover its text.";
+      const back = new URL(draft.returnUrl);
+      if (back.pathname === "/") back.pathname = "/about/";
+      back.search = "?edit=1";
+      find("back").href = back.href;
+      find("back").textContent = "Open the whole-page editor";
+      if (draft.stage === "attempted") {
+        status.textContent += " Check the file history to see whether the earlier submission succeeded.";
+        history.hidden = false;
+      }
+      return;
     }
-    return;
   }
   if (draft.stage !== "ready") {
     showOutcome(draft.stage, draft.commit);

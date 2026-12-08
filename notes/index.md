@@ -1,14 +1,10 @@
 ---
 layout: default
-title: Blog & notes
+page_id: notes
 description: Notes on mathematics, programming, and formal methods.
 permalink: /notes/
 ---
-<section class="shell page-intro">
-  {% include page-block.html id="notes" %}
-  {% include markdown-nav.html id="notes-links" label="Browse writing" %}
-</section>
-
+{% capture widget %}
 {% assign blog_labels = 'blog,blogs,note,notes' | split: ',' %}
 {% assign blog_types = 'blog,blogs,blog post,blog posts,note,notes,research note,research notes' | split: ',' %}
 {% assign academic_labels = 'publication,publications,preprint,preprints,talk,talks,lecture,lectures,teaching' | split: ',' %}
@@ -33,8 +29,8 @@ permalink: /notes/
 {% endfor %}
 {% assign blog_posts = blog_posts | sort: 'event_sort_key' %}
 {% assign blog_tags = blog_tags | uniq | sort_natural %}
-<section class="shell writing-archive" data-post-filter-root>
-  {% include page-block.html id="notes-archive" label="Archive heading" %}
+<section class="writing-archive" data-post-filter-root>
+
   {% if blog_posts.size > 0 %}
   <div class="filter-bar" role="group" aria-label="Filter blog posts and notes by tag" data-post-filter>
     <span class="filter-label">Filter</span>
@@ -70,3 +66,7 @@ permalink: /notes/
   </div>
   {% if blog_posts.size > 0 %}<p class="empty-state filter-empty" data-filter-empty hidden>No blog posts or notes use that tag.</p>{% endif %}
 </section>
+{% endcapture %}
+<div class="shell page-intro">
+  {% include page-document.html id="notes" widget_one_key="blog-archive" widget_one=widget %}
+</div>

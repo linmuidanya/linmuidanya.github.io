@@ -1,5 +1,0 @@
-{%- assign block = site.data.page_text[include.id] -%}
-{%- assign block_label = include.label | default: include.id | replace: '-', ' ' | capitalize -%}
-<div class="page-markdown" data-edit-source data-path="{{ block.path | escape }}" data-label="{{ block_label | escape }}" data-base-sha="{{ block.sha | escape }}" data-raw="{{ block.source | escape }}">
-{{ block.source | markdownify }}
-</div>

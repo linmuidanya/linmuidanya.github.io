@@ -1,35 +1,7 @@
 ---
 layout: default
-title: Curriculum vitae
-description: Duo-Lei Wang’s academic CV, including research, publications, Lean lectures, and seminar participation.
+page_id: cv
 permalink: /cv/
 academic_styles: true
 ---
-<article class="academic-page cv-page">
-  <header class="academic-header">
-    <div class="academic-affiliation">{% include page-block.html id="cv" %}</div>
-    {% include page-block.html id="profile-name" %}
-    {% include page-block.html id="profile-affiliation" %}
-    <div class="academic-bio">{% include page-block.html id="profile-bio" %}</div>
-  </header>
-
-  <section class="academic-records">
-    {% include page-block.html id="cv-publications-heading" label="Publications heading" %}
-    {% include page-block.html id="publications" %}
-  </section>
-
-  <section class="academic-records">
-    {% include page-block.html id="cv-talks-heading" label="Talks heading" %}
-    {% include page-block.html id="talks" label="Talks introduction" %}
-    {% include academic-post-list.html kind="talks" %}
-  </section>
-
-  <section class="academic-records">
-    {% include page-block.html id="participation" %}
-  </section>
-
-  <section class="academic-teaching">
-    {% include page-block.html id="teaching" %}
-    {% include academic-post-list.html kind="teaching" %}
-  </section>
-</article>
+{% include cv-page.html %}

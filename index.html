@@ -1,7 +1,12 @@
 ---
-layout: about
-title: About
+layout: default
+page_id: home
 permalink: /
 academic_styles: true
 is_academic_home: true
 ---
+{% if site.data.site_settings.blog.homepage == 'cv' %}
+  {% include cv-page.html %}
+{% else %}
+  {% include about-page.html %}
+{% endif %}

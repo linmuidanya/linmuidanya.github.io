@@ -1,13 +1,13 @@
 ---
 layout: default
-title: Upload files
+page_id: upload
 description: Add documents, images, Markdown, and source files to the Library.
 permalink: /upload/
 homepage_styles: true
 ---
 <link rel="stylesheet" href="{{ '/assets/css/upload.css' | relative_url }}?v={{ site.data.content_revision | escape }}">
 <section class="shell library-upload">
-  {% include page-block.html id="upload" %}
+  {% include page-document.html id="upload" %}
   {% assign file_urls = site.resource_previews | map: "file_path" %}
   {% assign source_paths = site.resource_previews | map: "source_path" %}
   <form data-upload data-revision="{{ site.data.content_revision | escape }}" data-file-urls="{{ file_urls | jsonify | escape }}" data-source-paths="{{ source_paths | jsonify | escape }}">

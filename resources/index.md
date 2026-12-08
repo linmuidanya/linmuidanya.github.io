@@ -1,21 +1,14 @@
 ---
 layout: default
-title: Library
+page_id: library
 description: All published writing and uploaded files.
 permalink: /resources/
 ---
-<section class="shell page-intro">
-  {% include page-block.html id="library" %}
-  <nav class="section-links" aria-label="Browse the library">
-    <a href="{{ '/tags/' | relative_url }}">Tag index</a>
-    <a href="{{ '/gallery/' | relative_url }}">Image gallery</a>
-  </nav>
-</section>
-
+{% capture widget %}
 {% assign categories = 'documents,images,markdown,source' | split: ',' %}
 {% assign category_names = 'Documents,Images,Markdown files,Source files' | split: ',' %}
 {% assign total = site.posts.size | plus: site.resource_previews.size %}
-<section class="shell resource-library" data-resource-filter-root>
+<section class="resource-library" data-resource-filter-root>
   <div class="resource-library-toolbar">
     <p class="resource-count" data-resource-count role="status">{{ total }} {% if total == 1 %}item{% else %}items{% endif %}</p>
     <div class="resource-library-actions">
@@ -58,3 +51,7 @@ permalink: /resources/
   <p class="empty-state" data-resource-filter-empty hidden>No items match these filters.</p>
   {% endif %}
 </section>
+{% endcapture %}
+<div class="shell page-intro">
+  {% include page-document.html id="library" widget_one_key="library-catalogue" widget_one=widget %}
+</div>

@@ -1,6 +1,8 @@
 require "digest"
 
 module EditorSource
+  FRONT_MATTER = /\A\uFEFF?---[ \t]*\r?\n(.*?)^---[ \t]*(?:\r?\n|\z)(.*)\z/m
+
   def self.blob_sha(bytes)
     Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b + bytes.b)
   end

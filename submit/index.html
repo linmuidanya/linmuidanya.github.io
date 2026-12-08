@@ -8,7 +8,7 @@ permalink: /submit/
 <head>
   <meta charset="utf-8">
   <!-- Keep the CSP and integrity digests in sync with these scripts. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6CcyVtU0Z1GoVEv89XEFv2I0gkmca+QZfRLynN4+d5U=' 'sha256-TOBHy2mJDLzMQOzEbEWWoeFIEba858Gzy2DdIEuIgtk=' 'sha256-/Eyp6OzMp7SXMbXySmEPMiChQIYI7RXzwkcRLaF8ekg=' 'sha256-rHR31F4E4Zu0RnBpEhz3DbCI4ugOMlDz2LDsezEnm8M=' https://linmuidanya.github.io/assets/js/site-batch.js https://linmuidanya.github.io/assets/js/batch-commit.js https://linmuidanya.github.io/assets/js/prepare-submit.js https://linmuidanya.github.io/assets/js/submit.js; style-src 'self'; connect-src 'self' https://api.github.com/graphql https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/ref/heads/main https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/trees/ https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/ https://api.github.com/user; base-uri 'none'; object-src 'none'; form-action {% if publisher_origin != empty %}{{ publisher_origin | escape }}{% else %}'none'{% endif %}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6CcyVtU0Z1GoVEv89XEFv2I0gkmca+QZfRLynN4+d5U=' 'sha256-TOBHy2mJDLzMQOzEbEWWoeFIEba858Gzy2DdIEuIgtk=' 'sha256-7mF/0R8XQlXLJFRk7EXGoJaw1m5rxW/YFAHLcGhrgic=' 'sha256-ueqCpYRQvzkax9qEjHfBYeNTNS6UAg5WkqUB7nrAAt0=' https://linmuidanya.github.io/assets/js/site-batch.js https://linmuidanya.github.io/assets/js/batch-commit.js https://linmuidanya.github.io/assets/js/prepare-submit.js https://linmuidanya.github.io/assets/js/submit.js; style-src 'self'; connect-src 'self' https://api.github.com/graphql https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/ref/heads/main https://api.github.com/repos/linmuidanya/linmuidanya.github.io/git/trees/ https://api.github.com/repos/linmuidanya/linmuidanya.github.io/contents/ https://api.github.com/user; base-uri 'none'; object-src 'none'; form-action {% if publisher_origin != empty %}{{ publisher_origin | escape }}{% else %}'none'{% endif %}">
   <meta name="referrer" content="{% if publisher_origin != empty %}strict-origin{% else %}no-referrer{% endif %}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
@@ -16,11 +16,11 @@ permalink: /submit/
   <link rel="stylesheet" href="/assets/css/submit.css?v=8e35bcfd21f0">
   <script defer src="/assets/js/site-batch.js?v=e8273256d534" integrity="sha256-6CcyVtU0Z1GoVEv89XEFv2I0gkmca+QZfRLynN4+d5U="></script>
   <script defer src="/assets/js/batch-commit.js?v=4ce047cb6989" integrity="sha256-TOBHy2mJDLzMQOzEbEWWoeFIEba858Gzy2DdIEuIgtk="></script>
-  <script defer src="/assets/js/prepare-submit.js?v=fc4ca9e8eccc" integrity="sha256-/Eyp6OzMp7SXMbXySmEPMiChQIYI7RXzwkcRLaF8ekg="></script>
-  <script defer src="/assets/js/submit.js?v=ac7477d45e04" integrity="sha256-rHR31F4E4Zu0RnBpEhz3DbCI4ugOMlDz2LDsezEnm8M="></script>
+  <script defer src="/assets/js/prepare-submit.js?v=ee617fd11f17" integrity="sha256-7mF/0R8XQlXLJFRk7EXGoJaw1m5rxW/YFAHLcGhrgic="></script>
+  <script defer src="/assets/js/submit.js?v=b9ea82a58450" integrity="sha256-ueqCpYRQvzkax9qEjHfBYeNTNS6UAg5WkqUB7nrAAt0="></script>
 </head>
 <body>
-  <main>
+  <main data-page-files="{% for entry in site.data.page_text %}{{ entry[1].path | escape }}|{% endfor %}">
     <a id="back" href="/manage/">Back to Manage</a>
     <h1>Review submission</h1>
     <noscript><p>Enable JavaScript to review and submit a draft from the editor.</p></noscript>
