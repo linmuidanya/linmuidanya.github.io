@@ -275,7 +275,10 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .resource-kind-pdf .resource-content-layout { grid-template-columns: minmax(0, 1fr); }
 .resource-kind-pdf .resource-outline { display: none; }
 .resource-header { padding-bottom: 42px; }
-.resource-header .back-link { margin-bottom: 42px; }
+.resource-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 42px; }
+.resource-kind-pdf .resource-navigation { margin-bottom: 1rem; }
+.resource-kind-pdf .resource-navigation a { align-items: center; min-height: 44px; }
+.resource-kind-pdf .resource-header h1 { font-size: clamp(2rem, 3.2vw, 3rem); }
 .resource-header h1 { font-size: 3.4rem; }
 .resource-title-meta { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 60px; align-items: end; }
 .resource-meta-card { border: 1px solid var(--line-strong); border-radius: 4px; background: var(--paper-deep); padding: 16px; }
@@ -293,7 +296,15 @@ code { color: var(--link); font: 0.9em var(--mono); }
 .resource-content-layout { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 42px; align-items: start; border-top: 1px solid var(--line); padding-top: 38px; }
 .resource-main { min-width: 0; }
 .resource-viewer { border: 1px solid var(--line-strong); background: var(--paper-deep); }
-.resource-viewer-pdf iframe { display: block; width: 100%; height: min(78vh, 880px); border: 0; }
+.resource-viewer-pdf iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  min-height: 100vh;
+  min-height: 100dvh;
+  border: 0;
+}
 .resource-viewer-image { display: grid; place-items: center; min-height: 260px; padding: 24px; }
 .resource-viewer-image img { max-width: 100%; max-height: 78vh; object-fit: contain; }
 .resource-viewer-source { overflow: auto; }
@@ -413,7 +424,6 @@ code { color: var(--link); font: 0.9em var(--mono); }
   .resource-title-meta, .resource-content-layout { grid-template-columns: 1fr; gap: 30px; }
   .resource-outline { order: -1; }
   .content-outline { position: static; border-left: 0; border-bottom: 1px solid var(--line); padding: 0 0 18px; }
-  .resource-viewer-pdf iframe { height: 68vh; }
 }
 
 @media (max-width: 500px) {

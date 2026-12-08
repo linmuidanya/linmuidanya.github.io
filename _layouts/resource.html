@@ -3,7 +3,12 @@ layout: default
 ---
 <article class="shell resource-article resource-kind-{{ page.kind }}">
   <header class="resource-header">
-    <a class="back-link" href="{{ '/resources/' | relative_url }}"><span aria-hidden="true">←</span> All resources</a>
+    <nav class="resource-navigation" aria-label="Resource navigation">
+      <a class="back-link" href="{{ '/resources/' | relative_url }}"><span aria-hidden="true">←</span> All resources</a>
+      {% if page.kind == "pdf" %}
+        <a class="back-link" href="#pdf-preview">Read PDF <span aria-hidden="true">↓</span></a>
+      {% endif %}
+    </nav>
     <div class="resource-title-meta">
       <div>
         <p class="eyebrow">{{ page.type | escape }} / {{ page.category | escape }}</p>
@@ -41,7 +46,7 @@ layout: default
   <div class="resource-content-layout">
     <div class="resource-main">
       {% if page.kind == "pdf" %}
-        <section class="resource-viewer resource-viewer-pdf" aria-label="PDF preview">
+        <section class="resource-viewer resource-viewer-pdf" id="pdf-preview" aria-label="PDF preview" tabindex="-1">
           <iframe src="{{ page.file_path | relative_url }}" title="Preview of {{ page.title | escape }}"></iframe>
         </section>
       {% elsif page.kind == "image" %}
