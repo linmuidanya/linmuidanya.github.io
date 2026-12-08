@@ -1,11 +1,10 @@
 ---
-title: "About"
+title: "Duo-Lei Wang"
 description: "Duo-Lei Wang’s academic CV, including research, publications, Lean lectures, and seminar participation."
-name: "Duo-Lei Wang"
-affiliation: "PhD student · CUHK-Shenzhen"
+affiliation: "Ph.D. student | SSE | CUHK-Shenzhen"
 ---
 
-I study combinatorics, with an emphasis on extremal graph theory and anti-Ramsey problems. I also work on combinatorial questions in coding theory.
+I am interested in combinatorics and general mathematics.
 
 ## Publications and preprints
 
