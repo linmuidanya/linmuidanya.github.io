@@ -2,6 +2,10 @@
 title: "Talks & lectures"
 ---
 
+# Lectures
+
 <!-- widget: talks -->
 
-- [Teaching assistantships](/teaching/)
+# Courses
+
+[Teaching Assistantships List](/teaching/)
