@@ -8,7 +8,7 @@ permalink: /resources/
 {% assign categories = 'documents,images,markdown,source' | split: ',' %}
 {% assign category_names = 'Documents,Images,Markdown files,Source files' | split: ',' %}
 {% assign total = site.posts.size | plus: site.resource_previews.size %}
-<section class="resource-library" data-resource-filter-root>
+<section class="resource-library projects folio-resources" data-resource-filter-root>
   <div class="resource-library-toolbar">
     <p class="resource-count" data-resource-count role="status">{{ total }} {% if total == 1 %}item{% else %}items{% endif %}</p>
     <div class="resource-library-actions">
