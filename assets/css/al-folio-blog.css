@@ -1,9 +1,9 @@
 /* Scoped adaptation of al-folio v0.14.6 (_sass/_base.scss, _sass/_themes.scss,
    _sass/_variables.scss), MIT. See /assets/licenses/al-folio-MIT.txt. */
 .folio-notes, .folio-post {
-  --folio-accent: #b509ac;
-  --folio-muted: #57616f;
-  --folio-divider: rgba(0, 0, 0, .14);
+  --folio-accent: var(--global-theme-color);
+  --folio-muted: var(--global-text-color-light);
+  --folio-divider: var(--global-divider-color);
 }
 .folio-notes .page-document > h1,
 .folio-post .post-title {
@@ -40,7 +40,6 @@
 .folio-archive .post-tags { margin: .25rem 0 0; }
 .folio-archive .post-tags a, .folio-post #post-content a { color: var(--folio-accent); }
 .folio-archive .filter-button:hover, .folio-archive .filter-button.is-active { border-color: var(--folio-accent); }
-.folio-archive .filter-button.is-active { background: var(--folio-accent); color: #fff; }
 .folio-notes a:focus-visible, .folio-post a:focus-visible, .folio-archive button:focus-visible {
   outline: 2px solid var(--folio-accent);
   outline-offset: 3px;
