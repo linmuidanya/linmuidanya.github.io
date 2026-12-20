@@ -8,7 +8,7 @@ I am interested in combinatorics and general mathematics.
 
 ## Publications and preprints
 
-[Exact Anti-Ramsey Numbers for \( kP_4~\cup~tP_2 \) via Matchings](https://arxiv.org/abs/2612.03588)
+**[Exact Anti-Ramsey Numbers for \( kP_4~\cup~tP_2 \) via Matchings](https://arxiv.org/abs/2612.03588)**
 
 ## Talks and lectures
 
