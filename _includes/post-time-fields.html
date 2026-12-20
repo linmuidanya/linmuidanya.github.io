@@ -2,12 +2,12 @@
   <legend>Event time</legend>
   <p class="inline-edit-help">Choose the day the event happened. Add a Shanghai time for a single day, or an end date for a range. Without an event date, the academic term or first Git commit sets the date. Git records creation and last modification automatically. <a href="{{ '/help/#choose-the-dates' | relative_url }}">Writing help</a></p>
   <div class="editor-meta-grid">
-    <label><span>Event start date</span><input type="date" data-date-for="event_time" aria-describedby="{{ include.key }}-event-time-help"></label>
-    <label><span>Event time (optional)</span><input type="time" step="any" data-clock-for="event_time" aria-describedby="{{ include.key }}-event-time-help"></label>
-    <label><span>Event end date (optional)</span><input type="date" data-end-for="event_time" aria-describedby="{{ include.key }}-event-time-help"></label>
-    <div class="editor-wide" data-time-note="event_time" hidden>
-      <small id="{{ include.key }}-event-time-help" data-time-hint="event_time"></small>
-      <button class="text-button" type="button" data-clear-time="event_time">Clear event time</button>
+    <label><span>Event start date</span><input type="date" data-date-for="time" aria-describedby="{{ include.key }}-event-time-help"></label>
+    <label><span>Event time (optional)</span><input type="time" step="any" data-clock-for="time" aria-describedby="{{ include.key }}-event-time-help"></label>
+    <label><span>Event end date (optional)</span><input type="date" data-end-for="time" aria-describedby="{{ include.key }}-event-time-help"></label>
+    <div class="editor-wide" data-time-note="time" hidden>
+      <small id="{{ include.key }}-event-time-help" data-time-hint="time"></small>
+      <button class="text-button" type="button" data-clear-time="time">Clear event time</button>
     </div>
   </div>
 </fieldset>

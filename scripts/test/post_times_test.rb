@@ -55,6 +55,13 @@ class PostTimesTest < Minitest::Test
     assert_equal "Dec 07, 2026", post("empty", "date_label" => "obsolete label").fetch("event_label")
   end
 
+  def test_canonical_time_overrides_legacy_event_time
+    assert_equal "Jul 19–20, 2026", post("record", "time" => "2026-07-19/2026-07-20", "event_time" => "invalid").fetch("event_label")
+    assert_equal "Dec 07, 2026", post("record", "time" => "", "event_time" => "2026-07-01").fetch("event_label")
+    error = assert_raises(ArgumentError) { post("record", "time" => "invalid", "event_time" => "2026-07-01") }
+    assert_match(/: time must be/, error.message)
+  end
+
   def test_git_controls_both_automatic_times_and_is_last_event_fallback
     record = post("auto", "created_time" => "invalid", "modified_time" => "1901-01-01", "updated_at" => "tomorrow")
     assert_equal "2026-12-07", record.fetch("event_datetime")

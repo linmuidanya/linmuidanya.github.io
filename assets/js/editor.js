@@ -88,7 +88,7 @@
     input.value = text;
   }
   function starter() {
-    return "---\ntitle: ''\ntype: " + (post ? "Note" : "Markdown") + "\ntags: []\n---\n\n";
+    return "---\ntitle: ''\ntype: " + (post ? "Note" : "Markdown") + "\ntags: []\n" + (post ? "time: ''\nplace: ''\n" : "") + "---\n\n";
   }
   function restore() {
     for (const candidate of template ? [key] : [key, globalKey]) {

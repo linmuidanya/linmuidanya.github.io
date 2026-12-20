@@ -21,7 +21,7 @@ tags: [research, lean]
 ---
 ```
 
-Write the post below the closing `---`, commit, and push. Set `event_time` to choose the date for readers and chronological lists. A two-day range uses one value, such as `"2026-07-19/2026-07-20"`. Git sets `created_time` and `modified_time` automatically. The filename does not need a date. [Writing help](/help/#choose-the-dates)
+Write the post below the closing `---`, commit, and push. Set `time` to choose the date for readers and chronological lists. A two-day range uses one value, such as `"2026-07-19/2026-07-20"`. Git sets `created_time` and `modified_time` automatically. The filename does not need a date. [Writing help](/help/#choose-the-dates)
 
 ## Upload an attachment
 

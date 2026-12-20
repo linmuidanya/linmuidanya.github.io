@@ -37,14 +37,16 @@ Some pages include a generated list. On About, for example, the line `<!-- widge
 
 | Field | What it means | How to set it |
 | --- | --- | --- |
-| `event_time` | When the activity happened. Recent activity and the archives sort by this date, newest first. | Write a date, add a clock time for a timed event, or add an end date for a multi-day event. |
+| `time` | When the activity happened. Recent activity and the archives sort by this date, newest first. | Write a date, add a clock time for a timed event, or add an end date for a multi-day event. |
 | `created_time` | When this post was first committed. | Git supplies it automatically. |
 | `modified_time` | When the most recent change to this post was committed. | Git updates it automatically when you publish an edit. |
 
-A preprint with `event_time: "2026-12-02"` displays **Dec 02, 2026**. For the ZJU talk, one field displays **Jul 19–20, 2026** and places it under Jul 19.
+Use `time` and `place` for new posts. Older `event_time` and `venue` remain supported; the new names take precedence when both are present.
+
+A preprint with `time: "2026-12-02"` displays **Dec 02, 2026**. For the ZJU talk, one field displays **Jul 19–20, 2026** and places it under Jul 19.
 
 ```yaml
-event_time: "2026-07-19/2026-07-20"
+time: "2026-07-19/2026-07-20"
 ```
 
 For a timed event, enter the time in Shanghai time or write a quoted timestamp such as `"2026-07-19T09:30:00+08:00"`. For a course, you can enter just the academic term. `2026 Spring` uses **Mar 01, 2026** and `2026 Fall` uses **Sep 01, 2026**. An explicit event date takes precedence over the term. If you supply neither, the site uses the creation date. Editing the post keeps its public URL and comment thread.
@@ -60,7 +62,7 @@ For a timed event, enter the time in Shanghai time or write a quoted timestamp s
 | `term` | The academic semester displayed for a course, such as `2026 Fall`. It also supplies the event date when you omit one. |
 | `authors` | Names in byline order. Write a YAML list, for example `["First Author", "Second Author"]`. |
 | `source_url` | A link to a paper, slides, or other primary source. Use a full `https://` or `http://` address. Additional links can go in the body. |
-| `venue` | The conference, school, or institution where the event took place. |
+| `place` | The conference, school, or institution where the event took place. |
 | `series`, `series_order` | Group posts under [Collections](/collections/). Use the same series name and a part number such as `1` or `2` for reading order. |
 | `reading_time` | A reading estimate such as `8 min`. In raw YAML, `reading_time: null` hides the estimate. |
 | `comments` | Uses the site’s comment setting by default. Set `comments: false` to close comments on one post. |
@@ -77,7 +79,7 @@ type: Preprint
 tags: [preprint, graph-theory]
 authors: ["Ali Ghalavand", "Duo-Lei Wang"]
 source_url: "https://arxiv.org/abs/2612.03588"
-event_time: "2026-12-02"
+time: "2026-12-02"
 ---
 
 Write the abstract or a note for readers here.
@@ -85,7 +87,7 @@ Write the abstract or a note for readers here.
 
 ## Add a talk or teaching record
 
-For a talk, write `tags: [talk]` or `tags: [lecture]`, add a venue and event date, and put the abstract and materials in the body. For a course, write `tags: [teaching]` and add a semester under `term`. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and on the [About page](/about/). Give each offering its own filename to keep its page and comments distinct.
+For a talk, write `tags: [talk]` or `tags: [lecture]`, add a place and time, and put the abstract and materials in the body. For a course, write `tags: [teaching]` and add a semester under `term`. For example, **MAT3280 · Probability Theory** with the term **2026 Spring** and the `teaching` tag appears in [Teaching](/teaching/) and on the [About page](/about/). Give each offering its own filename to keep its page and comments distinct.
 
 ## Link to a page or file
 

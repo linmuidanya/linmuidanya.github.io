@@ -1,7 +1,7 @@
 {%- assign record = include.post -%}
 {%- if include.detail -%}
   {%- if record.term and record.term != record.event_label %}<p class="math-blog-meta">{{ record.term | escape }}</p>{% endif -%}
-  {%- if record.venue %}<p class="math-blog-meta">{{ record.venue | escape }}</p>{% endif -%}
+  {%- if record.place and record.place != '' %}<p class="math-blog-meta">{{ record.place | escape }}</p>{% endif -%}
 {%- else -%}
-  <p class="math-blog-meta">{% if record.venue %}{{ record.venue | escape }} · {% endif %}{% include event-time.html post=record %}</p>
+  <p class="math-blog-meta">{% if record.place and record.place != '' %}{{ record.place | escape }} · {% endif %}{% include event-time.html post=record %}</p>
 {%- endif -%}

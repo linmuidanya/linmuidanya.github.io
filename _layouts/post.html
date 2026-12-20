@@ -3,17 +3,18 @@ layout: default
 ---
 {% assign has_outline = false %}
 {% if content contains '<h2' or content contains '<h3' %}{% assign has_outline = true %}{% endif %}
-<article class="shell article{% unless has_outline %} article-reading{% endunless %}">
-  <header class="article-header">
-    <a class="back-link" href="{{ '/' | relative_url }}#recent-writing-heading"><span aria-hidden="true">←</span> Recent activity</a>
+{% capture is_blog %}{% include is-blog-post.html post=page %}{% endcapture %}
+<article class="shell article{% unless has_outline %} article-reading{% endunless %}{% if is_blog == 'yes' %} post folio-post{% endif %}">
+  <header class="article-header{% if is_blog == 'yes' %} post-header{% endif %}">
+    {% if is_blog == 'yes' %}<a class="back-link" href="{{ '/notes/' | relative_url }}">Blog &amp; notes</a>{% else %}<a class="back-link" href="{{ '/' | relative_url }}#recent-writing-heading"><span aria-hidden="true">←</span> Recent activity</a>{% endif %}
     <p class="eyebrow">{{ page.type | default: "Note" | escape }}</p>
-    <h1>{{ page.title | escape }}</h1>
+    <h1{% if is_blog == 'yes' %} class="post-title"{% endif %}>{{ page.title | escape }}</h1>
     {% include academic-post-meta.html post=page detail=true %}
     {% assign byline = page.authors | join: ', ' | strip %}
     {% if byline != empty %}<p class="math-blog-meta">By {{ byline | escape }}</p>{% endif %}
     {% if page.source_url %}<p class="math-blog-meta"><a href="{{ page.source_url | escape }}">Source</a></p>{% endif %}
     {% if page.description %}<p class="article-dek">{{ page.description | escape }}</p>{% endif %}
-    <div class="article-meta-strip">
+    <div class="article-meta-strip{% if is_blog == 'yes' %} post-meta{% endif %}">
       <span>Event time {% include event-time.html post=page %}</span>
       <span>Created time <time datetime="{{ page.created_datetime | escape }}">{{ page.created_label | escape }}</time></span>
       <span>Modified time <time datetime="{{ page.modified_datetime | escape }}">{{ page.modified_label | escape }}</time></span>
@@ -21,7 +22,7 @@ layout: default
       {% if page.tags %}<span class="tag-list article-tags" aria-label="Tags">{% for tag in page.tags %}<a class="tag" href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}</span>{% endif %}
     </div>
   </header>
-  <div class="article-layout">
+  <div class="article-layout{% if is_blog == 'yes' %} post-content{% endif %}">
     <div>
       <div class="prose" id="post-content"{% if page.editor_content %} data-math-source64="{{ page.editor_content | escape }}"{% endif %}>{{ content }}</div>
       {% if page.editor_content %}

@@ -76,6 +76,7 @@ sources.each do |source_name|
   slug = PostSource.slug(metadata["slug"] || source.basename(".md").to_s)
 
   metadata.delete("slug")
+  metadata["place"] = metadata["venue"] if !metadata.key?("place") && metadata.key?("venue")
   metadata["layout"] ||= "post"
   metadata["date"] = route_time
   metadata["source_path"] = source.relative_path_from(ROOT).to_s

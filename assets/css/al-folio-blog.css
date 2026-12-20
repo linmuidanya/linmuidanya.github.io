@@ -1,0 +1,57 @@
+/* Scoped adaptation of al-folio v0.14.6 (_sass/_base.scss, _sass/_themes.scss,
+   _sass/_variables.scss), MIT. See /assets/licenses/al-folio-MIT.txt. */
+.folio-notes, .folio-post {
+  --folio-accent: #b509ac;
+  --folio-muted: #57616f;
+  --folio-divider: rgba(0, 0, 0, .14);
+}
+.folio-notes .page-document > h1,
+.folio-post .post-title {
+  font: 400 clamp(2rem, 4vw, 3rem)/1.15 var(--sans);
+  letter-spacing: -.028em;
+  overflow-wrap: anywhere;
+}
+.folio-notes .writing-archive { max-width: 52rem; }
+.folio-archive .post-list { margin: 0 0 40px; padding: 0; }
+.folio-archive .post-list > li {
+  list-style: none;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--folio-divider);
+}
+.folio-archive .post-list > li:first-child { padding-top: 1rem; }
+.folio-archive .post-list h2 {
+  font: 500 1.5rem/1.3 var(--sans);
+  margin: 0 0 .35rem;
+  overflow-wrap: anywhere;
+}
+.folio-archive .post-list .post-title { color: var(--ink); text-decoration: none; }
+.folio-archive .post-list .post-title:hover { color: var(--folio-accent); text-decoration: underline; }
+.folio-archive .post-description { margin: .35rem 0 .65rem; color: var(--ink-soft); font-size: 1rem; }
+.folio-archive .post-meta, .folio-archive .post-tags, .folio-post .post-meta {
+  color: var(--folio-muted);
+  font: 400 .875rem/1.5 var(--sans);
+  margin-bottom: 0;
+}
+.folio-archive .post-meta, .folio-archive .post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .85rem;
+}
+.folio-archive .post-tags { margin: .25rem 0 0; }
+.folio-archive .post-tags a, .folio-post #post-content a { color: var(--folio-accent); }
+.folio-archive .filter-button:hover, .folio-archive .filter-button.is-active { border-color: var(--folio-accent); }
+.folio-archive .filter-button.is-active { background: var(--folio-accent); color: #fff; }
+.folio-notes a:focus-visible, .folio-post a:focus-visible, .folio-archive button:focus-visible {
+  outline: 2px solid var(--folio-accent);
+  outline-offset: 3px;
+}
+.folio-post .post-header { padding-bottom: 1.65rem; }
+.folio-post .post-header .article-dek { margin: .85rem 0 0; }
+.folio-post .post-content { padding-top: 2rem; border-color: var(--folio-divider); }
+.folio-post #post-content blockquote { border-color: var(--folio-accent); }
+.folio-post #post-content { overflow-wrap: anywhere; }
+@media (max-width: 580px) {
+  .folio-archive .post-list > li { padding: 1.25rem 0; }
+  .folio-archive .post-list h2 { font-size: 1.3rem; }
+  .folio-post .post-content { padding-top: 1.35rem; }
+}

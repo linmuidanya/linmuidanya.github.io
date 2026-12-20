@@ -1,0 +1,15 @@
+{%- assign blog_labels = 'blog,blogs,note,notes' | split: ',' -%}
+{%- assign blog_types = 'blog,blogs,blog post,blog posts,note,notes,research note,research notes' | split: ',' -%}
+{%- assign academic_labels = 'publication,publications,preprint,preprints,talk,talks,lecture,lectures,teaching' | split: ',' -%}
+{%- assign explicit_blog = false -%}
+{%- assign academic = false -%}
+{%- assign labels = include.post.tags | concat: include.post.categories -%}
+{%- for label in labels -%}
+  {%- assign key = label | strip | downcase -%}
+  {%- if blog_labels contains key -%}{%- assign explicit_blog = true -%}{%- endif -%}
+  {%- if academic_labels contains key -%}{%- assign academic = true -%}{%- endif -%}
+{%- endfor -%}
+{%- assign type = include.post.type | default: 'Note' | strip | downcase -%}
+{%- if explicit_blog -%}yes
+{%- elsif academic == false and blog_types contains type -%}yes
+{%- endif -%}

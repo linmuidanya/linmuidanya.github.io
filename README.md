@@ -81,8 +81,8 @@ title: 'A Lean proof of a matching bound'
 description: Notes and slides from the talk.
 type: Talk
 tags: [talk, lean]
-event_time: "2026-07-19/2026-07-20"
-venue: Zhejiang University
+time: "2026-07-19/2026-07-20"
+place: Zhejiang University
 ---
 ```
 
@@ -97,7 +97,9 @@ The tag index includes topics from all posts. Each subject index has its own sco
 
 The About page’s **Recent activity** list and the Library both include every published post, including untagged posts. The Library also lists uploaded files. An ordinary note can have just topic tags such as `lean`. For an academic item you also want to list as a blog, explicitly add `blog` or `note`.
 
-Use `event_time` for a day, a timestamp, or an inclusive range. For example, `"2026-12-02"` displays **Dec 02, 2026**, and `"2026-07-19/2026-07-20"` displays **Jul 19–20, 2026**. Chronological lists use the start of the event. When only a course term is known, `2026 Spring` uses **Mar 01, 2026** and `2026 Fall` uses **Sep 01, 2026**. A post without an event or recognized semester uses its creation date.
+Use `time` and `place` for new posts. Older `event_time` and `venue` remain supported; the new names take precedence when both are present.
+
+Use `time` for a day, a timestamp, or an inclusive range. For example, `"2026-12-02"` displays **Dec 02, 2026**, and `"2026-07-19/2026-07-20"` displays **Jul 19–20, 2026**. Chronological lists use the start of the event. When only a course term is known, `2026 Spring` uses **Mar 01, 2026** and `2026 Fall` uses **Sep 01, 2026**. A post without an event or recognized semester uses its creation date.
 
 Git automatically sets `created_time` from the first commit for the post and `modified_time` from its latest commit. Revising a July talk in December updates the modification time and keeps its position in July. The [metadata reference](https://linmuidanya.github.io/help/#post-metadata-reference) also covers authors, source links, summaries, series, reading time, comments and permalinks.
 
@@ -115,7 +117,7 @@ Use `$x^2$` for inline mathematics and `$$…$$` for a displayed equation. **Mar
 
 ### Talks, lectures and teaching
 
-Talks, lectures and courses are Markdown posts in `resources/posts/`. Set `tags` in the Markdown header to include `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** as the `term` in the same header adds a course to `/teaching/` and `/about/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `event_time` for the talk’s date or range and `venue` for its location.
+Talks, lectures and courses are Markdown posts in `resources/posts/`. Set `tags` in the Markdown header to include `talk`, `lecture`, or `teaching`. For example, **MAT3280 · Probability Theory** with the `teaching` tag and **2026 Spring** as the `term` in the same header adds a course to `/teaching/` and `/about/`. Those lists link to the same record. Open its title and choose **Edit page** to change the entry. Talks and lectures share the index at `/talks/` and the original `/lectures/` address. Use `time` for the talk’s date or range and `place` for its location.
 
 ### Comments
 

@@ -2,10 +2,11 @@
   "use strict";
 
   // The form writer stored individual control values and YAML lines, never a complete source file.
-  const keys = ["title", "description", "type", "tags", "authors", "venue", "reading_time", "source_url",
-    "permalink", "category", "term", "series", "series_order", "comments", "event_time"];
+  const keys = ["title", "description", "type", "tags", "authors", "place", "reading_time", "source_url",
+    "permalink", "category", "term", "series", "series_order", "comments", "time"];
   const retired = ["event_date", "date_label", "modified_time", "created_time"];
-  const known = new Set([...keys, ...retired]);
+  const aliases = {time: "event_time", place: "venue"};
+  const known = new Set([...keys, ...retired, ...Object.values(aliases)]);
   const keyLine = /^(["']?)([a-zA-Z_][\w-]*)\1[ \t]*:[ \t]*(.*)$/;
   const header = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)(?:[ \t]*\r?\n)*/m;
   const normalized = text => text.replace(/\r\n/g, "\n");
@@ -73,15 +74,20 @@
     const fallback = {title: path.split("/").pop().replace(/\.md$/i, ""), type: folder === "resources/posts" ? "Note" : "Markdown"};
     let result = original;
     for (const key of keys) {
-      if (key === "permalink" || typeof draft[key] !== "string") continue;
-      const prior = lines.get(key);
-      const baseline = prior ? controlText(key, prior, data) : fallback[key] || "";
-      const input = draft[key];
+      const alias = aliases[key];
+      const input = draft[key] ?? (alias ? draft[alias] : undefined);
+      if (key === "permalink" || typeof input !== "string") continue;
+      const priorKey = lines.has(key) || !alias ? key : alias;
+      const prior = lines.get(priorKey);
+      const baseline = prior ? controlText(priorKey, prior, data) : fallback[key] || "";
       if (input === baseline) continue;
-      const saved = draft.sourceFields?.[key];
+      const saved = draft.sourceFields?.[key] ?? draft.sourceFields?.[priorKey];
       if (prior && saved?.value === input && Array.isArray(saved.lines) && saved.lines.join("\n") === prior.join("\n")) continue;
       if (result === original && !head) result = "---" + eol + "---" + eol + eol + result;
-      result = window.PostSourceFields.update(result, key, fieldValue(key, input));
+      const value = fieldValue(key, input);
+      // Keep existing aliases readable, but make the canonical field override
+      // them even when the pending edit explicitly clears a value.
+      result = window.PostSourceFields.update(result, key, value === null && alias && lines.has(alias) ? "" : value);
     }
     const oldBody = normalized(original.slice(head?.[0].length || 0));
     if (typeof draft.body === "string" && normalized(draft.body) !== oldBody) {
@@ -104,6 +110,9 @@
     const text = key => {
       if (typeof draft[key] === "string") return draft[key];
       if (fields.has(key)) return controlText(key, fields.get(key), parsed);
+      const alias = aliases[key];
+      if (alias && typeof draft[alias] === "string") return draft[alias];
+      if (alias && fields.has(alias)) return controlText(alias, fields.get(alias), parsed);
       if (key === "tags" && Array.isArray(template?.tags)) return window.PostFields.displayTags(template.tags);
       return typeof template?.[key] === "string" ? template[key] : key === "type" ? (folder === "resources/posts" ? "Note" : "Markdown") : "";
     };
@@ -115,7 +124,7 @@
         if (path && raw) output.push(...raw);
         continue;
       }
-      if (key === "event_time" && !path && !input && window.PostTimes.parse(text("event_date"))) input = text("event_date");
+      if (key === "time" && !path && !input && window.PostTimes.parse(text("event_date"))) input = text("event_date");
       if (raw && (input === saved[key]?.value || input === controlText(key, raw, parsed))) {
         output.push(...raw);
         continue;
@@ -140,11 +149,11 @@
       }
     }
     if (!draft?.path && typeof draft?.event_date === "string" && draft.event_date &&
-        (!window.PostTimes.parse(draft.event_date) || (draft.event_time && draft.event_time !== draft.event_date))) {
+        (!window.PostTimes.parse(draft.event_date) || ((draft.time ?? draft.event_time) && (draft.time ?? draft.event_time) !== draft.event_date))) {
       notes.push("Earlier event date: " + draft.event_date);
     }
     const pending = draft?.pendingTimes || {};
-    for (const [parts, label] of [[pending.event_time, "Unfinished event date and time"], [pending.modified_time || draft?.previousModifiedInput, "Unfinished modified date and time"]]) {
+    for (const [parts, label] of [[pending.time ?? pending.event_time, "Unfinished event date and time"], [pending.modified_time || draft?.previousModifiedInput, "Unfinished modified date and time"]]) {
       if (Array.isArray(parts) && parts.some(Boolean) && parts.every(v => typeof v === "string")) notes.push(label + ": " + parts.join(" ").trim());
     }
     return notes.join("\n");

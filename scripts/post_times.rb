@@ -41,15 +41,15 @@ module PostTimes
     nil
   end
 
-  def self.event_time(value, path)
+  def self.event_time(value, path, field:)
     text = value.to_s.strip
     return if text.empty?
-    return parse(text) || invalid_event!(path) unless text.include?("/")
+    return parse(text) || invalid_event!(path, field) unless text.include?("/")
 
     endpoints = /\A(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})\z/.match(text)
-    invalid_event!(path) unless endpoints
+    invalid_event!(path, field) unless endpoints
     start_day, end_day = endpoints.captures.map { |day| parse(day) }
-    invalid_event!(path) unless start_day && end_day && end_day.instant >= start_day.instant
+    invalid_event!(path, field) unless start_day && end_day && end_day.instant >= start_day.instant
     return start_day if start_day.datetime == end_day.datetime
 
     first = start_day.instant
@@ -64,8 +64,8 @@ module PostTimes
     Moment.new(first, label, start_day.datetime, end_day.datetime)
   end
 
-  def self.invalid_event!(path)
-    raise ArgumentError, "#{path}: event_time must be an ISO date, a timestamp, or an inclusive date range such as 2026-07-19/2026-07-20"
+  def self.invalid_event!(path, field)
+    raise ArgumentError, "#{path}: #{field} must be an ISO date, a timestamp, or an inclusive date range such as 2026-07-19/2026-07-20"
   end
 
   def self.term(value)
@@ -82,7 +82,8 @@ module PostTimes
     created = describe(Time.iso8601(first_commit), clock: true)
     modified = describe(Time.iso8601(last_commit), clock: true)
     default_event = describe(created.instant, clock: false)
-    event = event_time(metadata["event_time"], path)
+    event_key_name = metadata.key?("time") ? "time" : "event_time"
+    event = event_time(metadata[event_key_name], path, field: event_key_name)
     legacy = parse(metadata["event_date"]) unless event
     event ||= legacy || term(metadata["term"]) || default_event
     custom_label = metadata["date_label"].to_s.strip if legacy

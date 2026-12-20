@@ -32,9 +32,10 @@
   }
 
   function metadataProblem(metadata) {
-    if (metadata.event_time != null && (typeof metadata.event_time !== "string" ||
-        (metadata.event_time.trim() && !window.PostTimes.parse(metadata.event_time)))) {
-      return "Use an ISO date, a timestamp, or a date range such as 2026-07-19/2026-07-20 for event_time.";
+    const time = window.PostTimes.metadataTime(metadata);
+    if (time != null && (typeof time !== "string" ||
+        (time.trim() && !window.PostTimes.parse(time)))) {
+      return "Use an ISO date, a timestamp, or a date range such as 2026-07-19/2026-07-20 for time.";
     }
     if (metadata.source_url && !window.PostFields.safeLink(metadata.source_url)) return "Use a full HTTP or HTTPS source URL.";
     if (metadata.series_order != null && (typeof metadata.series_order === "object" || !/^[1-9]\d*$/.test(metadata.series_order))) {
@@ -63,7 +64,7 @@
     add(heading, metadata.title || titleFallback);
     const names = Array.isArray(metadata.authors) ? metadata.authors.filter(name => typeof name === "string").join(", ") : metadata.authors;
     add("p", names, "math-blog-meta");
-    add("p", metadata.venue, "math-blog-meta");
+    add("p", Object.hasOwn(metadata, "place") ? metadata.place : metadata.venue, "math-blog-meta");
     const event = window.PostTimes.eventLabel(metadata, history.createdDay);
     if (metadata.term !== event) add("p", metadata.term, "math-blog-meta");
     if (event) add("p", "Event time " + event, "math-blog-meta");

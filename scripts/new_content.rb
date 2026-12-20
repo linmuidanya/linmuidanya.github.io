@@ -68,6 +68,10 @@ metadata = {
   "tags" => tags
 }
 metadata["category"] = defaults["category"] if defaults["category"]
+if destination == "resources/posts"
+  metadata["time"] = ""
+  metadata["place"] = ""
+end
 # One JSON-quoted YAML value per line also round-trips through the browser writer.
 header = metadata.map { |key, value| "#{key}: #{JSON.generate(value)}" }
 markdown = ["---", *header, "---", "", defaults.fetch("body", "").rstrip, ""].join("\n")

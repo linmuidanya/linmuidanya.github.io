@@ -80,8 +80,10 @@
     if (words.length !== 2 || !/^\d{4}$/.test(words[0]) || !Object.hasOwn(seasons, words[1])) return "";
     return format(words[0] + "-" + seasons[words[1]] + "-01");
   }
+  const metadataTime = values => Object.hasOwn(values, "time") ? values.time : values.event_time;
   function eventLabel(values, createdLabel = "") {
-    if (String(values.event_time ?? "").trim()) return format(values.event_time);
+    const time = metadataTime(values);
+    if (String(time ?? "").trim()) return format(time);
     const legacy = parseSingle(values.event_date);
     if (legacy) return typeof values.date_label === "string" && values.date_label.trim() || legacy.label;
     return formatTerm(values.term) || createdLabel;
@@ -127,7 +129,7 @@
       return !error;
     }
     function set(values = {}, force = false) {
-      const value = String(values.event_time ?? "").trim();
+      const value = String(metadataTime(values) ?? "").trim();
       if (force || value !== raw) {
         raw = value;
         const parsed = parse(raw);
@@ -135,14 +137,14 @@
         end.value = parsed?.end || "";
         clock.value = nativeClock(parsed?.clock || "");
       }
-      inherited = eventLabel({...values, event_time: ""}, values.createdDay);
+      inherited = eventLabel({...values, time: ""}, values.createdDay);
       refresh();
     }
     function update() {
       const picked = selection();
       if (!picked.error && raw !== picked.value) {
         raw = picked.value;
-        onEdit("event_time", raw);
+        onEdit("time", raw);
       }
       refresh();
     }
@@ -153,10 +155,10 @@
     clear.addEventListener("click", () => { start.value = clock.value = end.value = ""; update(); });
     function pending() {
       return !refresh() && (start.value || clock.value || end.value)
-        ? {event_time: [start.value, clock.value, end.value]} : {};
+        ? {time: [start.value, clock.value, end.value]} : {};
     }
     function restorePending(stored = {}) {
-      const parts = stored?.event_time;
+      const parts = stored?.time ?? stored?.event_time;
       if (!Array.isArray(parts) || ![2, 3].includes(parts.length) || !parts.every(value => typeof value === "string")) return;
       [start.value, clock.value, end.value = ""] = parts;
       refresh();
@@ -191,5 +193,5 @@
   const normalizeTag = tag => tag.trim().toLowerCase().normalize("NFC");
   const tagValues = value => [...new Set(splitTags(value).map(normalizeTag).filter(Boolean))];
   window.PostFields = Object.freeze({safeLink, splitTags, displayTags, normalizeTag, tagValues});
-  window.PostTimes = Object.freeze({parse, format, formatTerm, eventLabel, bind, safeLink});
+  window.PostTimes = Object.freeze({parse, format, formatTerm, metadataTime, eventLabel, bind, safeLink});
 })();
