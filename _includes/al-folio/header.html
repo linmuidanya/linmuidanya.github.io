@@ -1,0 +1,43 @@
+{% comment %}Adapted from al-folio v0.14.6 _includes/header.liquid (MIT). This site's editable navigation remains authoritative.{% endcomment %}
+{%- assign folio_name = profile_name | default: site.data.page_text.about.title | default: settings.blog.title -%}
+<header class="folio-header">
+  <nav id="navbar" class="navbar navbar-light navbar-expand-sm sticky-top" aria-label="Main navigation">
+    <div class="container navbar-container">
+      <a class="navbar-brand title font-weight-lighter" href="{{ '/' | relative_url }}">{{ folio_name | escape }}</a>
+      <button class="navbar-toggler collapsed" type="button" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" hidden>
+        <span class="icon-bar top-bar"></span><span class="icon-bar middle-bar"></span><span class="icon-bar bottom-bar"></span>
+      </button>
+      <div class="navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav">
+          {% assign current_nav_url = page.url %}
+          {% if page.url == '/' %}
+            {% assign root_links = settings.navigation | where: 'url', '/' %}
+            {% if root_links.size == 0 %}{% assign current_nav_url = '/about/' %}{% endif %}
+          {% endif %}
+          {% assign active_links = settings.navigation | where: 'url', current_nav_url %}
+          {% assign segments = current_nav_url | split: '/' %}
+          {% for item in settings.navigation %}
+            {% assign label = item.label %}
+            {% assign label_text = label | strip %}
+            {% if label_text == empty %}{% assign label = settings.labels[item.label_key] %}{% endif %}
+            {% assign first_character = item.url | slice: 0 %}
+            {% if first_character == '/' %}{% assign href = item.url | prepend: site.baseurl %}{% else %}{% assign href = item.url %}{% endif %}
+            <li class="nav-item{% if current_nav_url == item.url %} active{% elsif active_links.size == 0 and item.sections contains segments[1] %} active{% endif %}">
+              <a class="nav-link" href="{{ href | escape }}"{% if current_nav_url == item.url %} aria-current="page"{% elsif active_links.size == 0 and item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
+            </li>
+          {% endfor %}
+          <li class="nav-item"><a class="nav-link" href="https://github.com/{{ site.repository | split: '/' | first | escape }}">{{ settings.blog.github_label | escape }}</a></li>
+          <li class="nav-item folio-manage"><a class="nav-link" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% elsif page.url contains '/manage/' %} aria-current="location"{% endif %}>{{ settings.blog.manage_label | escape }}</a></li>
+        </ul>
+      </div>
+      <div class="toggle-container">
+        <button id="light-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme" hidden>
+          <svg id="light-toggle-system" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+          <svg id="light-toggle-light" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/></svg>
+          <svg id="light-toggle-dark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 15.2a9 9 0 0 1-12-12 9 9 0 1 0 12 12Z"/></svg>
+          <span class="sr-only" data-folio-theme-status aria-live="polite"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>

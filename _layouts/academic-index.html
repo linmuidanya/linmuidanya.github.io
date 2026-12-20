@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<div class="shell math-blog-page">
+<div class="shell math-blog-page folio-academic-index folio-{{ page.page_id | escape }}">
   {% if page.page_id == 'teaching' %}
     {% capture records %}<div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>{% endcapture %}
     {% include page-document.html id="teaching" widget_one_key="teaching" widget_one=records %}
@@ -25,7 +25,7 @@ layout: default
       {% endfor %}
     {% endfor %}{% endcapture %}
     {% assign related_posts = related_posts | strip %}
-    {% capture records %}{% if related_posts != empty %}<section class="math-blog-section"><h2>Related posts</h2><ul>{{ related_posts }}</ul></section>{% endif %}{% endcapture %}
+    {% capture records %}{% if related_posts != empty %}<section class="math-blog-section publications"><h2>Related posts</h2><ul class="bibliography">{{ related_posts }}</ul></section>{% endif %}{% endcapture %}
     {% include page-document.html id="publications" widget_one_key="related-publications" widget_one=records %}
   {% endif %}
 </div>

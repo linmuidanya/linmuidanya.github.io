@@ -2,7 +2,7 @@
 layout: default
 ---
 {% assign title_anchor = site.data.page_text.about.title | slugify %}
-<article class="academic-page academic-profile"{% unless title_anchor == 'curriculum-vitae' %} id="curriculum-vitae"{% endunless %}>
+<article class="academic-page academic-profile folio-about"{% unless title_anchor == 'curriculum-vitae' %} id="curriculum-vitae"{% endunless %}>
   {% capture talks %}{% include academic-post-list.html kind="talks" %}{% endcapture %}
   {% capture teaching %}<div class="academic-teaching">{% include academic-post-list.html kind="teaching" %}</div>{% endcapture %}
   {% capture activity %}{% include recent-writing.html %}{% endcapture %}

@@ -1,8 +1,8 @@
 {% assign item = include.item %}
 {% assign item_url = include.link | default: item.preview_path | relative_url %}
-<article class="resource-card" data-resource-card data-resource-kind="{{ include.category }}" data-resource-tags="{% for tag in item.tags %}{{ tag | slugify | escape }} {% endfor %}">
-  <div class="resource-card-body">
-    <h2 class="resource-card-title"><a class="resource-card-link" href="{{ item_url | escape }}">{{ item.title | escape }}</a></h2>
+<article class="resource-card card hoverable" data-resource-card data-resource-kind="{{ include.category }}" data-resource-tags="{% for tag in item.tags %}{{ tag | slugify | escape }} {% endfor %}">
+  <div class="resource-card-body card-body">
+    <h2 class="resource-card-title card-title"><a class="resource-card-link" href="{{ item_url | escape }}">{{ item.title | escape }}</a></h2>
     <p class="resource-card-meta">
       {% if include.category == 'posts' %}
         {{ item.type | default: 'Note' | escape }} · {% include event-time.html post=item %}

@@ -1,11 +1,14 @@
 {%- assign doc = site.data.page_text[include.id] -%}
 <span hidden data-edit-source data-mode="page" data-page-id="{{ include.id | escape }}" data-label="{{ doc.title | escape }}" data-path="{{ doc.path | escape }}" data-base-sha="{{ doc.sha | escape }}" data-source64="{{ doc.source64 | escape }}" data-legacy-paths="{{ doc.legacy_paths | jsonify | escape }}"></span>
-<div class="page-document">
-  <h1 id="{{ doc.title | slugify | escape }}">{{ doc.title | escape }}</h1>
+<div class="page-document post{% if include.id == 'publications' %} folio-publications{% endif %}">
+  <header class="post-header">
+  <h1 class="post-title" id="{{ doc.title | slugify | escape }}">{{ doc.title | escape }}</h1>
   {% if include.id == 'about' %}
+  {% include al-folio/profile.html %}
   {% if doc.metadata.name %}<p class="academic-name">{{ doc.metadata.name | escape }}</p>{% endif %}
   {% if doc.metadata.affiliation %}<p class="academic-affiliation">{{ doc.metadata.affiliation | escape }}</p>{% endif %}
   {% endif %}
+  </header>
   {% assign separator = 'PAGE-WIDGET-' | append: doc.sha %}
   {% assign reader_html = doc.render_source | markdownify %}
   {% for slot in doc.slots %}
@@ -13,7 +16,7 @@
   {% endfor %}
   {% assign fragments = reader_html | append: ' ' | split: separator %}
   {% assign used_widgets = '' | split: ',' %}
-  <div class="page-markdown" data-page-markdown64="{{ doc.render64 }}" data-page-slot-prefix="page-slot-{{ doc.sha }}-">
+  <div class="page-markdown post-content{% if include.id == 'publications' %} publications{% endif %}" data-page-markdown64="{{ doc.render64 }}" data-page-slot-prefix="page-slot-{{ doc.sha }}-">
   {% for fragment in fragments %}
     {{ fragment }}
     {% assign slot = doc.slots[forloop.index0] %}

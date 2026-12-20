@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}{{ asset_revision }}">
   <link rel="alternate" type="application/atom+xml" title="{{ settings.blog.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/math-blog.css' | relative_url }}">
-  {% if page.page_id == 'notes' or page.layout == 'post' %}<link rel="stylesheet" href="{{ '/assets/css/al-folio-blog.css' | relative_url }}{{ asset_revision }}">{% endif %}
+  <link rel="stylesheet" href="{{ '/assets/css/al-folio-blog.css' | relative_url }}{{ asset_revision }}">
   {% if page.academic_styles %}<link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}{{ asset_revision }}">{% endif %}
   {% if page.homepage_styles %}<link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}{{ asset_revision }}">{% endif %}
   <link rel="stylesheet" href="{{ '/assets/css/inline-editor.css' | relative_url }}{{ asset_revision }}">
@@ -39,44 +39,16 @@
   <script src="{{ '/assets/js/filter.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/js/resource-filter.js' | relative_url }}{{ asset_revision }}" defer></script>
   <script src="{{ '/assets/js/outline.js' | relative_url }}" defer></script>
+  <link rel="stylesheet" href="{{ '/assets/css/al-folio-site.css' | relative_url }}{{ asset_revision }}">
+  <script src="{{ '/assets/js/al-folio-theme-init.js' | relative_url }}{{ asset_revision }}"></script>
+  <script defer src="{{ '/assets/js/al-folio-site.js' | relative_url }}{{ asset_revision }}"></script>
 </head>
 {%- assign profile_name = site.data.page_text.about.metadata.name -%}
 {%- assign profile_affiliation = site.data.page_text.about.metadata.affiliation -%}
-<body{% if page.is_academic_home %} class="academic-home"{% endif %}>
-  <header class="site-header">
-    <details class="site-menu" open>
-      <summary class="menu-toggle">
-        <span class="menu-icon" aria-hidden="true"></span>
-        <span class="menu-hide-label">{{ settings.blog.hide_menu_label | escape }}</span>
-        <span class="menu-show-label">{{ settings.blog.show_menu_label | escape }}</span>
-      </summary>
-      <div class="shell nav-wrap">
-        <span class="wordmark">{{ profile_name | escape }}</span>
-        <p class="nav-affiliation">{{ profile_affiliation | escape }}</p>
-        <a class="manage-shortcut" href="{{ '/manage/' | relative_url }}"{% if page.url == '/manage/' %} aria-current="page"{% elsif page.url contains '/manage/' %} aria-current="location"{% endif %}>{{ settings.blog.manage_label | escape }}</a>
-        <nav class="site-nav" aria-label="Main navigation">
-          {% assign current_nav_url = page.url %}
-          {% if page.url == '/' %}
-            {% assign root_links = settings.navigation | where: 'url', '/' %}
-            {% if root_links.size == 0 %}{% assign current_nav_url = '/about/' %}{% endif %}
-          {% endif %}
-          {% assign active_links = settings.navigation | where: 'url', current_nav_url %}
-          {% assign segments = current_nav_url | split: '/' %}
-          {% for item in settings.navigation %}
-            {% assign label = item.label %}
-            {% assign label_text = label | strip %}
-            {% if label_text == empty %}{% assign label = settings.labels[item.label_key] %}{% endif %}
-            {% assign first_character = item.url | slice: 0 %}
-            {% if first_character == '/' %}{% assign href = item.url | prepend: site.baseurl %}{% else %}{% assign href = item.url %}{% endif %}
-            <a href="{{ href | escape }}"{% if current_nav_url == item.url %} aria-current="page"{% elsif active_links.size == 0 and item.sections contains segments[1] %} aria-current="location"{% endif %}>{{ label | escape }}</a>
-          {% endfor %}
-          <a href="https://github.com/{{ site.repository | split: '/' | first | escape }}">{{ settings.blog.github_label | escape }}</a>
-        </nav>
-      </div>
-    </details>
-  </header>
-
-  <main>
+<body class="folio-site{% if page.is_academic_home %} academic-home{% endif %}">
+  <a class="folio-skip-link" href="#main-content">Skip to content</a>
+  {% include al-folio/header.html %}
+  <main id="main-content" class="folio-main container" tabindex="-1">
     {% include inline-editor.html %}
     {% if page.path == 'resources/README.md' %}
       <article class="shell prose document-guide">{% include page-document.html id="library-guide" %}</article>
@@ -85,15 +57,6 @@
     {% endif %}
   </main>
 
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <span>© {{ site.time | date: "%Y" }} {{ profile_name | escape }}</span>
-      <nav aria-label="Footer">
-        <a href="{{ '/help/' | relative_url }}">Writing help</a>
-        <a href="{{ '/feed.xml' | relative_url }}">Atom feed</a>
-        <a href="{{ '/manage/' | relative_url }}">{{ settings.blog.manage_label | escape }}</a>
-      </nav>
-    </div>
-  </footer>
+  {% include al-folio/footer.html %}
 </body>
 </html>

@@ -1,0 +1,232 @@
+/*
+ * Site-wide compatibility port of al-folio v0.14.6, MIT.
+ * Based on _sass/{_base,_layout,_themes,_variables}.scss and the upstream
+ * navbar, post header, bibliography, CV, project cards, and footer markup.
+ * Original license: /assets/licenses/al-folio-MIT.txt.
+ */
+:root {
+  color-scheme: light;
+  --global-bg-color: #fff;
+  --global-text-color: #000;
+  --global-text-color-light: #828282;
+  --global-theme-color: #b509ac;
+  --global-hover-color: #b509ac;
+  --global-hover-text-color: #fff;
+  --global-divider-color: rgba(0, 0, 0, .1);
+  --global-card-bg-color: #fff;
+  --global-subtle-color: var(--global-card-bg-color);
+  --global-code-bg-color: rgba(181, 9, 172, .05);
+  --global-footer-bg-color: #1c1c1d;
+  --global-footer-text-color: #e8e8e8;
+  --global-footer-link-color: #fff;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --global-bg-color: #1c1c1d;
+  --global-text-color: #e8e8e8;
+  --global-text-color-light: #828282;
+  --global-theme-color: #2698ba;
+  --global-hover-color: #2698ba;
+  --global-divider-color: #424246;
+  --global-card-bg-color: #212529;
+  --global-code-bg-color: #2c3237;
+  --global-footer-bg-color: #e8e8e8;
+  --global-footer-text-color: #1c1c1d;
+  --global-footer-link-color: #000;
+}
+body.folio-site {
+  display: flex;
+  min-height: 100vh;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  --paper: var(--global-bg-color);
+  --paper-deep: var(--global-subtle-color);
+  --ink: var(--global-text-color);
+  --ink-soft: var(--global-text-color-light);
+  --ink-muted: var(--global-text-color-light);
+  --line: var(--global-divider-color);
+  --line-strong: var(--global-divider-color);
+  --accent: var(--global-theme-color);
+  --link: var(--global-theme-color);
+  --detail: var(--global-theme-color);
+  --focus: var(--global-theme-color);
+  --max: 1000px;
+  line-height: 1.62;
+}
+.folio-site .sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.folio-skip-link { position: fixed; z-index: 30; left: 1rem; top: .7rem; padding: .5rem .8rem; background: var(--global-bg-color); color: var(--global-theme-color); transform: translateY(-200%); }
+.folio-skip-link:focus { transform: translateY(0); }
+body.folio-site > main {
+  width: 100%; min-width: 0; max-width: var(--max);
+  margin-inline: auto; flex: 1 0 auto;
+}
+.folio-site .container { width: 100%; max-width: var(--max); margin-inline: auto; }
+.folio-header { position: sticky; top: 0; z-index: 10; }
+.folio-header .navbar.navbar-light {
+  background-color: var(--global-bg-color); border-bottom: 1px solid var(--global-divider-color);
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
+}
+.navbar-container { display: flex; align-items: center; gap: .4rem .8rem; padding: .2rem clamp(.9rem,3vw,1.6rem); }
+.folio-header .navbar-brand {
+  flex: 0 0 auto; color: var(--global-text-color); font-size: 1.13rem;
+  font-weight: 400; letter-spacing: -.04em; line-height: 1.2;
+}
+.folio-header .navbar-collapse { flex: 1; min-width: 0; }
+.folio-header .navbar-nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  padding: 0; margin: 0; list-style: none;
+}
+.folio-header .nav-link {
+  display: block; padding: .85rem .42rem; line-height: 1.15;
+  font-size: .84rem; font-weight: 500; color: var(--global-text-color);
+}
+.folio-header .nav-link:hover { color: var(--global-hover-color); }
+.folio-header .nav-item.active > .nav-link,
+.folio-header .nav-link[aria-current] { color: var(--global-theme-color); }
+.folio-header .nav-item.active > .nav-link { font-weight: 700; }
+
+.folio-header :is(.navbar-toggler, .theme-toggle) {
+  display: grid; place-content: center; border: 0; background: transparent;
+  color: var(--global-text-color); cursor: pointer; min-width: 44px; min-height: 44px;
+}
+.folio-header :is(.navbar-toggler, .theme-toggle):hover { color: var(--global-hover-color); }
+.folio-header .navbar-toggler { display: none; gap: 4px; }
+.folio-header .icon-bar { height: 2px; width: 19px; border-radius: 1px; background: currentColor; }
+.folio-header .navbar-toggler[aria-expanded="true"] .top-bar { transform: translateY(6px) rotate(45deg); }
+.folio-header .navbar-toggler[aria-expanded="true"] .middle-bar { opacity: 0; }
+.folio-header .navbar-toggler[aria-expanded="true"] .bottom-bar { transform: translateY(-6px) rotate(-45deg); }
+.folio-header .theme-toggle svg { display: none; width: 19px; height: 19px; }
+html[data-folio-theme-choice="system"] #light-toggle-system,
+html[data-folio-theme-choice="light"] #light-toggle-light,
+html[data-folio-theme-choice="dark"] #light-toggle-dark { display: block; }
+.folio-site [id] { scroll-margin-top: 5.2rem; }
+.folio-footer.sticky-bottom {
+  margin-top: 3rem; padding-block: .65rem; background: var(--global-footer-bg-color); color: var(--global-footer-text-color);
+  font-size: .85rem;
+}
+.folio-footer .footer-inner { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; padding-inline: 1.6rem; }
+.folio-footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.folio-footer .footer-inner a { color: var(--global-footer-link-color); text-decoration: underline; text-underline-offset: .18em; }
+.folio-site .post-title { font: 400 clamp(2.1rem,4.5vw,3rem)/1.14 var(--sans); color: var(--global-text-color); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.folio-site .post-header { margin-bottom: 1.35rem; }
+.folio-site .page-document .post-header h1 { margin: 0; }
+.folio-site :is(.folio-notes,.folio-academic-index,.folio-about,.math-blog-page,.folio-post,.folio-resource) { padding-block-start: clamp(1.8rem,4.8vw,3.65rem); padding-block-end: 2.2rem; }
+.folio-site .folio-about { max-width: var(--max); padding-inline: clamp(1.3rem,3.2vw,2rem); color: var(--global-text-color); }
+.folio-about .post-header { border-bottom: 1px solid var(--global-divider-color); padding-bottom: 1.15rem; }
+.folio-about .academic-affiliation { font-size: 1rem; color: var(--global-text-color-light); margin: .55rem 0 0; }
+.folio-about .academic-name { color: var(--global-text-color-light); }
+.folio-about .page-markdown > h2, .folio-academic-index .page-markdown > :is(h2,h3) {
+  color: var(--global-text-color); font: 400 1.65rem/1.28 var(--sans); letter-spacing: -.025em;
+  border: 0; padding-top: 0; margin-top: 1.85rem;
+}
+.folio-about section { border-color: var(--global-divider-color); }
+.folio-site .academic-page { color: var(--global-text-color); }
+.folio-site .academic-page a:hover { color: var(--global-hover-color); }
+.folio-site .academic-page section { border-color: var(--global-divider-color); }
+.folio-site .academic-talk-list { list-style: none; margin: 0; padding: 0; }
+.folio-site .academic-talk-list > li, .folio-site .recent-writing-list > li { border-bottom: 1px solid var(--global-divider-color); padding-block: .8rem; margin: 0; }
+.folio-site :is(.academic-profile,.academic-teaching) table { font-size: 1rem; }
+.folio-site .publications > :is(ul,ol), .folio-site .publications .bibliography { list-style: none; padding: 0; margin: .15rem 0 1.2rem; }
+.folio-site .publications > :is(ul,ol) > li, .folio-site .publications .bibliography > li {
+  padding: .95rem 0; border-bottom: 1px solid var(--global-divider-color);
+}
+.folio-site .publications .bibliography li a, .folio-site .publications > ul > li > a { font-weight: 650; }
+.folio-site .publications > h3 { border-bottom: 1px solid var(--global-divider-color); padding-bottom: .35rem; }
+.folio-site .folio-archive .post-list .post-title { font: inherit; letter-spacing: inherit; }
+.folio-site .folio-post .post-header { margin-bottom: 0; }
+.folio-site .folio-post .post-content { margin-top: 0; }
+.folio-site .card.hoverable {
+  background: var(--global-card-bg-color); border: 1px solid var(--global-divider-color);
+  border-radius: .25rem; box-shadow: 0 2px 5px rgba(0,0,0,.07); transition: box-shadow .18s ease;
+}
+.folio-site .card.hoverable:hover { box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+.folio-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: 1.1rem; }
+.folio-gallery-grid .card { overflow: hidden; margin: 0; }
+.folio-gallery-grid .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.folio-gallery-grid .card figcaption { padding: .8rem 1rem; }
+.folio-resources .resource-card { margin-bottom: .65rem; padding: 1rem; }
+.folio-resource .resource-meta-card { border-color: var(--global-divider-color); background: var(--global-card-bg-color); }
+/* Legacy filled controls retain the upstream accent with a legible foreground. */
+body.folio-site { --folio-filled-text: var(--global-hover-text-color); }
+html[data-theme="dark"] body.folio-site { --folio-filled-text: var(--global-footer-link-color); }
+.folio-site :is(.button-primary,.filter-button:is(:hover,.is-active),.resource-tag-button:is(:hover,.is-active)) {
+  background: var(--global-hover-color); border-color: var(--global-hover-color); color: var(--folio-filled-text);
+}
+.folio-site .folio-footer a:focus-visible { outline-color: var(--global-footer-link-color); }
+.folio-site :is(.editor-fields,.desk-settings,.library-upload,.inline-editor-panel) {
+  --ink-soft: var(--global-text-color);
+  --ink-muted: var(--global-text-color);
+  --line-strong: var(--global-text-color-light);
+}
+.folio-site :is(.editor-fields,.desk-settings,.library-upload,.inline-editor-panel) :is(input,select,textarea):focus-visible {
+  outline: 2px solid var(--global-hover-color); outline-offset: 2px;
+}
+html[data-theme="dark"] .folio-site :is(input,select,textarea,.editor-fields,.editor-preview-panel,.resource-viewer,.academic-teaching table,.manage-card,.manager-review,.upload-editor,.editor-preview,.inline-editor-panel) { color: var(--global-text-color); background-color: var(--global-card-bg-color); }
+html[data-theme="dark"] .folio-site :is(.paper-entry,.archive-entries,.resource-card,.tag,.post-revisions,.math-blog-comments) { color: var(--global-text-color); }
+html[data-theme="dark"] .folio-site :is(.prose pre,.manager-item:has(input:checked),.editor-preview-panel pre) { color: var(--global-text-color); background-color: var(--global-code-bg-color); }
+@media (max-width: 900px) {
+  .navbar-container { display: grid; grid-template-columns: minmax(0,1fr) auto auto; }
+  .folio-header .navbar-toggler { display: grid; grid-area: 1 / 2; }
+  .folio-header .toggle-container { grid-area: 1 / 3; }
+  .folio-header .navbar-collapse { grid-column: 1 / -1; grid-row: 2; }
+  .folio-header .navbar-collapse.collapse:not(.show) { display: none; }
+  .folio-header .navbar-nav { justify-content: flex-start; margin: .2rem 0 .45rem; }
+  .folio-header .nav-link { min-height: 42px; display: flex; align-items: center; font-size: .92rem; padding: .5rem .65rem; }
+  .folio-header .navbar-brand { overflow-wrap: anywhere; }
+}
+@media (max-width: 520px) {
+  .folio-footer .footer-inner { flex-direction: column; }
+  .folio-site .post-header { margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .folio-site *, .folio-site *::before, .folio-site *::after { transition-duration: 0s !important; }
+}
+@media print {
+  .folio-header,.folio-footer,.folio-skip-link { display: none !important; }
+  body.folio-site { display: block; background: #fff; color: #000; }
+  body.folio-site > main { max-width: none; }
+}
+/* Existing editing controls remain local to this project; connect their hard-coded light
+   surfaces to al-folio’s dark palette without changing any edit or publish behavior. */
+html[data-theme="dark"] .folio-site :is(.writing-views [aria-pressed="true"],.writing-views button:hover,.writing-format button:hover,.editor-tags button,.post-card:hover,.content-edit-button) {
+  background-color: var(--global-subtle-color); color: var(--global-text-color);
+}
+html[data-theme="dark"] .folio-site :is(.inline-conflict,.inline-preview [data-metadata-error]) {
+  background-color: #3b3322; color: #f9e3ac;
+}
+html[data-theme="dark"] .folio-site .manager-review:enabled { color: #f3b7b6; background-color: #3b272a; }
+html[data-theme="dark"] .folio-site .manager-review:enabled:hover { background-color: #562e31; }
+body.folio-site :is(.prose,.page-markdown) :not(pre) > code { background-color: var(--global-code-bg-color); color: var(--global-text-color); }
+.folio-about .post-header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(7rem,10rem);
+  grid-auto-rows: min-content;
+  align-content: center;
+  align-items: center;
+  column-gap: clamp(.8rem,3vw,2rem);
+}
+.folio-about .post-header > :not(.folio-profile) { grid-column: 1; }
+.folio-about .folio-profile {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 100%;
+  margin: 0;
+}
+.folio-about .folio-profile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .3rem;
+  box-shadow: 0 2px 7px rgba(0,0,0,.16);
+}
+@media (max-width: 480px) {
+  .folio-about .post-header { grid-template-columns: minmax(0,1fr) minmax(5rem,6.2rem); }
+  .folio-about .post-title { font-size: clamp(1.75rem,7.3vw,2.25rem); }
+}
+@media print {
+  .folio-about .folio-profile { max-width: 1.2in; }
+}
