@@ -1,8 +1,8 @@
 ---
 layout: default
 ---
-<article class="shell resource-article resource-kind-{{ page.kind }}">
-  <header class="resource-header">
+<article class="shell resource-article post folio-resource resource-kind-{{ page.kind }}">
+  <header class="resource-header post-header">
     <nav class="resource-navigation" aria-label="Resource navigation">
       <a class="back-link" href="{{ '/resources/' | relative_url }}"><span aria-hidden="true">←</span> All resources</a>
       {% if page.kind == "pdf" %}
@@ -12,7 +12,7 @@ layout: default
     <div class="resource-title-meta">
       <div>
         <p class="eyebrow">{{ page.type | escape }} / {{ page.category | escape }}</p>
-        <h1>{{ page.title | escape }}</h1>
+        <h1 class="post-title">{{ page.title | escape }}</h1>
       </div>
       <aside class="resource-meta-card" aria-label="File information">
         {% if page.description %}<p class="resource-description">{{ page.description | escape }}</p>{% endif %}
