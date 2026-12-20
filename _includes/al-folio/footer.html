@@ -1,0 +1,11 @@
+{% comment %}Adapted from al-folio v0.14.6 _includes/footer.liquid (MIT); local links preserved.{% endcomment %}
+<footer class="folio-footer sticky-bottom">
+  <div class="container footer-inner">
+    <span>© {{ site.time | date: '%Y' }} {{ profile_name | default: site.data.page_text.about.title | escape }}</span>
+    <nav aria-label="Footer">
+      <a href="{{ '/help/' | relative_url }}">Writing help</a>
+      <a href="{{ '/feed.xml' | relative_url }}">Atom feed</a>
+      <a href="{{ '/manage/' | relative_url }}">{{ settings.blog.manage_label | escape }}</a>
+    </nav>
+  </div>
+</footer>
